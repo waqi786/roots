@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>CANOPY - ICLR 2027 Research Atlas (basic viewer)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Helvetica,Arial,sans-serif;color:#111;background:#fff;height:100vh;display:flex;flex-direction:column}
+#top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 12px;border-bottom:2px solid #000;background:#f7f9fc}
+#top h1{font-size:17px;margin:0 14px 0 0}
+#top label{font-size:12.5px;font-weight:600}
+#top select,#top input,#top button{font-size:12.5px;padding:4px 6px;border:1.5px solid #000;border-radius:4px;background:#fff}
+#top button{cursor:pointer;font-weight:600}
+#main{flex:1;display:flex;min-height:0}
+#svgwrap{flex:1;position:relative}
+svg{width:100%;height:100%;display:block;background:#fff}
+#panel{width:440px;border-left:2px solid #000;overflow-y:auto;padding:12px 14px;font-size:13px;line-height:1.42}
+#panel h2{font-size:16px;margin:2px 0 8px}
+#panel h3{font-size:13.5px;margin:12px 0 5px;border-bottom:1.5px solid #000;padding-bottom:2px}
+#panel table{border-collapse:collapse;width:100%}
+#panel td{padding:2px 4px;border-bottom:1px solid #ddd;vertical-align:top}
+#panel td:first-child{font-weight:600;width:46%}
+.bar{height:11px;border:1px solid #000;display:inline-block;vertical-align:middle}
+.res{cursor:pointer;color:#1F4E9E;margin:3px 0}
+.res:hover{text-decoration:underline}
+a{color:#1F4E9E}
+#legend{position:absolute;left:10px;bottom:10px;background:#fff;border:1.5px solid #000;border-radius:4px;padding:6px 8px;font-size:11.5px}
+#loading{position:absolute;top:45%;left:35%;font-size:18px;font-weight:600}
+.node circle{stroke:#000;stroke-width:1.1px;cursor:pointer}
+.node text{font-size:10.5px;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.link{fill:none;stroke:#555;stroke-opacity:.55;stroke-width:1.1px}
+.hl circle{stroke:#D62728;stroke-width:3px}
+</style>
+<!--D3-->
+</head><body>
+<div id="top">
+  <h1>CANOPY - ICLR 2027 Research Atlas</h1>
+  <label>Search <input id="q" size="26" placeholder="title, topic or paper number"></label>
+  <label>Colour <select id="colour">
+    <option value="rating">mean rating</option><option value="withdrawn">withdrawal rate</option><option value="disagreement">reviewer disagreement</option>
+    <option value="size">size</option><option value="entail">entailment of description</option><option value="faith">faithfulness</option>
+    <option value="lift">critique lift (category)</option></select></label>
+  <label>Category <select id="cat"></select></label>
+  <label>Layout <select id="layout"><option value="tree">top-down</option><option value="radial">radial</option></select></label>
+  <label>Open to depth <select id="depth"></select></label>
+  <button id="reset">Reset view</button>
+</div>
+<div id="main"><div id="svgwrap"><div id="loading">Loading the atlas...</div><svg id="svg"></svg><div id="legend"></div></div><div id="panel"></div></div>
+<script id="data" type="application/octet-stream">__DATA__</script>
+<script>
+(async function(){
+  const b64 = document.getElementById('data').textContent.trim();
+  const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const txt = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  init(JSON.parse(txt));
+})().catch(e => { document.getElementById('loading').textContent = 'Could not load data: ' + e; });
+
+function init(D){
+  document.getElementById('loading').remove();
+  const T = D.nodes, L = D.leaves, meta = D.meta, N = meta.n_papers, root = meta.root;
+  const isLeaf = v => v < N;
+  const kids = v => T.left[v] >= 0 ? [T.left[v], T.right[v]] : null;
+  const fmt = (x, d=2) => (x === null || x === undefined || Number.isNaN(x)) ? '-' : (+x).toFixed(d);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const name = v => isLeaf(v) ? L.title[v] : (T.label[v] || T.core[v].split(' ').slice(0,6).join(' '));
+  const catSel = document.getElementById('cat');
+  meta.categories.forEach(c => catSel.insertAdjacentHTML('beforeend', `<option value="${c}">${c.replace('s_','praise: ')}</option>`));
+  const depSel = document.getElementById('depth');
+  for (let d = 1; d <= 11; d++) depSel.insertAdjacentHTML('beforeend', `<option value="${d}" ${d===3?'selected':''}>${d}</option>`);
+  const depth = new Int32Array(T.parent.length);
+  (function(){ const st=[root]; depth[root]=0; while(st.length){ const v=st.pop(); const k=kids(v); if(k){ depth[k[0]]=depth[v]+1; depth[k[1]]=depth[v]+1; st.push(k[0],k[1]); } } })();
+  let expanded = new Set();
+  function openTo(d){ expanded = new Set(); const st=[root]; while(st.length){ const v=st.pop(); if(depth[v] < d && !isLeaf(v)){ expanded.add(v); st.push(...kids(v)); } } }
+  openTo(3);
+  const svg = d3.select('#svg'), g = svg.append('g');
+  const zoom = d3.zoom().extent(() => { const r = svg.node().getBoundingClientRect(); return [[0, 0], [r.width || 1200, r.height || 800]]; }).scaleExtent([0.03, 6]).on('zoom', e => g.attr('transform', e.transform));
+  svg.call(zoom);
+  let selected = root, layoutPos = new Map();
+
+  const ratingExt = d3.extent(T.rating.filter(x => x !== null));
+  function colourOf(v){
+    const m = document.getElementById('colour').value;
+    let x = null, s = null;
+    if (m === 'rating'){ x = T.rating[v]; s = d3.scaleSequential(d3.interpolateRdYlGn).domain(ratingExt); }
+    else if (m === 'withdrawn'){ x = T.withdrawn[v]; s = d3.scaleSequential(d3.interpolateOrRd).domain([0, 0.5]); }
+    else if (m === 'disagreement'){ x = T.disagreement[v]; s = d3.scaleSequential(d3.interpolatePurples).domain([0, 1.2]); }
+    else if (m === 'size'){ x = Math.log10(T.size[v]); s = d3.scaleSequential(d3.interpolateBlues).domain([0, Math.log10(N)]); }
+    else if (m === 'entail'){ x = T.entail[v]; s = d3.scaleSequential(d3.interpolateRdYlGn).domain([0, 1]); }
+    else if (m === 'faith'){ x = T.faith[v]; s = d3.scaleSequential(d3.interpolateRdYlGn).domain([0, 1]); }
+    else if (m === 'lift'){ const c = D.crit[v]; const k = catSel.value; x = c ? Math.log2(Math.max(0.25, c.lift[k] ?? 1)) : null; s = d3.scaleSequential(d3.interpolateRdBu).domain([1.2, -1.2]); }
+    return (x === null || x === undefined || Number.isNaN(x)) ? '#ffffff' : s(x);
+  }
+  function legend(){
+    const m = document.getElementById('colour').value;
+    const t = {rating:'mean review rating (red low, green high)', withdrawn:'share of withdrawn papers', disagreement:'mean std of ratings within papers',
+      size:'number of papers (log)', entail:'description entailed by both children (judge)', faith:'description fits member papers (judge)',
+      lift:'how much more often reviewers raise this category than average (blue less, red more)'}[m];
+    document.getElementById('legend').innerHTML = `<b>Colour:</b> ${t}<br>white = not available &nbsp;|&nbsp; circle size = number of papers<br>click a topic to open or close it`;
+  }
+  function build(v){ const o = {id: v}; if (expanded.has(v) && !isLeaf(v)) o.children = kids(v).map(build); return o; }
+
+  function render(focus){
+    const radial = document.getElementById('layout').value === 'radial';
+    const h = d3.hierarchy(build(root));
+    const n = h.descendants().length;
+    if (radial){ const R = Math.max(300, n * 4.2 / Math.PI); d3.tree().size([2 * Math.PI, R]).separation((a, b) => (a.parent === b.parent ? 1 : 2) / Math.max(1, a.depth))(h); }
+    else d3.tree().nodeSize([16, 210])(h);
+    const pos = d => radial ? [d.y * Math.cos(d.x - Math.PI / 2), d.y * Math.sin(d.x - Math.PI / 2)] : [d.y, d.x];
+    layoutPos = new Map(h.descendants().map(d => [d.data.id, pos(d)]));
+    g.selectAll('*').remove();
+    g.append('g').selectAll('path').data(h.links()).join('path').attr('class', 'link')
+      .attr('d', l => { const a = pos(l.source), b = pos(l.target); return radial ? `M${a[0]},${a[1]}L${b[0]},${b[1]}` : `M${a[0]},${a[1]}C${(a[0]+b[0])/2},${a[1]} ${(a[0]+b[0])/2},${b[1]} ${b[0]},${b[1]}`; });
+    const showText = n < 900;
+    const nd = g.append('g').selectAll('g').data(h.descendants()).join('g')
+      .attr('class', d => 'node' + (d.data.id === selected ? ' hl' : '')).attr('transform', d => `translate(${pos(d)})`)
+      .on('click', (e, d) => { const v = d.data.id; selected = v; if (!isLeaf(v)){ expanded.has(v) ? expanded.delete(v) : expanded.add(v); } show(v); render(); });
+    nd.append('circle').attr('r', d => 2.5 + 2.2 * Math.log10(T.size[d.data.id] + 1)).attr('fill', d => colourOf(d.data.id));
+    nd.append('title').text(d => `${name(d.data.id)} (${T.size[d.data.id]} papers)`);
+    if (showText) nd.append('text').attr('dx', 8).attr('dy', 3.5)
+      .text(d => { const s = name(d.data.id); return (s.length > 46 ? s.slice(0, 44) + '...' : s) + (isLeaf(d.data.id) ? '' : ` (${T.size[d.data.id]})`); });
+    legend();
+    if (focus !== undefined && layoutPos.has(focus)){
+      const [x, y] = layoutPos.get(focus), r = svg.node().getBoundingClientRect();
+      svg.call(zoom.transform, d3.zoomIdentity.translate(r.width / 2 - x, r.height / 2 - y));
+    }
+  }
+
+  function bars(obj, cats){
+    return cats.map(c => { const v = obj[c] ?? 1; const w = Math.min(160, 60 * v);
+      return `<div>${esc(c.replace('s_','praise: '))} <span class="bar" style="width:${w}px;background:${v >= 1 ? '#D62728' : '#1F77B4'}"></span> ${fmt(v)}x</div>`; }).join('');
+  }
+  function show(v){
+    const P = document.getElementById('panel');
+    if (isLeaf(v)){
+      const nb = (L.nb[v] || []).map(([j, s]) => {
+        const t = j >= 0 ? L.title[j] : (D.extra[-j - 1] || ['', '', ''])[1]; const st = j >= 0 ? meta.statuses[L.status[j]] : (D.extra[-j - 1] || ['', '', ''])[2];
+        return `<div class="${j >= 0 ? 'res' : ''}" ${j >= 0 ? `data-v="${j}"` : ''}>${esc(t)} <i>(${esc(st)}, similarity ${fmt(s)})</i></div>`; }).join('');
+      const sg = D.sug[v];
+      P.innerHTML = `<h2>${esc(L.title[v])}</h2><table>
+        <tr><td>Paper number</td><td>${L.num[v]} &nbsp; <a target="_blank" href="https://openreview.net/forum?id=${encodeURIComponent(L.forum[v])}">open on OpenReview</a></td></tr>
+        <tr><td>Primary area</td><td>${esc(meta.areas[L.area[v]])}</td></tr><tr><td>Status</td><td>${esc(meta.statuses[L.status[v]])}</td></tr>
+        <tr><td>Mean rating</td><td>${fmt(T.rating[v])} (${L.nrev[v]} reviews)</td></tr><tr><td>Reviewer disagreement</td><td>${fmt(T.disagreement[v])}</td></tr></table>
+        <h3>Research path</h3>${pathHtml(v)}
+        <h3>Closest submissions (whole conference)</h3>${nb || '-'}
+        ${sg ? `<h3>Topic compass</h3>A neighbouring topic with a higher mean rating that also fits this paper: <div class="res" data-v="${sg.node}">${esc(sg.label)}</div> mean rating ${fmt(sg.mean_rating)} vs ${fmt(sg.own_mean_rating)} in its own topic (relevance ${fmt(sg.relevance)})` : ''}`;
+    } else {
+      const c = D.crit[v];
+      const top = c ? Object.keys(c.lift).sort((a, b) => c.lift[b] - c.lift[a]) : [];
+      P.innerHTML = `<h2>${esc(T.label[v] || 'Research topic')}</h2><div>${esc(T.core[v])}</div>
+        ${T.index[v] ? `<h3>Subtopics</h3><div>${esc(T.index[v])}</div>` : ''}
+        <h3>Numbers</h3><table><tr><td>Papers</td><td>${T.size[v].toLocaleString()}</td></tr><tr><td>Tree level</td><td>${T.level[v]}</td></tr>
+        <tr><td>Mean rating</td><td>${fmt(T.rating[v])}</td></tr><tr><td>Withdrawn</td><td>${fmt(100 * T.withdrawn[v], 1)}%</td></tr>
+        <tr><td>Reviewer disagreement</td><td>${fmt(T.disagreement[v])}</td></tr><tr><td>Entailed by both children</td><td>${fmt(T.entail[v])}</td></tr>
+        <tr><td>Faithfulness / outsider fit</td><td>${fmt(T.faith[v])} / ${fmt(T.outsider[v])}</td></tr></table>
+        ${c ? `<h3>What reviewers say here</h3><div>${esc(c.text)}</div><h3>Most over-represented (vs conference average)</h3>${bars(c.lift, top.slice(0, 6))}` : ''}
+        <h3>Research path</h3>${pathHtml(v)}
+        <h3>Representative papers</h3>${(T.rep[v] || []).map(j => `<div class="res" data-v="${j}">${esc(L.title[j])} <i>(${fmt(T.rating[j])})</i></div>`).join('')}`;
+    }
+    P.querySelectorAll('.res[data-v]').forEach(el => el.onclick = () => reveal(+el.dataset.v));
+  }
+  function pathHtml(v){
+    const p = []; let u = T.parent[v];
+    while (u >= 0){ p.push(u); u = T.parent[u]; }
+    return p.reverse().map(x => `<div class="res" data-v="${x}">${'&nbsp;'.repeat(2 * depth[x])}${esc(name(x))} (${T.size[x]})</div>`).join('');
+  }
+  function reveal(v){
+    let u = T.parent[v]; while (u >= 0){ expanded.add(u); u = T.parent[u]; }
+    selected = v; show(v); render(v);
+  }
+  document.getElementById('q').addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const q = e.target.value.trim().toLowerCase(); if (!q) return;
+    const res = [];
+    if (/^\d+$/.test(q)){ const i = L.num.indexOf(+q); if (i >= 0) res.push(i); }
+    for (let i = 0; i < N && res.length < 40; i++) if (L.title[i].toLowerCase().includes(q)) res.push(i);
+    for (let v = N; v < T.parent.length && res.length < 60; v++) if ((T.label[v] || '').toLowerCase().includes(q) || T.core[v].toLowerCase().includes(q)) res.push(v);
+    document.getElementById('panel').innerHTML = `<h2>${res.length} results for "${esc(q)}"</h2>` +
+      res.map(v => `<div class="res" data-v="${v}">${isLeaf(v) ? 'Paper' : 'Topic'}: ${esc(name(v))}</div>`).join('');
+    document.querySelectorAll('#panel .res').forEach(el => el.onclick = () => reveal(+el.dataset.v));
+  });
+  ['colour', 'cat', 'layout'].forEach(id => document.getElementById(id).onchange = () => render());
+  depSel.onchange = () => { openTo(+depSel.value); render(); };
+  document.getElementById('reset').onclick = () => { openTo(3); selected = root; show(root); render(); svg.call(zoom.transform, d3.zoomIdentity.translate(60, svg.node().getBoundingClientRect().height / 2)); };
+  show(root); render();
+  svg.call(zoom.transform, d3.zoomIdentity.translate(60, svg.node().getBoundingClientRect().height / 2));
+}
+</script>
+</body></html>

@@ -1,0 +1,17 @@
+# raw data and every generated artefact stay out of git (the release folder results/ is committed instead)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/
+cache/
+env/
+state/
+logs/
+outputs/
+preflight/summary.txt
+# the forecast file itself stays private until decisions are public; only its SHA-256 is published
+*acceptance_forecast*.csv
+calibrated_scores.csv
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store

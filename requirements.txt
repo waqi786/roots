@@ -1,0 +1,16 @@
+vllm                      # serves the open-weight LLMs (OpenAI-compatible API)
+pandas
+pyarrow
+numpy
+networkx                  # Blossom maximum-weight matching
+scikit-learn
+scipy
+statsmodels
+sentence-transformers     # MPNet, BGE and SPECTER2 encoders
+faiss-cpu                 # kNN graph
+datasketch                # MinHash near-duplicate radar
+matplotlib
+pillow
+requests
+huggingface_hub
+threadpoolctl
