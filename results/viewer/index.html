@@ -453,6 +453,31 @@ html.nobars main{grid-row:1}
 .kv em{grid-column:1/-1;font-style:normal;font-size:10.5px;color:var(--muted)}
 .kv span{grid-column:1}
 @media (max-width:420px){ header .btn span, header button span.lbl{display:none} .brand small{display:none} }
+
+/* ---- Insights charts v4: clean gradient bars, range strips, donuts ---- */
+.bars{display:flex;flex-direction:column;gap:14px;margin:10px 0 4px}
+.brow{position:relative}
+.btop{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.bname{font-size:12.5px;font-weight:600;color:var(--text);line-height:1.35;min-width:0}
+.bval{font-family:var(--mono);font-size:12.5px;font-weight:800;color:var(--text);flex:none}
+.btrack{position:relative;height:10px;border-radius:999px;background:var(--soft2);margin:7px 0 3px;box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+.bfill{height:100%;border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--c1) 55%,transparent),var(--c1));box-shadow:0 3px 12px color-mix(in srgb,var(--c1) 38%,transparent);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.brow.up .bfill{background:linear-gradient(90deg,color-mix(in srgb,var(--c2) 55%,transparent),var(--c2));box-shadow:0 3px 12px color-mix(in srgb,var(--c2) 38%,transparent)}
+.brow.down .bfill{background:linear-gradient(90deg,color-mix(in srgb,var(--c3) 55%,transparent),var(--c3));box-shadow:0 3px 12px color-mix(in srgb,var(--c3) 38%,transparent)}
+.bmed{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:var(--text);opacity:.7}
+.bsub{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.range{margin:12px 0 6px}
+.rtrack{position:relative;height:12px;border-radius:999px;margin:10px 0 2px;background:linear-gradient(90deg,var(--c3),var(--c4) 35%,var(--c2) 70%,var(--c1));opacity:.92;box-shadow:inset 0 1px 2px rgba(0,0,0,.15)}
+.rnode{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--panel);border:3.5px solid var(--text);box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.rmid{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--text);opacity:.8}
+.rends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px;font-family:var(--mono)}
+.donuts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 4px}
+.dn{text-align:center}
+.dsvg{width:86px;height:86px;display:block;margin:0 auto}
+.dtrk{fill:none;stroke:var(--soft2);stroke-width:9}
+.dval{fill:none;stroke-width:9;stroke-linecap:round;transform:rotate(-90deg);transform-origin:42px 42px;transition:stroke-dasharray .7s ease}
+.dtxt{font-size:15px;font-weight:800;fill:var(--text);font-family:var(--mono)}
+.dlab{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.3}
 </style>
 </head>
 <body>
@@ -479,8 +504,7 @@ html.nobars main{grid-row:1}
 <nav id="resbar" aria-label="Guide and report">
   <button type="button" class="rb primary" id="guideBtn" data-guide title="How to use this tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>How to use</button>
   <a class="rb paper" href="https://github.com/waqi786/canopy/blob/main/paper/CANOPY_draft.pdf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Read the CANOPY paper</a>
-  <span class="rnote" id="rnote">40,768 papers · 40,767 topics · colour by 51 measures</span>
-</nav>
+  </nav>
 <main>
   <section id="stage">
     <canvas id="cv"></canvas>
@@ -1405,25 +1429,35 @@ function insSec(n, title) { return `<div class="ins-sec"><span class="n">${n}</s
 function insNote(t) { return `<div class="ins-note">${t}</div>`; }
 function pct(v) { return (100 * v).toFixed(1) + "%"; }
 // horizontal bars: one row per measure, name and value above a bar, a tick at the median
+// bars: each row shows its name, the value, a rounded track, a gradient bar and a dashed median mark
 function hbars(rows, fmt, cls) {
-  const mx = Math.max(1e-9, ...rows.map(r => Math.max(r.v, r.m || 0)));
-  return `<div class="chart hb">` + rows.map((r, k) => {
+  const mx = Math.max(1e-9, ...rows.map(r => Math.max(r.v, r.m || 0))) * 1.08;
+  return `<div class="bars">` + rows.map((r, k) => {
     const w = (100 * r.v / mx).toFixed(2), t = r.m != null ? (100 * r.m / mx).toFixed(2) : null;
-    return `<div class="hrow ${cls ? cls(r) : ""}" style="--d:${k}"><div class="hlab"><span>${esc(r.name)}</span><b>${fmt(r.v)}</b></div>`
-      + `<svg class="hbar" viewBox="0 0 100 10" preserveAspectRatio="none"><rect x="0" y="2.5" width="100" height="5" rx="2.5" class="trk"/>`
-      + `<rect x="0" y="2.5" width="${w}" height="5" rx="2.5" class="val"/>`
-      + (t !== null ? `<line x1="${t}" x2="${t}" y1="0" y2="10" class="mk"/>` : "") + `</svg>`
-      + (r.m != null ? `<div class="hsub">median ${fmt(r.m)}${r.note ? " · " + esc(r.note) : ""}</div>` : (r.note ? `<div class="hsub">${esc(r.note)}</div>` : "")) + `</div>`;
+    const hue = cls ? cls(r) : "";
+    return `<div class="brow ${hue}" style="--d:${k}"><div class="btop"><span class="bname">${esc(r.name)}</span><b class="bval">${fmt(r.v)}</b></div>`
+      + `<div class="btrack"><div class="bfill" style="width:${w}%"></div>`
+      + (t !== null ? `<div class="bmed" style="left:${t}%"></div>` : "") + `</div>`
+      + (r.m != null ? `<div class="bsub">median ${fmt(r.m)}${r.note ? " · " + esc(r.note) : ""}</div>` : (r.note ? `<div class="bsub">${esc(r.note)}</div>` : "")) + `</div>`;
   }).join("") + `</div>`;
 }
-// range strip: where this node sits between the lowest and highest node of the tree
+// range: where this node sits between the lowest and highest node of the tree
 function rangeStrip(k, label, i) {
   const v = valOf(i, k), m = medianOf(k); if (v == null || m == null) return "";
-  const [lo, hi] = rangeOf(k), P = x => (100 * (x - lo) / (hi - lo)).toFixed(2);
-  return `<div class="chart rs"><div class="rhead"><span>${esc(label)}</span><b>${f3(v)}</b></div>`
-    + `<svg viewBox="0 0 100 14" preserveAspectRatio="none" class="rbar"><rect x="0" y="5.5" width="100" height="3" rx="1.5" class="trk"/>`
-    + `<circle cx="${P(m)}" cy="7" r="3.4" class="mdot"/><circle cx="${P(v)}" cy="7" r="5" class="vdot"/></svg>`
+  const [lo, hi] = rangeOf(k), P = x => Math.max(0, Math.min(100, 100 * (x - lo) / (hi - lo))).toFixed(2);
+  return `<div class="range"><div class="btop"><span class="bname">${esc(label)}</span><b class="bval">${f3(v)}</b></div>`
+    + `<div class="rtrack"><div class="rmid" style="left:${P(m)}%"></div><div class="rnode" style="left:${P(v)}%"></div></div>`
     + `<div class="rends"><span>${f3(lo)}</span><span>median ${f3(m)}</span><span>${f3(hi)}</span></div></div>`;
+}
+// donut: share of papers with a signal
+let donutId = 0;
+function donuts(items) {
+  return `<div class="donuts">` + items.map(([name, v, col]) => {
+    const R = 30, C = 2 * Math.PI * R, d = Math.max(0, Math.min(1, v)) * C;
+    return `<div class="dn"><svg viewBox="0 0 84 84" class="dsvg"><circle cx="42" cy="42" r="${R}" class="dtrk"/>`
+      + `<circle cx="42" cy="42" r="${R}" class="dval" style="stroke:${col};stroke-dasharray:${d.toFixed(2)} ${C.toFixed(2)}"/>`
+      + `<text x="42" y="46" text-anchor="middle" class="dtxt">${(100 * v).toFixed(0)}%</text></svg><div class="dlab">${esc(name)}</div></div>`;
+  }).join("") + `</div>`;
 }
 // scatter of the sub-topics: size against rating, with the parent's rating as a line
 function childScatter(i) {
@@ -1463,11 +1497,12 @@ function renderInsights(i) {
   h += insSec(4, "Reviewer agreement and confidence") + rangeStrip("rating_std", "Rating spread within a paper (std)", i) + rangeStrip("avg_confidence", "Reviewer confidence", i);
   const disc = [["author_response", "Authors responded"], ["keep_signal", "Reviewer keeps the score"], ["reviewer_engaged", "Reviewer replied in the thread"]]
     .map(([k, n]) => { const r = rowIns(k, i); return r ? {name: n, v: r.v, m: r.m} : null; }).filter(Boolean);
-  h += insSec(5, "Discussion and author response") + (disc.length ? hbars(disc, pct) : "")
+  const dcol = ["var(--c1)", "var(--c2)", "var(--c5)"];
+  h += insSec(5, "Discussion and author response") + (disc.length ? donuts(disc.map((r, k) => [r.name, r.v, dcol[k % 3]])) : "")
     + (valOf(i, "author_latency_h") != null ? `<div class="kv"><span>Median hours to first author response</span><b>${f3(valOf(i, "author_latency_h"))}</b></div>` : "")
     + insNote("Share of papers in this node with each signal. Medians come from all nodes.");
-  h += insSec(6, "Description quality") + hbars([["entail_min", "Entailed by both children"], ["faithfulness", "Fits its member papers"]]
-    .map(([k, n]) => { const r = rowIns(k, i); return r ? {name: n, v: r.v, m: r.m} : null; }).filter(Boolean), f3)
+  const dq = [["entail_min", "Entailed by both children"], ["faithfulness", "Fits its member papers"]].map(([k, n]) => { const r = rowIns(k, i); return r ? {name: n, v: r.v, m: r.m} : null; }).filter(Boolean);
+  if (dq.length) h += insSec(6, "Description quality") + hbars(dq, f3)
     + `<div class="kvs">` + [["outsider_fit_random", "Fit to random outside papers (lower is better)"], ["specificity_gap", "Members minus nearest outsider"]]
       .map(([k, n]) => { const r = rowIns(k, i); return r ? `<div class="kv"><span>${esc(n)}</span><b>${f3(r.v)}</b><em>median ${f3(r.m)}</em></div>` : ""; }).join("") + `</div>`;
   if (!p) h += insSec(7, "Sub-topics: rating against size") + childScatter(i) + insNote("Each dot is a sub-topic. Dots above the line are rated higher than this topic.");
@@ -1631,7 +1666,7 @@ setTimeout(() => { $("hint").style.opacity = "0"; }, 14000);
 })();
 
 /* ======================= start ======================= */
-$("sub").textContent = `${M.n_papers.toLocaleString()} papers · ${M.n_topics.toLocaleString()} topics · ${esc(M.model)}`;
+$("sub").textContent = `Research atlas · ${esc(M.model)}`;
 let th = "light"; try { th = localStorage.getItem("tc-theme") || "light"; } catch (e) {}
 document.documentElement.dataset.theme = th;
 computeBins(); renderEmpty();
