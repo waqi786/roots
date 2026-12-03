@@ -1,0 +1,18 @@
+{
+ "n_rows_raw": 494890,
+ "n_submissions_all": 42789,
+ "n_papers": 40768,
+ "n_active": 34426,
+ "n_withdrawn": 6342,
+ "n_reviews": 126315,
+ "n_comments": 325786,
+ "n_author_comments": 266269,
+ "n_reviewer_comments": 54890,
+ "n_areas": 21,
+ "mean_reviews_per_paper": 3.098385989010989,
+ "mean_rating": 2.1973761516969423,
+ "papers_with_author_response": 26899,
+ "papers_with_raise_signal": 9575,
+ "n_train": 36771,
+ "n_test": 3997
+}
