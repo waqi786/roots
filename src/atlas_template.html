@@ -478,6 +478,21 @@ html.nobars main{grid-row:1}
 .dval{fill:none;stroke-width:9;stroke-linecap:round;transform:rotate(-90deg);transform-origin:42px 42px;transition:stroke-dasharray .7s ease}
 .dtxt{font-size:15px;font-weight:800;fill:var(--text);font-family:var(--mono)}
 .dlab{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.3}
+
+/* ---- sub-topic scatter v5 ---- */
+.sgrid{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+.sc .ptx{font-size:10.5px;fill:var(--muted);font-family:var(--mono)}
+.sc .ax-t{font-family:inherit;font-size:10.5px;letter-spacing:.02em}
+.sc .par{stroke:var(--c4);stroke-width:1.8;stroke-dasharray:6 5}
+.sc .ptag{fill:var(--panel);stroke:var(--c4);stroke-width:1.2}
+.sc .tag{fill:var(--c4);font-weight:800;font-size:11px}
+.sc .sglow{stroke:none;opacity:.22}
+.sc .sglow.gu{fill:var(--c2)}
+.sc .sglow.gd{fill:var(--c3)}
+.sc .sdot{stroke:var(--panel);stroke-width:2;transition:r .18s ease;cursor:pointer}
+.sc .sdot:hover{r:12}
+.sc .legend i.lg-up{background:var(--c2)}
+.sc .legend i.lg-dn{background:var(--c3)}
 </style>
 </head>
 <body>
@@ -1459,21 +1474,31 @@ function donuts(items) {
       + `<text x="42" y="46" text-anchor="middle" class="dtxt">${(100 * v).toFixed(0)}%</text></svg><div class="dlab">${esc(name)}</div></div>`;
   }).join("") + `</div>`;
 }
-// scatter of the sub-topics: size against rating, with the parent's rating as a line
+// sub-topics: size (log2 papers) against rating, with the parent's rating as a dashed reference line
 function childScatter(i) {
   const ks = kids[i].filter(c => valOf(c, "avg_rating") != null); if (ks.length < 2) return "";
-  const W = 340, H = 220, L = 40, R = 12, T = 12, B = 34;
+  const W = 340, H = 240, L = 46, R = 16, T = 16, B = 40, uid = "sc" + i;
   const xs = ks.map(c => Math.log2(Math.max(1, D.np[c]))), ys = ks.map(c => valOf(c, "avg_rating"));
-  const x0 = Math.min(...xs), x1 = Math.max(...xs, x0 + 1), y0 = Math.min(...ys), y1 = Math.max(...ys, y0 + 0.01);
-  const X = x => L + (W - L - R) * (x - x0) / (x1 - x0), Y = y => T + (H - T - B) * (1 - (y - y0) / (y1 - y0));
   const pv = valOf(i, "avg_rating");
-  let s = `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" class="ax"/><line x1="${L}" x2="${L}" y1="${T}" y2="${H - B}" class="ax"/>`;
-  if (pv != null) s += `<line x1="${L}" x2="${W - R}" y1="${Y(pv)}" y2="${Y(pv)}" class="par"/><text x="${W - R}" y="${Y(pv) - 5}" text-anchor="end" class="ptx">parent ${f3(pv)}</text>`;
-  s += `<text x="${L - 6}" y="${T + 8}" text-anchor="end" class="ptx">${f3(y1)}</text><text x="${L - 6}" y="${H - B}" text-anchor="end" class="ptx">${f3(y0)}</text>`;
-  s += `<text x="${L}" y="${H - 8}" class="ptx">${2 ** x0 | 0} papers</text><text x="${W - R}" y="${H - 8}" text-anchor="end" class="ptx">${2 ** x1 | 0} papers</text>`;
-  ks.forEach((c, k) => { const up = pv == null || valOf(c, "avg_rating") >= pv;
-    s += `<circle cx="${X(xs[k]).toFixed(1)}" cy="${Y(ys[k]).toFixed(1)}" r="4.2" class="${up ? "pu" : "pd"}"><title>Topic #${esc(D.id[c])} · ${f3(ys[k])} · ${D.np[c]} papers</title></circle>`; });
-  return `<div class="chart sc">${svgWrap(W, H, s, "Sub-topics: rating against size")}<div class="legend"><span><i class="pu"></i>above parent</span><span><i class="pd"></i>below parent</span></div></div>`;
+  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys, pv ?? Infinity), y1 = Math.max(...ys, pv ?? -Infinity);
+  if (x1 - x0 < 0.5) { x0 -= 0.5; x1 += 0.5; }
+  const ypad = Math.max(0.02, (y1 - y0) * 0.25); y0 -= ypad; y1 += ypad;
+  const X = x => L + (W - L - R) * (x - x0) / (x1 - x0), Y = y => T + (H - T - B) * (1 - (y - y0) / (y1 - y0));
+  let s = `<defs><linearGradient id="${uid}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--c1);stop-opacity:.18"/><stop offset="1" style="stop-color:var(--c1);stop-opacity:0"/></linearGradient>`
+    + `<radialGradient id="${uid}up"><stop offset="0" style="stop-color:var(--c2);stop-opacity:1"/><stop offset="1" style="stop-color:var(--c2);stop-opacity:.75"/></radialGradient>`
+    + `<radialGradient id="${uid}dn"><stop offset="0" style="stop-color:var(--c3);stop-opacity:1"/><stop offset="1" style="stop-color:var(--c3);stop-opacity:.75"/></radialGradient></defs>`;
+  s += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" rx="10" fill="url(#${uid}g)"/>`;
+  for (let k = 0; k <= 3; k++) { const v = y0 + (y1 - y0) * k / 3, yy = Y(v).toFixed(1);
+    s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" class="sgrid"/><text x="${L - 8}" y="${+yy + 3.5}" text-anchor="end" class="ptx">${f3(v)}</text>`; }
+  for (let k = 0; k <= 2; k++) { const v = x0 + (x1 - x0) * k / 2, xx = X(v).toFixed(1);
+    s += `<text x="${xx}" y="${H - B + 16}" text-anchor="${k === 0 ? "start" : k === 2 ? "end" : "middle"}" class="ptx">${2 ** v | 0} papers</text>`; }
+  s += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" class="ptx ax-t">sub-topic size (log scale)</text>`;
+  if (pv != null) s += `<line x1="${L}" x2="${W - R}" y1="${Y(pv).toFixed(1)}" y2="${Y(pv).toFixed(1)}" class="par"/>`
+    + `<g transform="translate(${W - R - 6},${(Y(pv) - 8).toFixed(1)})"><rect x="-112" y="-12" width="112" height="18" rx="9" class="ptag"/><text x="-56" y="1" text-anchor="middle" class="ptx tag">parent ${f3(pv)}</text></g>`;
+  ks.forEach((c, k) => { const v = valOf(c, "avg_rating"), up = pv == null || v >= pv, r = 5 + 7 * Math.sqrt(D.np[c] / Math.max(...ks.map(q => D.np[q])));
+    s += `<circle cx="${X(xs[k]).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${(r + 4).toFixed(1)}" class="sglow ${up ? "gu" : "gd"}"/>`
+      + `<circle cx="${X(xs[k]).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${r.toFixed(1)}" fill="url(#${uid}${up ? "up" : "dn"})" class="sdot"><title>Topic #${esc(D.id[c])} · ${f3(v)} · ${D.np[c]} papers</title></circle>`; });
+  return `<div class="chart sc">${svgWrap(W, H, s, "Sub-topics: rating against size")}<div class="legend"><span><i class="lg-up"></i>above parent</span><span><i class="lg-dn"></i>below parent</span></div></div>`;
 }
 function svgWrap(w, h, body, label) { return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}" class="svgc">${body}</svg>`; }
 function renderInsights(i) {
