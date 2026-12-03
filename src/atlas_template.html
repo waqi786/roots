@@ -535,6 +535,36 @@ html.nobars main{grid-row:1}
 .srow.gd .sbar i{background:linear-gradient(90deg,color-mix(in srgb,var(--c3) 55%,transparent),var(--c3))}
 .ssub{font-size:11px;color:var(--muted);font-family:var(--mono)}
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---- sub-topics v8 ---- */
+.dv{display:grid;grid-template-columns:118px 1fr 58px;gap:8px;align-items:center;padding:5px 6px;border-radius:9px;cursor:pointer;transition:background .15s ease;animation:fadeUp .4s ease both;animation-delay:calc(var(--d) * 30ms)}
+.dv:hover,.dv:focus{background:var(--soft2);outline:none}
+.dvl{font-size:11.5px;color:var(--text);line-height:1.25;overflow:hidden}
+.dvt{position:relative;height:12px;border-radius:999px;background:var(--soft2)}
+.dvc{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--c4);border-radius:2px}
+.dvb{position:absolute;top:0;bottom:0;border-radius:999px}
+.dv.gu .dvb{background:linear-gradient(90deg,color-mix(in srgb,var(--c2) 50%,transparent),var(--c2))}
+.dv.gd .dvb{background:linear-gradient(270deg,color-mix(in srgb,var(--c3) 50%,transparent),var(--c3))}
+.dvv{font-family:var(--mono);font-size:11px;font-weight:800;text-align:right}
+.dv.gu .dvv{color:var(--c2)} .dv.gd .dvv{color:var(--c3)}
+.diverge{display:flex;flex-direction:column;gap:2px}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.colh{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:9px;margin-bottom:6px;background:var(--soft2)}
+.colh b{font-family:var(--mono);font-size:11px}
+.colh.cu{color:var(--c2)} .colh.cd{color:var(--c3)}
+.cl{display:flex;flex-direction:column;gap:3px;padding:7px 8px;border-radius:10px;border:1px solid var(--line);margin-bottom:6px;background:var(--panel);cursor:pointer;transition:transform .15s ease,border-color .15s ease;animation:fadeUp .4s ease both;animation-delay:calc(var(--d) * 30ms)}
+.cl:hover,.cl:focus{transform:translateX(2px);outline:none}
+.cl.cu:hover{border-color:var(--c2)} .cl.cd:hover{border-color:var(--c3)}
+.cl-t{font-size:11.5px;font-weight:600;color:var(--text);line-height:1.3}
+.cl-m{display:flex;justify-content:space-between;align-items:baseline}
+.cl-m b{font-family:var(--mono);font-size:11.5px}
+.cl-m em{font-style:normal;font-size:10.5px;color:var(--muted);font-family:var(--mono)}
+/* search box and colour select: same width */
+@media (min-width:861px){
+.search{flex:0 1 clamp(220px,19vw,290px);max-width:290px;min-width:200px}
+#metric{width:clamp(220px,19vw,290px);max-width:290px}
+#bins{width:auto;max-width:none}
+}
 </style>
 </head>
 <body>
@@ -1522,44 +1552,45 @@ function childScatter(i) {
   const all = kids[i].filter(c => valOf(c, "avg_rating") != null); if (all.length < 2) return "";
   const pv = valOf(i, "avg_rating");
   const ks = all.slice().sort((a, b) => valOf(b, "avg_rating") - valOf(a, "avg_rating"));
-  const W = 340, H = 250, L = 46, R = 14, T = 14, B = 42, uid = "sc" + i;
-  const xs = all.map(c => Math.log2(Math.max(1, D.np[c]))), ys = all.map(c => valOf(c, "avg_rating"));
-  let x0 = Math.min(...xs), x1 = Math.max(...xs);
-  if (x1 - x0 < 0.5) { x0 -= 0.5; x1 += 0.5; }
-  let y0 = Math.min(...ys, pv ?? Infinity), y1 = Math.max(...ys, pv ?? -Infinity);
-  const ypad = Math.max(0.02, (y1 - y0) * 0.22); y0 -= ypad; y1 += ypad;
+  const vals = all.map(c => valOf(c, "avg_rating")), lo = Math.min(...vals), hi = Math.max(...vals);
+  const ref = pv ?? (lo + hi) / 2;
+  const up = all.filter(c => valOf(c, "avg_rating") >= ref), dn = all.filter(c => valOf(c, "avg_rating") < ref);
+  const upS = up.slice().sort((a, b) => valOf(b, "avg_rating") - valOf(a, "avg_rating"));
+  const dnS = dn.slice().sort((a, b) => valOf(a, "avg_rating") - valOf(b, "avg_rating"));
+  const uid = "sc" + i, W = 340, H = 250, L = 46, R = 14, T = 14, B = 42;
+  const xs = all.map(c => Math.log2(Math.max(1, D.np[c]))), ys = vals;
+  let x0 = Math.min(...xs), x1 = Math.max(...xs); if (x1 - x0 < 0.5) { x0 -= 0.5; x1 += 0.5; }
+  let y0 = Math.min(...ys, ref), y1 = Math.max(...ys, ref); const yp = Math.max(0.02, (y1 - y0) * 0.22); y0 -= yp; y1 += yp;
   const X = x => L + (W - L - R) * (x - x0) / (x1 - x0), Y = y => T + (H - T - B) * (1 - (y - y0) / (y1 - y0));
   const maxNp = Math.max(...all.map(c => D.np[c]));
-  const nUp = all.filter(c => pv == null || valOf(c, "avg_rating") >= pv).length, nDn = all.length - nUp;
+  const medPapers = [...all.map(c => D.np[c])].sort((a, b) => a - b)[all.length >> 1];
+  const wsum = all.reduce((a, c) => a + D.np[c], 0), wAbove = up.reduce((a, c) => a + D.np[c], 0);
   let s = `<defs><linearGradient id="${uid}bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--c1);stop-opacity:.10"/><stop offset="1" style="stop-color:var(--c1);stop-opacity:.02"/></linearGradient>`
-    + `<radialGradient id="${uid}up" cx=".35" cy=".3" r=".8"><stop offset="0" style="stop-color:#fff;stop-opacity:.55"/><stop offset=".35" style="stop-color:var(--c2);stop-opacity:1"/><stop offset="1" style="stop-color:var(--c2);stop-opacity:.8"/></radialGradient>`
-    + `<radialGradient id="${uid}dn" cx=".35" cy=".3" r=".8"><stop offset="0" style="stop-color:#fff;stop-opacity:.55"/><stop offset=".35" style="stop-color:var(--c3);stop-opacity:1"/><stop offset="1" style="stop-color:var(--c3);stop-opacity:.8"/></radialGradient></defs>`;
+    + `<radialGradient id="${uid}up" cx=".35" cy=".3" r=".8"><stop offset="0" style="stop-color:#fff;stop-opacity:.55"/><stop offset=".35" style="stop-color:var(--c2)"/><stop offset="1" style="stop-color:var(--c2);stop-opacity:.8"/></radialGradient>`
+    + `<radialGradient id="${uid}dn" cx=".35" cy=".3" r=".8"><stop offset="0" style="stop-color:#fff;stop-opacity:.55"/><stop offset=".35" style="stop-color:var(--c3)"/><stop offset="1" style="stop-color:var(--c3);stop-opacity:.8"/></radialGradient></defs>`;
   s += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" rx="12" fill="url(#${uid}bg)"/>`;
-  if (pv != null) {
-    s += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${(Y(pv) - T).toFixed(1)}" rx="12" class="band-up"/>`
-      + `<rect x="${L}" y="${Y(pv).toFixed(1)}" width="${W - L - R}" height="${(H - B - Y(pv)).toFixed(1)}" class="band-dn"/>`;
-  }
+  s += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${(Y(ref) - T).toFixed(1)}" rx="12" class="band-up"/><rect x="${L}" y="${Y(ref).toFixed(1)}" width="${W - L - R}" height="${(H - B - Y(ref)).toFixed(1)}" class="band-dn"/>`;
   for (let k = 0; k <= 4; k++) { const v = y0 + (y1 - y0) * k / 4, yy = Y(v).toFixed(1);
     s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" class="sgrid"/><text x="${L - 8}" y="${(+yy + 3.5).toFixed(1)}" text-anchor="end" class="ptx">${f3(v)}</text>`; }
   s += `<line x1="${L}" x2="${L}" y1="${T}" y2="${H - B}" class="ax"/><line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" class="ax"/>`;
-  const xt = [x0, (x0 + x1) / 2, x1];
-  xt.forEach((v, k) => { s += `<text x="${X(v).toFixed(1)}" y="${H - B + 16}" text-anchor="${k === 0 ? "start" : k === 2 ? "end" : "middle"}" class="ptx">${2 ** v | 0}</text>`; });
+  [x0, (x0 + x1) / 2, x1].forEach((v, k) => { s += `<text x="${X(v).toFixed(1)}" y="${H - B + 16}" text-anchor="${k === 0 ? "start" : k === 2 ? "end" : "middle"}" class="ptx">${2 ** v | 0}</text>`; });
   s += `<text x="${((L + W - R) / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="ptx ax-t">papers in sub-topic (log scale)</text>`;
-  if (pv != null) s += `<line x1="${L}" x2="${W - R}" y1="${Y(pv).toFixed(1)}" y2="${Y(pv).toFixed(1)}" class="par"/>`
-    + `<g transform="translate(${W - R - 6},${(Y(pv) - 7).toFixed(1)})"><rect x="-108" y="-13" width="108" height="19" rx="9.5" class="ptag"/><text x="-54" y="0.5" text-anchor="middle" class="ptx tag">parent ${f3(pv)}</text></g>`;
-  all.forEach(c => { const v = valOf(c, "avg_rating"), up = pv == null || v >= pv, r = 5 + 8 * Math.sqrt(D.np[c] / maxNp);
-    const d = pv == null ? "" : ` · ${(v - pv >= 0 ? "+" : "")}${(v - pv).toFixed(3)} vs parent`;
-    s += `<g class="crumb sdot ${up ? "gu" : "gd"}" data-i="${c}" tabindex="0"><circle cx="${X(Math.log2(Math.max(1, D.np[c]))).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${(r + 5).toFixed(1)}" class="sglow"/>`
-      + `<circle cx="${X(Math.log2(Math.max(1, D.np[c]))).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${r.toFixed(1)}" fill="url(#${uid}${up ? "up" : "dn"})" class="sdot-c"/>`
-      + `<title>${esc(cut(D.label[c], 70))}\nRating ${f3(v)} · ${D.np[c]} papers${d}\nClick to open this sub-topic</title></g>`; });
-  const chart = `<div class="sc-wrap">${svgWrap(W, H, s, "Sub-topics: rating against size")}</div>`;
-  const stats = `<div class="sc-stats"><div><b>${all.length}</b><span>sub-topics</span></div><div><b class="cu">${nUp}</b><span>above parent</span></div><div><b class="cd">${nDn}</b><span>below parent</span></div><div><b>${f3(ks[0] && valOf(ks[0], "avg_rating"))}</b><span>best child</span></div></div>`;
-  const rows = ks.slice(0, 12).map((c, k) => { const v = valOf(c, "avg_rating"), up = pv == null || v >= pv, w = Math.max(4, Math.min(100, 100 * (v - Math.min(...all.map(q => valOf(q, "avg_rating")))) / Math.max(1e-9, Math.max(...all.map(q => valOf(q, "avg_rating"))) - Math.min(...all.map(q => valOf(q, "avg_rating"))))));
-    return `<div class="crumb srow ${up ? "gu" : "gd"}" data-i="${c}" tabindex="0" style="--d:${k}"><span class="srk">${k + 1}</span><div class="smain"><div class="stop"><span class="stt">${esc(cut(D.label[c], 64))}</span><b>${f3(v)}</b></div>`
-      + `<div class="sbar"><i style="width:${w.toFixed(1)}%"></i></div><div class="ssub">${D.np[c].toLocaleString()} papers${pv == null ? "" : ` · <span class="${up ? "cu" : "cd"}">${(v - pv >= 0 ? "+" : "")}${(v - pv).toFixed(3)}</span> vs parent`}</div></div></div>`; }).join("");
-  const more = all.length > 12 ? `<div class="ins-note">Showing the 12 highest-rated of ${all.length}. Use the dots above to reach the others.</div>` : "";
-  return `<div class="subs">${stats}${chart}<div class="sc-legend"><span><i class="lg-up"></i>above parent</span><span><i class="lg-dn"></i>below parent</span><span class="sz">dot size = papers</span></div>`
-    + `<div class="sc-list-h">Sub-topics, highest rated first</div><div class="sc-list">${rows}</div>${more}</div>`;
+  s += `<line x1="${L}" x2="${W - R}" y1="${Y(ref).toFixed(1)}" y2="${Y(ref).toFixed(1)}" class="par"/>`
+    + `<g transform="translate(${W - R - 6},${(Y(ref) - 7).toFixed(1)})"><rect x="-112" y="-13" width="112" height="19" rx="9.5" class="ptag"/><text x="-56" y="0.5" text-anchor="middle" class="ptx tag">${pv == null ? "mean" : "parent"} ${f3(ref)}</text></g>`;
+  all.forEach(c => { const v = valOf(c, "avg_rating"), u = v >= ref, r = 5 + 8 * Math.sqrt(D.np[c] / maxNp), cx = X(Math.log2(Math.max(1, D.np[c]))).toFixed(1), cy = Y(v).toFixed(1);
+    const d = (v - ref >= 0 ? "+" : "") + (v - ref).toFixed(3);
+    s += `<g class="crumb sdot ${u ? "gu" : "gd"}" data-i="${c}" tabindex="0"><circle cx="${cx}" cy="${cy}" r="${(r + 5).toFixed(1)}" class="sglow"/><circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="url(#${uid}${u ? "up" : "dn"})" class="sdot-c"/>`
+      + `<title>${esc(cut(D.label[c], 70))}\nRating ${f3(v)} · ${D.np[c]} papers · ${d} vs ${pv == null ? "mean" : "parent"}\nClick to open this sub-topic</title></g>`; });
+  const stats = `<div class="sc-stats"><div><b>${all.length}</b><span>sub-topics</span></div><div><b class="cu">${up.length}</b><span>above ${pv == null ? "mean" : "parent"}</span></div><div><b class="cd">${dn.length}</b><span>below ${pv == null ? "mean" : "parent"}</span></div><div><b>${Math.round(100 * wAbove / wsum)}%</b><span>of papers above</span></div></div>`;
+  const maxD = Math.max(1e-9, ...all.map(c => Math.abs(valOf(c, "avg_rating") - ref)));
+  const diverge = ks.slice(0, 12).map((c, k) => { const dv = valOf(c, "avg_rating") - ref, w = (50 * Math.abs(dv) / maxD).toFixed(1), pos = dv >= 0;
+    return `<div class="crumb dv ${pos ? "gu" : "gd"}" data-i="${c}" tabindex="0" style="--d:${k}"><span class="dvl">${esc(cut(D.label[c], 30))}</span><div class="dvt"><i class="dvc"></i><i class="dvb" style="${pos ? "left:50%;width:" + w + "%" : "right:50%;width:" + w + "%"}"></i></div><span class="dvv">${(pos ? "+" : "") + dv.toFixed(3)}</span></div>`; }).join("");
+  const colList = (arr, cls, title) => `<div class="colh ${cls}">${title}<b>${arr.length}</b></div>` + arr.slice(0, 10).map((c, k) => `<div class="crumb cl ${cls}" data-i="${c}" tabindex="0" style="--d:${k}"><span class="cl-t">${esc(cut(D.label[c], 46))}</span><span class="cl-m"><b>${f3(valOf(c, "avg_rating"))}</b><em>${D.np[c].toLocaleString()} papers</em></span></div>`).join("") + (arr.length > 10 ? `<div class="ins-note">+${arr.length - 10} more, use the dots</div>` : "");
+  const cols = `<div class="twocol"><div class="col">${colList(upS, "cu", "Above " + (pv == null ? "mean" : "parent"))}</div><div class="col">${colList(dnS, "cd", "Below " + (pv == null ? "mean" : "parent"))}</div></div>`;
+  return `<div class="subs">${stats}<div class="sc-wrap">${svgWrap(W, H, s, "Sub-topics: rating against size")}</div>`
+    + `<div class="sc-legend"><span><i class="lg-up"></i>above</span><span><i class="lg-dn"></i>below</span><span class="sz">dot size = papers · median ${medPapers.toLocaleString()}</span></div>`
+    + `<div class="sc-list-h">How far each sub-topic sits from the ${pv == null ? "mean" : "parent"}</div><div class="diverge">${diverge}</div>`
+    + `<div class="sc-list-h">Click any sub-topic to open it</div>${cols}</div>`;
 }
 function svgWrap(w, h, body, label) { return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}" class="svgc">${body}</svg>`; }
 function renderInsights(i) {
