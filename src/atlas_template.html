@@ -493,6 +493,48 @@ html.nobars main{grid-row:1}
 .sc .sdot:hover{r:12}
 .sc .legend i.lg-up{background:var(--c2)}
 .sc .legend i.lg-dn{background:var(--c3)}
+/* ---- sub-topics v7 ---- */
+.subs{margin-top:4px}
+.sc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 10px}
+.sc-stats>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
+.sc-stats b{display:block;font-family:var(--mono);font-size:15px;font-weight:800;color:var(--text)}
+.sc-stats span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.2}
+.sc-wrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 4px 2px}
+.subs .band-up{fill:var(--c2);fill-opacity:.07}
+.subs .band-dn{fill:var(--c3);fill-opacity:.07}
+.subs .sgrid{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+.subs .ptx{font-size:10.5px;fill:var(--muted);font-family:var(--mono)}
+.subs .ax-t{font-family:inherit;font-size:10.5px;letter-spacing:.02em}
+.subs .ax{stroke:var(--line2);stroke-width:1}
+.subs .par{stroke:var(--c4);stroke-width:1.8;stroke-dasharray:6 5}
+.subs .ptag{fill:var(--panel);stroke:var(--c4);stroke-width:1.2}
+.subs .tag{fill:var(--c4);font-weight:800;font-size:11px}
+.subs .sdot{cursor:pointer;transition:transform .18s ease;transform-box:fill-box;transform-origin:center}
+.subs .sdot:hover,.subs .sdot:focus{transform:scale(1.25);outline:none}
+.subs .sglow{opacity:.2}
+.subs .gu .sglow{fill:var(--c2)} .subs .gd .sglow{fill:var(--c3)}
+.subs .sdot-c{stroke:var(--panel);stroke-width:2}
+.sc-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--muted);margin:8px 2px 0}
+.sc-legend span{display:flex;align-items:center;gap:6px}
+.sc-legend i{display:inline-block;width:9px;height:9px;border-radius:50%}
+.sc-legend i.lg-up{background:var(--c2)} .sc-legend i.lg-dn{background:var(--c3)}
+.sc-legend .sz{margin-left:auto;font-family:var(--mono)}
+.cu{color:var(--c2)} .cd{color:var(--c3)}
+.sc-list-h{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 2px 6px}
+.sc-list{display:flex;flex-direction:column;gap:6px}
+.srow{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease;animation:fadeUp .4s ease both;animation-delay:calc(var(--d) * 35ms)}
+.srow:hover,.srow:focus{transform:translateX(3px);border-color:var(--c1);box-shadow:0 6px 18px rgba(0,0,0,.12);outline:none}
+.srow .srk{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:11.5px;font-weight:800;color:#fff;background:var(--c1)}
+.srow.gu .srk{background:var(--c2)} .srow.gd .srk{background:var(--c3)}
+.stop{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.stt{font-size:12.5px;font-weight:600;color:var(--text);line-height:1.35}
+.stop b{font-family:var(--mono);font-size:12.5px;flex:none}
+.sbar{height:7px;border-radius:999px;background:var(--soft2);margin:7px 0 4px;overflow:hidden}
+.sbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--c1),var(--c5))}
+.srow.gu .sbar i{background:linear-gradient(90deg,color-mix(in srgb,var(--c2) 55%,transparent),var(--c2))}
+.srow.gd .sbar i{background:linear-gradient(90deg,color-mix(in srgb,var(--c3) 55%,transparent),var(--c3))}
+.ssub{font-size:11px;color:var(--muted);font-family:var(--mono)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -1475,30 +1517,49 @@ function donuts(items) {
   }).join("") + `</div>`;
 }
 // sub-topics: size (log2 papers) against rating, with the parent's rating as a dashed reference line
+// sub-topics: size against rating, with the parent as reference. Every dot and row opens that sub-topic.
 function childScatter(i) {
-  const ks = kids[i].filter(c => valOf(c, "avg_rating") != null); if (ks.length < 2) return "";
-  const W = 340, H = 240, L = 46, R = 16, T = 16, B = 40, uid = "sc" + i;
-  const xs = ks.map(c => Math.log2(Math.max(1, D.np[c]))), ys = ks.map(c => valOf(c, "avg_rating"));
+  const all = kids[i].filter(c => valOf(c, "avg_rating") != null); if (all.length < 2) return "";
   const pv = valOf(i, "avg_rating");
-  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys, pv ?? Infinity), y1 = Math.max(...ys, pv ?? -Infinity);
+  const ks = all.slice().sort((a, b) => valOf(b, "avg_rating") - valOf(a, "avg_rating"));
+  const W = 340, H = 250, L = 46, R = 14, T = 14, B = 42, uid = "sc" + i;
+  const xs = all.map(c => Math.log2(Math.max(1, D.np[c]))), ys = all.map(c => valOf(c, "avg_rating"));
+  let x0 = Math.min(...xs), x1 = Math.max(...xs);
   if (x1 - x0 < 0.5) { x0 -= 0.5; x1 += 0.5; }
-  const ypad = Math.max(0.02, (y1 - y0) * 0.25); y0 -= ypad; y1 += ypad;
+  let y0 = Math.min(...ys, pv ?? Infinity), y1 = Math.max(...ys, pv ?? -Infinity);
+  const ypad = Math.max(0.02, (y1 - y0) * 0.22); y0 -= ypad; y1 += ypad;
   const X = x => L + (W - L - R) * (x - x0) / (x1 - x0), Y = y => T + (H - T - B) * (1 - (y - y0) / (y1 - y0));
-  let s = `<defs><linearGradient id="${uid}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--c1);stop-opacity:.18"/><stop offset="1" style="stop-color:var(--c1);stop-opacity:0"/></linearGradient>`
-    + `<radialGradient id="${uid}up"><stop offset="0" style="stop-color:var(--c2);stop-opacity:1"/><stop offset="1" style="stop-color:var(--c2);stop-opacity:.75"/></radialGradient>`
-    + `<radialGradient id="${uid}dn"><stop offset="0" style="stop-color:var(--c3);stop-opacity:1"/><stop offset="1" style="stop-color:var(--c3);stop-opacity:.75"/></radialGradient></defs>`;
-  s += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" rx="10" fill="url(#${uid}g)"/>`;
-  for (let k = 0; k <= 3; k++) { const v = y0 + (y1 - y0) * k / 3, yy = Y(v).toFixed(1);
-    s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" class="sgrid"/><text x="${L - 8}" y="${+yy + 3.5}" text-anchor="end" class="ptx">${f3(v)}</text>`; }
-  for (let k = 0; k <= 2; k++) { const v = x0 + (x1 - x0) * k / 2, xx = X(v).toFixed(1);
-    s += `<text x="${xx}" y="${H - B + 16}" text-anchor="${k === 0 ? "start" : k === 2 ? "end" : "middle"}" class="ptx">${2 ** v | 0} papers</text>`; }
-  s += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" class="ptx ax-t">sub-topic size (log scale)</text>`;
+  const maxNp = Math.max(...all.map(c => D.np[c]));
+  const nUp = all.filter(c => pv == null || valOf(c, "avg_rating") >= pv).length, nDn = all.length - nUp;
+  let s = `<defs><linearGradient id="${uid}bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--c1);stop-opacity:.10"/><stop offset="1" style="stop-color:var(--c1);stop-opacity:.02"/></linearGradient>`
+    + `<radialGradient id="${uid}up" cx=".35" cy=".3" r=".8"><stop offset="0" style="stop-color:#fff;stop-opacity:.55"/><stop offset=".35" style="stop-color:var(--c2);stop-opacity:1"/><stop offset="1" style="stop-color:var(--c2);stop-opacity:.8"/></radialGradient>`
+    + `<radialGradient id="${uid}dn" cx=".35" cy=".3" r=".8"><stop offset="0" style="stop-color:#fff;stop-opacity:.55"/><stop offset=".35" style="stop-color:var(--c3);stop-opacity:1"/><stop offset="1" style="stop-color:var(--c3);stop-opacity:.8"/></radialGradient></defs>`;
+  s += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" rx="12" fill="url(#${uid}bg)"/>`;
+  if (pv != null) {
+    s += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${(Y(pv) - T).toFixed(1)}" rx="12" class="band-up"/>`
+      + `<rect x="${L}" y="${Y(pv).toFixed(1)}" width="${W - L - R}" height="${(H - B - Y(pv)).toFixed(1)}" class="band-dn"/>`;
+  }
+  for (let k = 0; k <= 4; k++) { const v = y0 + (y1 - y0) * k / 4, yy = Y(v).toFixed(1);
+    s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" class="sgrid"/><text x="${L - 8}" y="${(+yy + 3.5).toFixed(1)}" text-anchor="end" class="ptx">${f3(v)}</text>`; }
+  s += `<line x1="${L}" x2="${L}" y1="${T}" y2="${H - B}" class="ax"/><line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" class="ax"/>`;
+  const xt = [x0, (x0 + x1) / 2, x1];
+  xt.forEach((v, k) => { s += `<text x="${X(v).toFixed(1)}" y="${H - B + 16}" text-anchor="${k === 0 ? "start" : k === 2 ? "end" : "middle"}" class="ptx">${2 ** v | 0}</text>`; });
+  s += `<text x="${((L + W - R) / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="ptx ax-t">papers in sub-topic (log scale)</text>`;
   if (pv != null) s += `<line x1="${L}" x2="${W - R}" y1="${Y(pv).toFixed(1)}" y2="${Y(pv).toFixed(1)}" class="par"/>`
-    + `<g transform="translate(${W - R - 6},${(Y(pv) - 8).toFixed(1)})"><rect x="-112" y="-12" width="112" height="18" rx="9" class="ptag"/><text x="-56" y="1" text-anchor="middle" class="ptx tag">parent ${f3(pv)}</text></g>`;
-  ks.forEach((c, k) => { const v = valOf(c, "avg_rating"), up = pv == null || v >= pv, r = 5 + 7 * Math.sqrt(D.np[c] / Math.max(...ks.map(q => D.np[q])));
-    s += `<circle cx="${X(xs[k]).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${(r + 4).toFixed(1)}" class="sglow ${up ? "gu" : "gd"}"/>`
-      + `<circle cx="${X(xs[k]).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${r.toFixed(1)}" fill="url(#${uid}${up ? "up" : "dn"})" class="sdot"><title>Topic #${esc(D.id[c])} · ${f3(v)} · ${D.np[c]} papers</title></circle>`; });
-  return `<div class="chart sc">${svgWrap(W, H, s, "Sub-topics: rating against size")}<div class="legend"><span><i class="lg-up"></i>above parent</span><span><i class="lg-dn"></i>below parent</span></div></div>`;
+    + `<g transform="translate(${W - R - 6},${(Y(pv) - 7).toFixed(1)})"><rect x="-108" y="-13" width="108" height="19" rx="9.5" class="ptag"/><text x="-54" y="0.5" text-anchor="middle" class="ptx tag">parent ${f3(pv)}</text></g>`;
+  all.forEach(c => { const v = valOf(c, "avg_rating"), up = pv == null || v >= pv, r = 5 + 8 * Math.sqrt(D.np[c] / maxNp);
+    const d = pv == null ? "" : ` · ${(v - pv >= 0 ? "+" : "")}${(v - pv).toFixed(3)} vs parent`;
+    s += `<g class="crumb sdot ${up ? "gu" : "gd"}" data-i="${c}" tabindex="0"><circle cx="${X(Math.log2(Math.max(1, D.np[c]))).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${(r + 5).toFixed(1)}" class="sglow"/>`
+      + `<circle cx="${X(Math.log2(Math.max(1, D.np[c]))).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${r.toFixed(1)}" fill="url(#${uid}${up ? "up" : "dn"})" class="sdot-c"/>`
+      + `<title>${esc(cut(D.label[c], 70))}\nRating ${f3(v)} · ${D.np[c]} papers${d}\nClick to open this sub-topic</title></g>`; });
+  const chart = `<div class="sc-wrap">${svgWrap(W, H, s, "Sub-topics: rating against size")}</div>`;
+  const stats = `<div class="sc-stats"><div><b>${all.length}</b><span>sub-topics</span></div><div><b class="cu">${nUp}</b><span>above parent</span></div><div><b class="cd">${nDn}</b><span>below parent</span></div><div><b>${f3(ks[0] && valOf(ks[0], "avg_rating"))}</b><span>best child</span></div></div>`;
+  const rows = ks.slice(0, 12).map((c, k) => { const v = valOf(c, "avg_rating"), up = pv == null || v >= pv, w = Math.max(4, Math.min(100, 100 * (v - Math.min(...all.map(q => valOf(q, "avg_rating")))) / Math.max(1e-9, Math.max(...all.map(q => valOf(q, "avg_rating"))) - Math.min(...all.map(q => valOf(q, "avg_rating"))))));
+    return `<div class="crumb srow ${up ? "gu" : "gd"}" data-i="${c}" tabindex="0" style="--d:${k}"><span class="srk">${k + 1}</span><div class="smain"><div class="stop"><span class="stt">${esc(cut(D.label[c], 64))}</span><b>${f3(v)}</b></div>`
+      + `<div class="sbar"><i style="width:${w.toFixed(1)}%"></i></div><div class="ssub">${D.np[c].toLocaleString()} papers${pv == null ? "" : ` · <span class="${up ? "cu" : "cd"}">${(v - pv >= 0 ? "+" : "")}${(v - pv).toFixed(3)}</span> vs parent`}</div></div></div>`; }).join("");
+  const more = all.length > 12 ? `<div class="ins-note">Showing the 12 highest-rated of ${all.length}. Use the dots above to reach the others.</div>` : "";
+  return `<div class="subs">${stats}${chart}<div class="sc-legend"><span><i class="lg-up"></i>above parent</span><span><i class="lg-dn"></i>below parent</span><span class="sz">dot size = papers</span></div>`
+    + `<div class="sc-list-h">Sub-topics, highest rated first</div><div class="sc-list">${rows}</div>${more}</div>`;
 }
 function svgWrap(w, h, body, label) { return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}" class="svgc">${body}</svg>`; }
 function renderInsights(i) {
@@ -1691,7 +1752,7 @@ setTimeout(() => { $("hint").style.opacity = "0"; }, 14000);
 })();
 
 /* ======================= start ======================= */
-$("sub").textContent = `Research atlas · ${esc(M.model)}`;
+$("sub").textContent = `${M.n_papers.toLocaleString()} papers · 51 metrics`;
 let th = "light"; try { th = localStorage.getItem("tc-theme") || "light"; } catch (e) {}
 document.documentElement.dataset.theme = th;
 computeBins(); renderEmpty();
