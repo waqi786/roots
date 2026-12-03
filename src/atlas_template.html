@@ -814,7 +814,6 @@ function linkPath(c, p, q) {
 }
 const ringSet = new Set();
 function isActive(i) { return (!S.off.size || S.off.has(bin[i])) && (!S.focus || S.sel < 0 || ringSet.has(i)); }
-let numRing = {sel: -1, set: null};
 function renderScene() {
   if (scene.width !== cv.width || scene.height !== cv.height) { scene.width = cv.width; scene.height = cv.height; }
   const c = sctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
@@ -847,46 +846,6 @@ function renderScene() {
     c.fillStyle = col; c.beginPath();
     for (const i of list) { const r = rScreen(i); c.moveTo(sx(i) + r, sy(i)); c.arc(sx(i), sy(i), r, 0, 7); }
     c.fill(); if (halo) { c.strokeStyle = cssv("--stage"); c.lineWidth = 1; c.stroke(); }
-  }
-  // node numbers: written INSIDE each circle in a small font (the circle is enlarged a little so the number fits).
-  // They appear when the tree is zoomed in, and around the clicked node (its ancestors and three levels below it).
-  // Nothing is written while the whole tree is shown, so the overview stays clean. Circles that would overlap get no number.
-  {
-    const zoomIn = view.k >= 1.7;
-    if (S.sel >= 0 && numRing.sel !== S.sel) {
-      const set = new Set([S.sel]); let v = par[S.sel];
-      for (let n = 0; n < 4 && v >= 0; n++) { set.add(v); v = par[v]; }
-      let fr = [S.sel];
-      for (let d = 0; d < 3; d++) { const nx = []; for (const u of fr) for (const k of (kids[u] || [])) { set.add(k); nx.push(k); } fr = nx.slice(0, 2000); }
-      numRing = {sel: S.sel, set};
-    }
-    const near = i => S.sel >= 0 && numRing.set !== null && numRing.set.has(i);
-    if (zoomIn || S.sel >= 0) {
-      const focus = [], rest = [];
-      for (let i = 0; i < N; i++) {
-        if (!vis(i) || (filtering && !isActive(i))) continue;
-        if (S.sel >= 0 && near(i)) focus.push(i);
-        else if (zoomIn && rScreen(i) >= 3.4) { rest.push(i); if (rest.length > 1500) break; }
-      }
-      rest.sort((x, y) => subtree[y] - subtree[x]);
-      const seen = [];
-      c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
-      for (const i of focus.concat(rest)) {
-        if (seen.length >= 420) break;
-        const x = sx(i), y = sy(i), r = Math.max(rScreen(i), 7.5);
-        let clash = false;
-        for (const q of seen) if (Math.hypot(q.x - x, q.y - y) < (q.r + r) * 0.92) { clash = true; break; }
-        if (clash) continue;
-        seen.push({x, y, r});
-        c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = nodeColor[i] || cssv("--missing"); c.fill();
-        c.lineWidth = 1.2; c.strokeStyle = cssv("--panel"); c.stroke();
-        const t = "#" + D.id[i], fs = Math.max(6, Math.min(8.5, r * 0.78));
-        c.font = `700 ${fs.toFixed(1)}px ui-monospace, SFMono-Regular, Consolas, monospace`;
-        c.lineWidth = 2.2; c.strokeStyle = "rgba(0,0,0,.55)"; c.strokeText(t, x, y + .5);
-        c.fillStyle = "#ffffff"; c.fillText(t, x, y + .5);
-      }
-      c.textAlign = "start";
-    }
   }
   // labels (largest branches first, no overlaps)
   c.font = "500 12px Inter, Segoe UI, system-ui, sans-serif"; c.textBaseline = "middle"; c.lineJoin = "round";
@@ -1038,7 +997,7 @@ function drawLoupe(c) {
   }
 }
 function tagLabel(c, i) {
-  const t = (isPaper(i) ? "Paper #" : "Topic #") + D.id[i] + "   ·   " + cut(D.label[i], 60) + "   ·   " + f3(valOf(i, M.score_field)), x = Math.min(sx(i) + Math.max(rScreen(i) * 2.3 + 12, 26), W - 20 - Math.min(600, 7.2 * t.length)), y = Math.max(22, sy(i) - 30);
+  const t = (isPaper(i) ? "Paper" : "Topic") + "   ·   " + cut(D.label[i], 60) + "   ·   " + f3(valOf(i, M.score_field)), x = Math.min(sx(i) + Math.max(rScreen(i) * 2.3 + 12, 26), W - 20 - Math.min(600, 7.2 * t.length)), y = Math.max(22, sy(i) - 30);
   c.font = "600 12.5px Inter, Segoe UI, system-ui, sans-serif"; const w = c.measureText(t).width;
   c.fillStyle = cssv("--text"); c.globalAlpha = .92; c.beginPath(); c.roundRect(x - 8, y - 13, w + 16, 26, 8); c.fill(); c.globalAlpha = 1;
   c.fillStyle = cssv("--panel"); c.textBaseline = "middle"; c.fillText(t, x, y);
