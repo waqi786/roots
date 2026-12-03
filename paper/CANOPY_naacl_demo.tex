@@ -1,0 +1,132 @@
+%% CANOPY: NAACL demo paper (English). Compile with the official ACL/NAACL style files
+%% (acl.sty, acl_natbib.bst) from the NAACL author kit placed in this folder.
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{url}
+
+\title{CANOPY: An Interactive Research Atlas of All 40,768 ICLR 2027 Submissions}
+
+\author{Waqar Ali \\
+  Faculty of Computing and Information Technology, University of the Punjab, Lahore, Pakistan \\
+  \texttt{bsdsf23a027@pucit.edu.pk} \\
+  \texttt{https://github.com/waqi786/canopy}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Large venues now receive more submissions than any reader can survey, and the peer review record that accompanies them is long, uneven, and hard to search. We present CANOPY, a reproducible pipeline and interactive atlas that organises every reviewed ICLR 2027 submission (40,768 papers, 126,315 reviews) into a hierarchical tree of topics with 16 levels. Each node receives an LLM-written description that is scored for faithfulness and specificity, each review is tagged with an 11-category weakness and 8-category strength taxonomy, and the atlas exposes these layers in a single self-contained web viewer. The demo lets a researcher move from a topic to its papers, from a paper to the criticisms reviewers raised, and from a criticism to the nodes where it is most common. We report the measured quality of the tree and descriptions, including where they are weak, and we publish a committed forecast of acceptance outcomes whose validation is still pending.
+\end{abstract}
+
+\section{Introduction}
+
+A single ICLR cycle now produces tens of thousands of papers, and each paper arrives with several reviews, rebuttals, and comments. Authors need to find related work and see how reviewers judged similar contributions. Area chairs need to see which criticisms recur. Readers need a map. Flat keyword search answers only the first need, and only partially. CANOPY addresses all three with one artifact: a navigable tree of research topics whose nodes carry measured descriptions, and a review layer that makes the arguments reviewers make comparable across papers.
+
+We make three contributions. First, we build a hierarchical topic tree over all 40,768 ICLR 2027 submissions using hybrid semantic and keyword embeddings and a blossom-style matching of nearest neighbours, so that every level is an explicit coarsening of the level below. Second, we attach to every node a description and report how well that description is supported by its member papers, separating what a node says from what it can be checked against. Third, we deliver the full atlas as one HTML file that runs offline, with a canvas viewer, search, dark and light themes, and an Insights tab that charts the review taxonomy.
+
+The demo is intended for researchers who want to explore a large venue, for area chairs who want to see criticism patterns, and for the community as an open, reproducible resource. CANOPY is independent of any other project and is released under the MIT license.
+
+\section{System Overview}
+
+CANOPY is a staged pipeline. Data collection gathers submissions, reviews, and comments from OpenReview. Embedding stages compute a semantic vector per paper from a sentence encoder and a keyword vector from the title and abstract, then combine them. The tree stage builds a $k$-nearest-neighbour graph and a sequence of maximum-weight matchings, which yields clusters that merge level by level. Description stages prompt a set of locally served open-weight language models to name and describe each node from a sample of its members. Judge stages score each description against its members with entailment and outsider-fit checks. The taxonomy stage tags each review with the weakness and strength categories it expresses. Analysis stages run regressions, calibration, and mixed-model estimates, and the export stage writes the viewer, figures, tables, and the forecast file.
+
+Every stage is a separate module with a cache, so a rerun reuses finished work. The pipeline runs on a Slurm cluster, and the repository includes preflight checks, a single-job runner, and a status script.
+
+\subsection{Data}
+
+The corpus contains 40,768 papers. Of these, 34,426 remained active and 6,342 were withdrawn. They span 21 primary areas. The corpus holds 126,315 reviews, with a mean of 3.10 reviews per paper, and 325,786 comments. Authors responded to reviews on 26,899 papers, and a reviewer signalled that they would raise their score on 9,575 papers.
+
+\subsection{Topic Tree}
+
+The tree has 16 levels. Level 1 contains 20,384 clusters, and the top level is a single root. Because each level is built by merging the matched pairs of the level below, a node at one level is always a subset of exactly one node at the level above. This makes the tree usable for zooming: a user can move from a fine topic to its parent without losing the membership relation.
+
+\subsection{Descriptions and Judges}
+
+Each node is described by a language model from a sample of its member titles and abstracts. Three judge models then score the description against the members. We use a 72B judge, a 32B judge, and Phi-4 as a third rung, and report agreement between them. The judges measure entailment (does the description hold for the members), membership (does the description fit members more than cousins), and outsider fit (does it fail on papers outside the node). The judge ladder reported in Section~\ref{sec:results} shows that the cheaper judges preserve the ranking of the strongest judge, at a Spearman correlation of 0.93 for the 32B judge and 0.90 for Phi-4.
+
+\subsection{Review Taxonomy}
+
+We define 11 weakness categories (novelty, significance, theory, ablation, benchmarks, generalisation, clarity, efficiency, reproducibility, related work, and a catch-all) and 8 strength categories (novelty, empirical, significance, theory, clarity, resource, simplicity, and insight). Each review is tagged by open-weight language models from three model families. On a validation sample of 6,000 reviews, the mean kappa between the 14B-class and 32B taggers is 0.59, between the 32B and Phi-4 taggers 0.55, and between the 14B-class and Phi-4 taggers 0.50. Per-category kappa ranges from 0.12 to 0.81, so the rarest categories are the least reliable.
+
+\section{Evaluation}
+\label{sec:results}
+
+We evaluate three things: whether the tree is a meaningful grouping, whether the node descriptions are faithful, and whether the review taxonomy relates to the scores reviewers give.
+
+\subsection{Tree and Description Quality}
+
+Over 17,847 evaluated nodes, the node-averaged faithfulness score is 0.79, while the level-averaged value is 0.49. The gap is expected because shallow levels contain large, heterogeneous clusters whose descriptions are necessarily broad. At level 1, descriptions are highly faithful (0.94), and the minimum entailment score is 0.93. Only 0.6\% of descriptions are near copies of a member's text, so the model is describing topics rather than quoting abstracts. Across the whole tree, 72\% of nodes reach a minimum entailment score of at least 0.5, and 13\% of descriptions were rewritten after a failed check.
+
+Membership discrimination is the weakest part of the system and we report it plainly. Against random outsiders, the membership AUC is 0.98, so descriptions clearly separate their own members from unrelated papers. Against cousins, which are papers from sibling nodes, the AUC is 0.79, so the descriptions carry real but partial information about neighbourhood structure. Against the nearest outsider the overall AUC is only 0.58, and it falls with depth: from 0.51 at level 3 to 0.29 at level 9. At deep levels, a paper from a neighbouring node is often a better fit to the description than some of the node's own members. Deep nodes are therefore best read as navigation aids, not as precise topic labels, and the viewer marks them that way.
+
+\subsection{Judge Agreement}
+
+Table~\ref{tab:judges} compares the three judges. The 72B judge gives the highest entailment and membership separation against cousins (AUC 0.75), but the 32B judge matches it on that comparison (0.76), and the cheap judge is close (0.73). All three separate members from random outsiders with AUC above 0.93, so the random-outsider test is not sensitive to the choice of judge. Judge choice matters mainly for absolute entailment levels, which is why we compare judges on rank rather than on raw scores.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Judge & Mean entail. & AUC vs.\ cousin & AUC vs.\ random & $\rho$ with 72B \\
+\midrule
+72B (AWQ) & 0.84 & 0.75 & 0.94 & 1.00 \\
+32B & 0.64 & 0.76 & 0.94 & 0.93 \\
+Phi-4 (14B class) & 0.56 & 0.73 & 0.93 & 0.90 \\
+\bottomrule
+\end{tabular}
+\caption{Judge ladder on the node descriptions. $\rho$ is the Spearman correlation of node-level scores with the 72B judge.}
+\label{tab:judges}
+\end{table}
+
+\subsection{Review Taxonomy}
+
+Novelty is the most frequent weakness (44\% of reviews), followed by generalisation (37\%), ablation (32\%), significance (30\%), and theory (23\%). Reproducibility (8\%) and related work (6\%) are rare. On the strength side, novelty appears in 72\% of reviews, empirical strength in 48\%, and significance in 47\%, while insight is the rarest at 10\%.
+
+A linear model regressing the reviewer rating on the presence of each weakness explains 21\% of rating variance over the 126,315 reviews. The coefficients have the expected sign for most categories: baselines (coefficient $-0.12$, 95\% CI $[-0.13, -0.12]$), benchmarks ($-0.12$), and ablation ($-0.09$) each lower the rating when raised. The model is a description of association, not a causal estimate.
+
+\subsection{Criticism Patterns and Insights}
+
+Among weakness categories, novelty, significance, and theory carry the highest odds ratios for being flagged as fixable within a rebuttal (1.64, 1.56, and 1.54), while generalisation and efficiency carry the lowest (1.29 and 1.35). Novelty complaints are also associated with withdrawal (odds ratio 1.27). Clarity is the most divisive criticism: reviewers who raise it disagree with one another more than they do on other categories (coefficient 0.22 on the disagreement measure). Overall disagreement among reviewers is small (R$^2$ = 0.02 for the disagreement model), and 15.6\% of papers were withdrawn.
+
+Discussion is informative but thin. 59\% of papers received an author reply, 19\% carry a reviewer signal that the score would be kept, and the median author reply arrives 495 hours after the review. Only 9,575 papers carry a raise signal, so claims about score changes rest on a minority of papers.
+
+\subsection{Structure and Calibration}
+
+The tree is a grouping of papers, and we ask whether it agrees with the primary area labels. At the finest reported level (2,548 clusters), normalised mutual information with the area label is 0.31 for the tree and 0.32 for $k$-means at the same $K$. The tree is therefore comparable to a standard clustering baseline, not better. In a rating-prediction utility test, the tree slightly lags $k$-means on Spearman correlation at the same $K$ (0.12 against 0.16), while its mean absolute error is similar. These results show that the tree's advantage is its nested structure and interpretability, not its raw clustering quality on these measures.
+
+For shrinkage, we fit a level-7 model with 319 nodes. Node-level variation explains about 4\% of the rating variance (ICC 0.037; 0.031 with area fixed effects), and the likelihood-ratio test against a model without node effects is strongly significant (LR = 935, $p < 10^{-200}$). Shrinking node means toward the grand mean changes the decile of 40\% of papers but preserves the rank order almost perfectly (Spearman 0.98 between raw and shrunken scores). Calibrated scores are therefore safer to show than raw node averages, but the node effect is small.
+
+\subsection{Forecast}
+
+We publish a forecast of acceptance for the 34,426 active papers. The file contains one row per paper, assumes an acceptance rate of 32\%, uses a review snapshot taken on 19 November 2026, and was created on 30 November 2026. Its SHA-256 digest is committed to the repository before the submission deadline so that the predictions cannot be altered afterwards. The forecast combines several models, from a raw mean of reviewer ratings to a tree-calibrated model and a multi-dimension model. We have not yet validated it against decisions. Until decisions are released, the forecast should be read as a commitment to a method, not as evidence of accuracy.
+
+\section{The Demo}
+
+The viewer is a single HTML file of about 37 MB. The atlas is drawn on a canvas. Users zoom and pan the tree, and node numbers appear only when the view is zoomed in or a node is clicked, which keeps the overview readable. The side panel has three tabs. Suggestions lists papers close to a query or a selected node. Details shows a paper's reviews with its taxonomy tags. Insights shows the review statistics above as charts, arranged in one column with headed sections, in a light or dark theme. A search box finds papers by title, keyword, or node. The viewer runs offline, so a demonstration does not depend on a network connection.
+
+In the demonstration, a visitor can start from the root, descend to a topic such as a benchmark-heavy area, inspect the criticisms that recur there, and jump to a paper whose reviews raise the same points. We will show this path on a laptop during the session, and the same file opens on a phone with the header wrapped for narrow screens.
+
+\section{Limitations}
+
+Several limitations bound what the atlas can claim. First, the descriptions are generated by language models and checked by language models. The judge ladder shows that the judges agree on ranking, but every judge is a language model. Second, membership discrimination falls at deep levels, so deep node labels should be treated as navigation hints. Third, the taxonomy has uneven reliability: the rarest categories have low agreement, and results that depend on them should be read with care. Fourth, the review regressions describe association, and reviewer ratings are noisy. Fifth, the tree is not a better clustering than $k$-means on area agreement, and we do not claim that it is. Finally, the forecast is not yet validated. We will update the atlas with decision-based evaluation once outcomes are public.
+
+\section{Availability}
+
+Code, configuration, the results package, the viewer template, and the forecast commitment are available at \url{https://github.com/waqi786/canopy} under the MIT license. The pipeline is reproducible from the raw OpenReview data with the provided scripts. The data-collection notebook is sanitised and contains no credentials.
+
+\section*{Acknowledgments}
+
+We thank the open-source communities behind the embedding, language-model, and visualisation tools used in this work.
+
+\bibliography{canopy}
+\bibliographystyle{acl_natbib}
+
+\end{document}
