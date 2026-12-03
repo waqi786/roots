@@ -14,6 +14,6 @@ set -u
 source ${CANOPY_PROJ:-$SLURM_SUBMIT_DIR}/env.sh
 echo "==== atlas job $SLURM_JOB_ID on $(hostname) $(date)"
 python -m py_compile $PROJ/src/s13_atlas.py || exit 2
-python -u $PROJ/src/pipeline.py s13_atlas
+python -u $PROJ/src/pipeline.py --force s13_atlas s16_export
 echo "==== done $(date)"
 ls -la $PROJ/outputs/viewer
