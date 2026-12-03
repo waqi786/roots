@@ -35,6 +35,9 @@ canopy/
 ├── env.sh                        # sourced by every job: sets PROJ to this folder and keeps all caches inside it
 ├── .gitignore                    # keeps raw data, caches, logs and generated outputs out of git
 │
+├── paper/
+│   └── README.md                 # where the CANOPY paper draft (PDF and source) is kept; the atlas links to it
+│
 ├── configs/
 │   └── config.json               # every setting in one place: models, tree, description, evaluation and analysis parameters
 │
@@ -78,7 +81,7 @@ canopy/
 │   ├── s14_fixes.py              # stage 14: 72B rewrite of top topics, cousin/random outsider tests, intrusion and ladder v2
 │   ├── s15_insights.py           # stage 15: fixable vs fatal criticism, disagreement, area gap decomposition, homogeneity, replication
 │   ├── s16_export.py             # stage 16: builds the git-ready release (results/) and a zip of it
-│   ├── atlas_template.html       # canvas template of the interactive atlas (data is embedded compressed at build time)
+│   ├── atlas_template.html       # canvas template of the interactive atlas: map, search, topic numbers, Insights tab, light/dark, responsive layout
 │   └── viewer_template.html      # template of the basic viewer
 │
 └── results/                      # published results of the full run (report, viewer, figures, tables, tree, forecast hash)
@@ -129,7 +132,7 @@ Always submit from the repository root (the scripts use it as the project folder
 | Path | Contents |
 |---|---|
 | `outputs/report/report.html` | full report: every headline number, table and figure |
-| `outputs/viewer/index.html` | the interactive CANOPY atlas (open in Chrome or Edge) |
+| `outputs/viewer/index.html` | the interactive CANOPY atlas (open in Chrome or Edge, desktop or phone) |
 | `outputs/figures/` | all figures, 900 dpi PNG and vector PDF |
 | `outputs/tables/` | key result tables as CSV |
 | `outputs/analysis/results.json` | every headline number in one JSON file |
