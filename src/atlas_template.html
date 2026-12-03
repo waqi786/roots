@@ -39,7 +39,7 @@ header{display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--
 .logo i{width:12px;height:12px;border-radius:50%;background:var(--panel)}
 .brand h1{margin:0;font-size:15.5px;font-weight:750;letter-spacing:-.2px;white-space:nowrap}
 .brand small{display:block;font-size:11.5px;color:var(--muted);font-weight:500;white-space:nowrap}
-.search{position:relative;flex:1 1 300px;max-width:520px;margin:0 auto;min-width:220px}
+.search{position:relative;flex:1 1 360px;max-width:680px;margin:0 auto;min-width:240px}
 .search input{width:100%;height:40px;border-radius:11px;border:1.5px solid var(--line2);background:var(--panel);color:var(--text);font-size:14px;caret-color:var(--accent);
   padding:0 70px 0 38px;outline:none;transition:border-color .2s ease,background .2s ease,color .2s ease}
 .search input:focus{border-color:var(--accent);background:var(--panel)}
@@ -452,6 +452,7 @@ html.nobars main{grid-row:1}
 .kv b{font-variant-numeric:tabular-nums;color:var(--c1);font-size:12.5px}
 .kv em{grid-column:1/-1;font-style:normal;font-size:10.5px;color:var(--muted)}
 .kv span{grid-column:1}
+@media (max-width:420px){ header .btn span, header button span.lbl{display:none} .brand small{display:none} }
 </style>
 </head>
 <body>
@@ -997,7 +998,7 @@ function drawLoupe(c) {
   }
 }
 function tagLabel(c, i) {
-  const t = (isPaper(i) ? "Paper" : "Topic") + "   ·   " + cut(D.label[i], 60) + "   ·   " + f3(valOf(i, M.score_field)), x = Math.min(sx(i) + Math.max(rScreen(i) * 2.3 + 12, 26), W - 20 - Math.min(600, 7.2 * t.length)), y = Math.max(22, sy(i) - 30);
+  const t = (isPaper(i) ? "Paper #" : "Topic #") + D.id[i] + "   ·   " + cut(D.label[i], 60) + "   ·   " + f3(valOf(i, M.score_field)), x = Math.min(sx(i) + Math.max(rScreen(i) * 2.3 + 12, 26), W - 20 - Math.min(600, 7.2 * t.length)), y = Math.max(22, sy(i) - 30);
   c.font = "600 12.5px Inter, Segoe UI, system-ui, sans-serif"; const w = c.measureText(t).width;
   c.fillStyle = cssv("--text"); c.globalAlpha = .92; c.beginPath(); c.roundRect(x - 8, y - 13, w + 16, 26, 8); c.fill(); c.globalAlpha = 1;
   c.fillStyle = cssv("--panel"); c.textBaseline = "middle"; c.fillText(t, x, y);
