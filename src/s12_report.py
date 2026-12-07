@@ -64,7 +64,7 @@ def report():
     r = res_get()
     data, tree, ev, ds = r.get("data", {}), r.get("tree", {}), r.get("evaluation", {}), r.get("describe", {})
     S = []
-    S.append(f"""<h1>ROOTS: ICLR 2027 Research Atlas of all {fmt(data.get('n_papers'))} reviewed submissions</h1>
+    S.append(f"""<h1>ROOTS: Structuring Peer-Review Critique into an Entailment-Checked Research Taxonomy - {fmt(data.get('n_papers'))} reviewed submissions</h1>
 <p class="sub">Generated {time.strftime('%Y-%m-%d %H:%M')} from the complete public OpenReview record of ICLR 2027 ({fmt(data.get('n_submissions_all'))} submissions,
 {fmt(data.get('n_reviews'))} reviews, {fmt(data.get('n_comments'))} discussion comments). Every number below is computed on all eligible papers; no sampling.</p>""")
     S.append("<h2>1. Data</h2>" + kv(data))
@@ -215,7 +215,7 @@ def readme_manifest():
         if os.path.exists(os.path.join(src_, dst)):
             shutil.copy(os.path.join(src_, dst), os.path.join(O["tables"], dst))
     jdump(sorted(man, key=lambda x: x["path"]), os.path.join(PROJ, "outputs", "MANIFEST.json"))
-    txt = f"""# ICLR 2027 Research Atlas (all papers)
+    txt = f"""# ROOTS: Structuring Peer-Review Critique into an Entailment-Checked Research Taxonomy
 
 Hierarchical, entailment-checked map of **all {fmt(d.get('n_papers'))} reviewed ICLR 2027 submissions**
 ({fmt(d.get('n_active'))} active, {fmt(d.get('n_withdrawn'))} withdrawn; {fmt(d.get('n_reviews'))} reviews, {fmt(d.get('n_comments'))} discussion comments,

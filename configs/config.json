@@ -1,5 +1,5 @@
 {
-  "project": "ROOTS: ICLR 2027 Research Atlas (all papers)",
+  "project": "ROOTS: Structuring Peer-Review Critique into an Entailment-Checked Research Taxonomy",
   "seed": 42,
   "raw_csv": "data/raw/ICLR2027_ALL_DATA.csv",
   "statuses": [

@@ -8,7 +8,7 @@
 
 <h3><b>R</b>atings &nbsp;<b>O</b>ver &nbsp;<b>O</b>rganized &nbsp;<b>T</b>opic &nbsp;<b>S</b>entences</h3>
 
-<h4>A Critique-Aware, Navigable, Entailment-Checked Map of All 40,768 ICLR 2027 Submissions</h4>
+<h4>Structuring Peer-Review Critique into an Entailment-Checked Research Taxonomy</h4>
 
 <br>
 
@@ -21,9 +21,9 @@
 
 <br>
 
-> *ROOTS maps every reviewed ICLR 2027 submission into a 16-level entailment-checked topic tree,*
-> *links each research area to what reviewers criticise and praise across 126,315 reviews,*
-> *and ships a fully reproducible pipeline, an interactive atlas, and a hash-committed acceptance forecast.*
+> *ROOTS structures peer-review critique into a 16-level entailment-checked research taxonomy,*
+> *linking every research area to what reviewers criticise and praise across 126,315 reviews,*
+> *with a fully reproducible pipeline and a hash-committed acceptance forecast.*
 
 <br>
 
@@ -280,9 +280,8 @@ sha256sum iclr2027_acceptance_forecast.csv
 
 ```bibtex
 @misc{roots2027,
-  title     = {ROOTS: Ratings Over Organized Topic Sentences -
-               A Critique-Aware, Navigable, Entailment-Checked
-               Map of Peer-Reviewed Research Submissions},
+  title     = {ROOTS: Structuring Peer-Review Critique into an
+               Entailment-Checked Research Taxonomy},
   author    = {Waqar Ali and Haw-Shiuan Chang},
   year      = {2026},
   note      = {https://github.com/waqi786/roots}
