@@ -297,6 +297,18 @@ sha256sum iclr2027_acceptance_forecast.csv
 
 ---
 
+## 🙏 Acknowledgements
+
+This work was carried out under the supervision of **[Professor Haw-Shiuan Chang](https://www.linkedin.com/in/haw-shiuan-chang-95172874/)**, and I am deeply grateful for the opportunity.
+
+The research direction, the core ideas behind the pipeline, and the confidence to tackle a problem at this scale all came from Professor Chang's guidance. Whenever I was stuck, he was generous with his time, offered clear and thoughtful feedback, and explained difficult concepts with patience and kindness. The results in this repository would simply not exist without his mentorship.
+
+Working under Professor Chang's supervision has been one of the most valuable experiences of my academic journey. Thank you, Professor, for your trust, your encouragement, and for believing in this work. 🙏
+
+- [Waqar Ali](https://www.linkedin.com/in/waqi786/)
+
+---
+
 <div align="center">
 
 Made with 🌱 for the research community
