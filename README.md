@@ -280,12 +280,12 @@ sha256sum iclr2027_acceptance_forecast.csv
 
 ```bibtex
 @misc{roots2027,
-  title  = {ROOTS: Ratings Over Organized Topic Sentences -
-             A Critique-Aware, Navigable, Entailment-Checked
-             Map of All 40,768 ICLR 2027 Submissions},
-  author = {Anonymous},
-  year   = {2026},
-  note   = {https://github.com/waqi786/roots}
+  title     = {ROOTS: Ratings Over Organized Topic Sentences -
+               A Critique-Aware, Navigable, Entailment-Checked
+               Map of Peer-Reviewed Research Submissions},
+  author    = {Waqar Ali and Haw-Shiuan Chang},
+  year      = {2026},
+  note      = {https://github.com/waqi786/roots}
 }
 ```
 
