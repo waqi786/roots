@@ -1,4 +1,4 @@
-# CANOPY environment: every cache and temporary file stays inside the project folder.
+# ROOTS environment: every cache and temporary file stays inside the project folder.
 # PROJ is the folder that contains this file, so the repository works wherever it is cloned.
 export PROJ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export HF_HOME=$PROJ/cache/huggingface

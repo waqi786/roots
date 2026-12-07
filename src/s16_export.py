@@ -1,4 +1,4 @@
-"""Stage 16: package the results for the CANOPY GitHub repository.
+"""Stage 16: package the results for the ROOTS GitHub repository.
 
 Creates outputs/release/results/ (git-friendly: tables, figures at ~300 dpi + vector PDF, report, viewer, node
 descriptions, critique summaries, human-evaluation pack, headline numbers, forecast hash) and a zip of it.
@@ -76,10 +76,10 @@ def main():
     n += cp(os.path.join(O["forecast"], "forecast_commitment.json"), os.path.join(REL, "forecast"))
     n += cp(os.path.join(PROJ, "data", "processed", "manifest.json"), REL, "data_manifest.json")
     open(os.path.join(REL, "README.md"), "w").write(
-        "# CANOPY results\n\nEverything here was produced by one run of the pipeline on all 40,768 reviewed ICLR 2027 submissions.\n\n"
+        "# ROOTS results\n\nEverything here was produced by one run of the ROOTS pipeline on all 40,768 reviewed ICLR 2027 submissions.\n\n"
         "| Folder | Contents |\n|---|---|\n"
         "| `report/report.html` | Full results report with every number and figure (open in a browser) |\n"
-        "| `viewer/index.html` | Interactive CANOPY atlas (open in Chrome or Edge) |\n"
+        "| `viewer/index.html` | Interactive ROOTS atlas (open in Chrome or Edge) |\n"
         "| `figures/` | All figures, PNG (~300 dpi) and vector PDF |\n"
         "| `tables/` | Every result table as CSV (tree, evaluation, taxonomy, analysis, insights) |\n"
         "| `tree/` | The tree (`tree_main.npz`), every topic description, per-level statistics, area critique summaries |\n"
@@ -87,7 +87,7 @@ def main():
         "| `forecast/` | SHA-256 commitment of the pre-registered acceptance forecast (the forecast file stays private until decisions) |\n"
         "| `results.json` | All headline numbers in one file |\n"
         "| `data_manifest.json` | Counts of papers, reviews and comments used |\n")
-    z = os.path.join(PROJ, "outputs", "canopy_results_for_repo.zip")
+    z = os.path.join(PROJ, "outputs", "roots_results_for_repo.zip")
     with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
         for root, _, files in os.walk(REL):
             for f in files:

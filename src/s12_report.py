@@ -64,7 +64,7 @@ def report():
     r = res_get()
     data, tree, ev, ds = r.get("data", {}), r.get("tree", {}), r.get("evaluation", {}), r.get("describe", {})
     S = []
-    S.append(f"""<h1>CANOPY: ICLR 2027 Research Atlas of all {fmt(data.get('n_papers'))} reviewed submissions</h1>
+    S.append(f"""<h1>ROOTS: ICLR 2027 Research Atlas of all {fmt(data.get('n_papers'))} reviewed submissions</h1>
 <p class="sub">Generated {time.strftime('%Y-%m-%d %H:%M')} from the complete public OpenReview record of ICLR 2027 ({fmt(data.get('n_submissions_all'))} submissions,
 {fmt(data.get('n_reviews'))} reviews, {fmt(data.get('n_comments'))} discussion comments). Every number below is computed on all eligible papers; no sampling.</p>""")
     S.append("<h2>1. Data</h2>" + kv(data))
@@ -140,7 +140,7 @@ h1{font-size:25px}h2{border-bottom:2px solid #000;padding-bottom:3px;margin-top:
 table.t{border-collapse:collapse;margin:8px 0;font-size:12.5px}table.t td,table.t th{border:1px solid #000;padding:3px 7px}table.t th{background:#eef3fb}
 figure{margin:14px 0}figure img{max-width:100%;border:1px solid #000}figcaption{font-size:11.5px;color:#333}pre{background:#f4f4f4;padding:8px;border:1px solid #000}"""
     out = os.path.join(O["report"], "report.html")
-    open(out, "w").write(f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>CANOPY report</title><style>{css}</style></head><body>{''.join(S)}</body></html>")
+    open(out, "w").write(f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>ROOTS report</title><style>{css}</style></head><body>{''.join(S)}</body></html>")
     log(f"report written: {out}")
 
 

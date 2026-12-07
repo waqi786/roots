@@ -1,0 +1,14 @@
+% ---- Table: structure and utility
+\begin{table}[t]\centering\small
+\begin{tabular}{lrrrr}\toprule
+Method & $K$ & NMI with area & Rating Spearman & Rating MAE \\ \midrule
+Blossom tree & 2548 & 0.312 & 0.123 & 0.456 \\
+Blossom tree & 319 & 0.284 & 0.151 & 0.447 \\
+$k$-means & 2548 & 0.322 & 0.161 & 0.451 \\
+$k$-means & 319 & 0.308 & 0.158 & 0.445 \\
+Balanced $k$-means & 2548 & 0.302 & n/a & n/a \\
+Balanced $k$-means & 319 & 0.283 & n/a & n/a \\
+\bottomrule\end{tabular}
+\caption{Agreement with the 21 primary areas, and held-out rating prediction from cluster means. Lower MAE and higher Spearman are better.}\label{tab:structure}
+\end{table}
+

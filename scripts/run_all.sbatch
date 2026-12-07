@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH -A cis261763-gpu          # your Slurm allocation (change for your cluster)
 #SBATCH -p gpu
-#SBATCH -J canopy_full
+#SBATCH -J roots_full
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --gpus-per-node=4
@@ -10,12 +10,12 @@
 #SBATCH -t 18:00:00
 #SBATCH --signal=B:USR1@900
 #SBATCH -o logs/%x_%j.out          # relative to the folder you submit from (the project root)
-# CANOPY full pipeline. One job runs every stage. 15 minutes before the time limit Slurm sends USR1: the pipeline saves and stops, and this
+# ROOTS full pipeline. One job runs every stage. 15 minutes before the time limit Slurm sends USR1: the pipeline saves and stops, and this
 # script queues a continuation job that starts only after this one has ended (afterany). Finished stages and every LLM
 # call are on disk, so the continuation resumes exactly where this job stopped. Guards: at most 2 resubmissions and a
 # cap on the total GPU hours of the whole chain.
 set -u
-PROJ=${CANOPY_PROJ:-$SLURM_SUBMIT_DIR}   # submit from the project root: cd <canopy> && sbatch scripts/...
+PROJ=${ROOTS_PROJ:-$SLURM_SUBMIT_DIR}   # submit from the project root: cd <roots> && sbatch scripts/...
 source $PROJ/env.sh
 CHAIN=$PROJ/state/chain.json
 SCRIPT=$PROJ/scripts/run_all.sbatch

@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH -A cis261763-gpu
 #SBATCH -p gpu
-#SBATCH -J canopy_preflight
+#SBATCH -J roots_preflight
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --gpus-per-node=2
@@ -10,7 +10,7 @@
 #SBATCH -t 02:30:00
 #SBATCH -o logs/%x_%j.out
 set -u
-source ${CANOPY_PROJ:-$SLURM_SUBMIT_DIR}/env.sh
+source ${ROOTS_PROJ:-$SLURM_SUBMIT_DIR}/env.sh
 SUM=$PROJ/preflight/summary.txt
 : > $SUM
 echo "preflight job $SLURM_JOB_ID on $(hostname) $(date)" | tee -a $SUM
@@ -73,6 +73,6 @@ step vllm_qwen32b serve_test Qwen/Qwen2.5-32B-Instruct 2 0,1 qwen32b 3
 step vllm_qwen72b_awq serve_test Qwen/Qwen2.5-72B-Instruct-AWQ 2 0,1 qwen72b 4
 step blossom_benchmark python $PROJ/preflight/blossom_bench.py 1024 2048 4096
 echo; echo "cache size: $(du -sh $PROJ/cache 2> /dev/null | cut -f1)" | tee -a $SUM
-grep -E "ELIGIBLE|of which|reviews of eligible" $PROJ/logs/canopy_preflight_${SLURM_JOB_ID}.out >> $SUM
-grep -E "^blossom" $PROJ/logs/canopy_preflight_${SLURM_JOB_ID}.out >> $SUM
+grep -E "ELIGIBLE|of which|reviews of eligible" $PROJ/logs/roots_preflight_${SLURM_JOB_ID}.out >> $SUM
+grep -E "^blossom" $PROJ/logs/roots_preflight_${SLURM_JOB_ID}.out >> $SUM
 echo "preflight finished $(date)" | tee -a $SUM

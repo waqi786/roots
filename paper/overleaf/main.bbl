@@ -1,0 +1,82 @@
+\begin{thebibliography}{12}
+\providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Abdin et~al.(2024)}]{abdin2024phi4}
+Marah Abdin et~al. 2024.
+\newblock Phi-4 technical report.
+\newblock \emph{arXiv preprint arXiv:2412.08905}.
+
+\bibitem[{Cohan et~al.(2020)Cohan, Feldman, Beltagy, Downey, and
+  Weld}]{cohan2020specter}
+Arman Cohan, Sergey Feldman, Iz~Beltagy, Doug Downey, and Daniel Weld. 2020.
+\newblock {SPECTER}: Document-level representation learning using
+  citation-informed transformers.
+\newblock In \emph{Proceedings of the 58th Annual Meeting of the Association
+  for Computational Linguistics}.
+
+\bibitem[{Cohen(1960)}]{cohen1960kappa}
+Jacob Cohen. 1960.
+\newblock A coefficient of agreement for nominal scales.
+\newblock \emph{Educational and Psychological Measurement}, 20(1):37--46.
+
+\bibitem[{Edmonds(1965)}]{edmonds1965matching}
+Jack Edmonds. 1965.
+\newblock Maximum matching and a polyhedron with 0,1-vertices.
+\newblock \emph{Journal of Research of the National Bureau of Standards},
+  69B:125--130.
+
+\bibitem[{Kang et~al.(2018)Kang, Ammar, Dalvi, van Zuylen, Kohlmeier, Hovy, and
+  Schwartz}]{kang2018peerread}
+Dongyeop Kang, Waleed Ammar, Bhavana Dalvi, Madeleine van Zuylen, Sebastian
+  Kohlmeier, Eduard Hovy, and Roy Schwartz. 2018.
+\newblock A dataset of peer reviews ({PeerRead}): Collection, insights and
+  {NLP} applications.
+\newblock In \emph{Proceedings of the 2018 Conference of the North American
+  Chapter of the Association for Computational Linguistics}.
+
+\bibitem[{Kwon et~al.(2023)Kwon, Li, Zhuang, Sheng, Zheng, Yu, Gonzalez, Zhang,
+  and Stoica}]{kwon2023vllm}
+Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody~Hao Yu,
+  Joseph Gonzalez, Hao Zhang, and Ion Stoica. 2023.
+\newblock Efficient memory management for large language model serving with
+  {PagedAttention}.
+\newblock In \emph{Proceedings of the 29th Symposium on Operating Systems
+  Principles}.
+
+\bibitem[{Lin et~al.(2023)Lin, Tang, Tang, Yang, Chen, Wang, Xiao, Dang, Gan,
+  and Han}]{lin2023awq}
+Ji~Lin, Jiaming Tang, Haotian Tang, Shang Yang, Wei-Ming Chen, Wei-Chen Wang,
+  Guangxuan Xiao, Xingyu Dang, Chuang Gan, and Song Han. 2023.
+\newblock Awq: Activation-aware weight quantization for llm compression and
+  acceleration.
+\newblock \emph{arXiv preprint arXiv:2306.00978}.
+
+\bibitem[{Reimers and Gurevych(2019)}]{reimers2019sbert}
+Nils Reimers and Iryna Gurevych. 2019.
+\newblock Sentence-{BERT}: Sentence embeddings using {Siamese} {BERT}-networks.
+\newblock In \emph{Proceedings of the 2019 Conference on Empirical Methods in
+  Natural Language Processing}.
+
+\bibitem[{Seabold and Perktold(2010)}]{seabold2010statsmodels}
+Skipper Seabold and Josef Perktold. 2010.
+\newblock statsmodels: Econometric and statistical modeling with python.
+\newblock In \emph{Proceedings of the 9th Python in Science Conference}.
+
+\bibitem[{Song et~al.(2020)Song, Tan, Qin, Lu, and Liu}]{song2020mpnet}
+Kaitao Song, Xu~Tan, Tao Qin, Jianfeng Lu, and Tie-Yan Liu. 2020.
+\newblock {MPNet}: Masked and permuted pre-training for language understanding.
+\newblock In \emph{Advances in Neural Information Processing Systems}.
+
+\bibitem[{Sp{\"a}rck~Jones(1972)}]{sparckjones1972idf}
+Karen Sp{\"a}rck~Jones. 1972.
+\newblock A statistical interpretation of term specificity and its application
+  in retrieval.
+\newblock \emph{Journal of Documentation}, 28(1):11--21.
+
+\bibitem[{Strehl and Ghosh(2002)}]{strehl2002cluster}
+Alexander Strehl and Joydeep Ghosh. 2002.
+\newblock Cluster ensembles -- a knowledge reuse framework for combining
+  multiple partitions.
+\newblock \emph{Journal of Machine Learning Research}, 3:583--617.
+
+\end{thebibliography}

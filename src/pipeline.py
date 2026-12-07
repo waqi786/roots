@@ -1,4 +1,4 @@
-"""CANOPY: runs every stage of the ICLR 2027 atlas in order, inside one Slurm job.
+"""ROOTS: runs every stage of the ICLR 2027 atlas in order, inside one Slurm job.
 
 * finished stages are marked in state/ and skipped after a resubmission
 * every LLM call is cached on disk the moment it finishes, so an interrupted stage resumes without repeating work
@@ -66,7 +66,7 @@ def main():
             if only and name not in only:
                 continue
             s = st.get(name, {})
-            tag = os.environ.get("CANOPY_RUN_TAG", "")
+            tag = os.environ.get("ROOTS_RUN_TAG", "")
             if s.get("state") == "done" and (not force or (tag and s.get("run") == tag)):
                 log(f"== {name}: already done, skipped")
                 continue
@@ -91,7 +91,7 @@ def main():
                         SM.ensure(servers)
                     mod = importlib.import_module(name)
                     mod.main()
-                    st[name] = {"state": "done", "run": os.environ.get("CANOPY_RUN_TAG", ""), "minutes": round((time.time() - t) / 60, 1), "finished": time.strftime("%Y-%m-%d %H:%M:%S")}
+                    st[name] = {"state": "done", "run": os.environ.get("ROOTS_RUN_TAG", ""), "minutes": round((time.time() - t) / 60, 1), "finished": time.strftime("%Y-%m-%d %H:%M:%S")}
                     jdump(st, STATUS)
                     log(f"== {name}: done in {(time.time() - t) / 60:.1f} min")
                     break

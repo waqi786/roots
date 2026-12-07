@@ -1,0 +1,11 @@
+\begin{table*}[t]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{llp{4.0cm}}\toprule
+Model & Column & How the score is built \\ \midrule
+M1 & raw\_mean & Mean of the reviewer ratings for the paper. \\
+M2 & confidence\_weighted & Mean of the ratings, weighted by reviewer confidence. \\
+M3 & tree\_calibrated & The paper's mean rating shrunk towards the mean of its tree node. \\
+M4 & multi\_dimension & Standardised mean rating (weight 1.0), soundness (0.5), presentation (0.25), informativeness (0.25), minus the rating spread (0.25). \\
+M5 & multi\_dimension\_tree\_calibrated & M4 shrunk towards its tree node mean. \\
+\bottomrule\end{tabular}}
+\caption{The five forecast models. Each model gives every active paper a probability of acceptance at the assumed rate of 32\%.}\label{tab:models}
+\end{table*}

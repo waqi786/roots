@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH -A cis261763-gpu          # your Slurm allocation (change for your cluster)
 #SBATCH -p gpu
-#SBATCH -J canopy_v2
+#SBATCH -J roots_v2
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --gpus-per-node=4
@@ -10,18 +10,18 @@
 #SBATCH -t 10:00:00
 #SBATCH --signal=B:USR1@900
 #SBATCH -o logs/%x_%j.out          # relative to the folder you submit from (the project root)
-# CANOPY update run (v2): fixes + new analyses + figures, report, atlas and the repository release, after run_all.
+# ROOTS update run (v2): fixes + new analyses + figures, report, atlas and the repository release, after run_all.
 # One job runs every listed stage. 15 minutes before the time limit Slurm sends USR1: the pipeline saves and stops, and this
 # script queues a continuation job that starts only after this one has ended (afterany). Finished stages and every LLM
 # call are on disk, so the continuation resumes exactly where this job stopped. Guards: at most 2 resubmissions and a
 # cap on the total GPU hours of the whole chain.
 set -u
-PROJ=${CANOPY_PROJ:-$SLURM_SUBMIT_DIR}   # submit from the project root: cd <canopy> && sbatch scripts/...
+PROJ=${ROOTS_PROJ:-$SLURM_SUBMIT_DIR}   # submit from the project root: cd <roots> && sbatch scripts/...
 source $PROJ/env.sh
 CHAIN=$PROJ/state/chain_v2.json
 SCRIPT=$PROJ/scripts/run_v2.sbatch
 WALL_H=10; GPUS=4; CAP_SU=90; MAX_RESUB=2
-export CANOPY_RUN_TAG=v2   # stages finished in this run are not repeated by a continuation job
+export ROOTS_RUN_TAG=v2   # stages finished in this run are not repeated by a continuation job
 STAGES="s14_fixes s09_analysis s15_insights s10_figures s11_viewer s12_report s13_atlas s16_export"
 mkdir -p $PROJ/state $PROJ/logs
 echo "==== job $SLURM_JOB_ID on $(hostname) started $(date)"
@@ -88,5 +88,5 @@ if [[ $RC == 0 && -n "$RESUBMITTED" ]]; then
   scancel $RESUBMITTED && echo "everything finished: cancelled the queued continuation $RESUBMITTED"
 fi
 cat $PROJ/state/stage_status.json 2>/dev/null | python -c "import json,sys; d=json.load(sys.stdin); [print(f'  {k:14s} {v.get(\"state\")}') for k,v in d.items()]"
-[[ $RC == 0 ]] && echo "==== CANOPY v2 DONE. Release: $PROJ/outputs/canopy_results_for_repo.zip  Report: $PROJ/outputs/report/report.html  Viewer: $PROJ/outputs/viewer/index.html"
+[[ $RC == 0 ]] && echo "==== ROOTS v2 DONE. Release: $PROJ/outputs/roots_results_for_repo.zip  Report: $PROJ/outputs/report/report.html  Viewer: $PROJ/outputs/viewer/index.html"
 exit 0

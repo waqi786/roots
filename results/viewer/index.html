@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CANOPY - ICLR 2027 Research Atlas</title>
+<title>ROOTS - ICLR 2027 Research Atlas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -568,10 +568,10 @@ html.nobars main{grid-row:1}
 </style>
 </head>
 <body>
-<div id="loading"><div><div class="sp"></div>Loading CANOPY: 40,767 nodes ...</div></div>
+<div id="loading"><div><div class="sp"></div>Loading ROOTS: 40,767 nodes ...</div></div>
 <div id="app">
 <header>
-  <div class="brand"><div class="logo"><i></i></div><div><h1>CANOPY</h1><small id="sub">ICLR 2027 Research Atlas</small></div></div>
+  <div class="brand"><div class="logo"><i></i></div><div><h1>ROOTS</h1><small id="sub">ICLR 2027 Research Atlas</small></div></div>
   <div class="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Search papers, topics, #id" autocomplete="off" spellcheck="false">
@@ -590,7 +590,7 @@ html.nobars main{grid-row:1}
 </header>
 <nav id="resbar" aria-label="Guide and report">
   <button type="button" class="rb primary" id="guideBtn" data-guide title="How to use this tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>How to use</button>
-  <a class="rb paper" href="https://github.com/waqi786/canopy/blob/main/paper/CANOPY_draft.pdf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Read the CANOPY paper</a>
+  <a class="rb paper" href="https://github.com/waqi786/roots/blob/main/paper/ROOTS_draft.pdf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Read the ROOTS paper</a>
   </nav>
 <main>
   <section id="stage">
@@ -623,7 +623,7 @@ html.nobars main{grid-row:1}
 
 <div id="guide" role="dialog" aria-modal="true" aria-labelledby="gtitle" aria-hidden="true">
   <div class="gbox">
-    <div class="ghead"><h2 id="gtitle">How to use CANOPY, the ICLR 2027 Research Atlas</h2><button type="button" class="iconbtn" data-close title="Close (Esc)" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="ghead"><h2 id="gtitle">How to use ROOTS, the ICLR 2027 Research Atlas</h2><button type="button" class="iconbtn" data-close title="Close (Esc)" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="gbody">
       <h3>What is this?</h3>
       <p>A map of every reviewed ICLR 2027 submission (40,768 papers). Papers are paired step by step into a tree of research topics: broad areas at the top, narrower subtopics below, single papers at the bottom. Every topic has a description that was checked to be true for both of its parts. Colours show the measure chosen in <b>Color</b>: review scores, withdrawals, rebuttal activity, description quality, or how often reviewers raise each kind of criticism or praise.</p>
@@ -644,7 +644,7 @@ html.nobars main{grid-row:1}
         <li>The <b>Suggestions</b> tab lists nearby topics (3 to 9 steps away on the tree) whose description is very similar to the selected paper or topic, and whose papers received higher or lower mean ratings, plus the most similar papers.</li>
         <li>Colour the tree by a criticism (for example limited novelty or missing baselines) to see where reviewers raise it most often.</li>
       </ul>
-      <div class="glinks"><a class="rb primary paper" href="https://github.com/waqi786/canopy/blob/main/paper/CANOPY_draft.pdf" target="_blank" rel="noopener noreferrer">Read the CANOPY paper (draft)</a></div>
+      <div class="glinks"><a class="rb primary paper" href="https://github.com/waqi786/roots/blob/main/paper/ROOTS_draft.pdf" target="_blank" rel="noopener noreferrer">Read the ROOTS paper (draft)</a></div>
     </div>
   </div>
 </div>
@@ -692,7 +692,7 @@ const papersListHTML = i => { const MAX = 40, list = topicPapers(i, MAX), n = D.
       + (paperUrl(c) ? `<a class="plink2" href="${esc(paperUrl(c))}" target="_blank" rel="noopener noreferrer" title="Open the original paper (OpenReview)">&#8599;</a>` : "") + `</div>`).join("")
     + (n > list.length ? `<div class="rn2">Showing ${list.length} of ${n} papers. Click a subtopic on the tree (or in Children below) to narrow down.</div>` : ""); };
 const resBlock = () => `<div class="resblock"><div class="rhd">Guide</div><div class="rbtns"><button type="button" class="rb" data-guide>How to use this tool</button>`
-    + `<a class="rb paper" href="https://github.com/waqi786/canopy/blob/main/paper/CANOPY_draft.pdf" target="_blank" rel="noopener noreferrer">Read the CANOPY paper</a></div></div>`;
+    + `<a class="rb paper" href="https://github.com/waqi786/roots/blob/main/paper/ROOTS_draft.pdf" target="_blank" rel="noopener noreferrer">Read the ROOTS paper</a></div></div>`;
 /* ======================= tree structure ======================= */
 const par = Int32Array.from(D.par), kids = Array.from({length: N}, () => []);
 let root = 0; for (let i = 0; i < N; i++) par[i] < 0 ? (root = i) : kids[par[i]].push(i);
@@ -1639,7 +1639,7 @@ function renderPanel() {
 function updateSprog() { const box = document.querySelector("#panel>.inner"), bar = $("sprog"); if (!box || !bar) return; const max = box.scrollHeight - box.clientHeight; bar.style.transform = `scaleX(${max > 0 ? box.scrollTop / max : 0})`; }
 document.querySelector("#panel>.inner") && document.querySelector("#panel>.inner").addEventListener("scroll", updateSprog, {passive: true});
 function renderEmpty() {
-  $("ph").innerHTML = `<div class="ph-top" style="padding-bottom:12px"><span class="kind topic">CANOPY</span><button class="iconbtn x" id="closeP" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`;
+  $("ph").innerHTML = `<div class="ph-top" style="padding-bottom:12px"><span class="kind topic">ROOTS</span><button class="iconbtn x" id="closeP" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`;
   $("closeP").onclick = closePanel;
   $("pb").innerHTML = `<div class="empty"><div class="big"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div>`
     + `<h3>Click any node on the tree</h3><div style="margin-bottom:8px"><b>To open an original paper:</b> select a paper (small nodes in the bottom row, or search a title), or select a topic and press &ldquo;Papers in this topic&rdquo;.</div><div>Or search above. Pick a paper (bottom row / outer ring) or a topic to see the nearby topics that score higher or lower than its current parent topic, and the most similar papers. Use <b>Color</b> to colour the tree by review scores, withdrawals, rebuttal activity, description quality or any criticism and praise category.</div>`

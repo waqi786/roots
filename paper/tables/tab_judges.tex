@@ -1,0 +1,13 @@
+% ---- Table: judge ladder
+\begin{table}[t]\centering\small
+\begin{tabular}{lccccc}\toprule
+Judge & Mean entail. & AUC vs.\ cousin & AUC vs.\ random & $\rho$ with 72B & Unparsed \\ \midrule
+72B (AWQ) & 0.84 & 0.75 & 0.94 & 1.00 & 0.0\% \\
+32B & 0.64 & 0.76 & 0.94 & 0.93 & 0.0\% \\
+14B & 0.54 & 0.76 & 0.94 & 0.93 & 0.0\% \\
+7B & 0.58 & 0.76 & 0.93 & 0.89 & 0.0\% \\
+Phi-4 (14B class) & 0.56 & 0.73 & 0.93 & 0.90 & 0.0\% \\
+\bottomrule\end{tabular}
+\caption{Judge ladder on 1,600 sampled items. $\rho$ is the Spearman correlation of node-level scores with the 72B judge.}\label{tab:judges}
+\end{table}
+

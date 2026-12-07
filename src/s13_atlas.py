@@ -231,7 +231,7 @@ def main():
                 parts.append("What reviewers say here: " + c["text"])
             text.append("\n\n".join(parts))
     smin, smax = np.nanquantile(score[N:], [0.05, 0.95])
-    data = {"meta": {"model": "CANOPY · MPNet (mean-centred)", "mode": "Tree search, 3-9 hops, top 10% similarity, topic descriptions",
+    data = {"meta": {"model": "ROOTS · MPNet (mean-centred)", "mode": "Tree search, 3-9 hops, top 10% similarity, topic descriptions",
                      "score_field": "avg_rating", "gate": round(gate, 4), "min_score": round(float(smin), 3), "max_score": round(float(smax), 3),
                      "n_papers": int(N), "n_topics": int(M - N), "labels": {k: labels[k] for k in order_keys}, "reverse": reverse},
             "id": list(range(M)), "par": [int(x) for x in H.parent], "lev": [int(x) for x in H.level], "label": label, "text": text,
@@ -244,7 +244,7 @@ def main():
     tpl = open(os.path.join(PROJ, "src", "atlas_template.html")).read()
     html = (tpl.replace("__NNODES__", f"{M:,}").replace("__NPAPERS__", f"{N:,}")
             .replace("__RNOTE__", f"{N:,} papers · {M - N:,} topics · colour by {len(order_keys)} measures")
-            .replace("__PAPER_URL__", CFG.get("paper_url", "https://github.com/waqi786/canopy/tree/main/paper")).replace("__DATA__", b64))
+            .replace("__PAPER_URL__", CFG.get("paper_url", "https://github.com/waqi786/roots/tree/main/paper")).replace("__DATA__", b64))
     vdir = O["viewer"]
     old = os.path.join(vdir, "index.html")
     if os.path.exists(old) and not os.path.exists(os.path.join(vdir, "index_basic.html")):

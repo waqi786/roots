@@ -1,5 +1,5 @@
 {
-  "project": "CANOPY: ICLR 2027 Research Atlas (all papers)",
+  "project": "ROOTS: ICLR 2027 Research Atlas (all papers)",
   "seed": 42,
   "raw_csv": "data/raw/ICLR2027_ALL_DATA.csv",
   "statuses": [
@@ -44,5 +44,5 @@
   "max_resubmits": 2,
   "chain_su_cap": 150,
   "gpus": 4,
-  "paper_url": "https://github.com/waqi786/canopy/blob/main/paper/CANOPY_draft.pdf"
+  "paper_url": "https://github.com/waqi786/roots/blob/main/paper/ROOTS_draft.pdf"
 }

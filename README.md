@@ -1,14 +1,14 @@
-# CANOPY
+# ROOTS
 
-**C**ritique-**A**ware **N**avigable **O**rganization of **P**apers and **Y**ear-wide reviews
+**R**atings **O**ver **O**rganized **T**opic **S**entences
 
-**CANOPY: A Critique-Aware, Navigable, Entailment-Checked Map of All 40,768 ICLR 2027 Submissions**
+**ROOTS: A Critique-Aware, Navigable, Entailment-Checked Map of All 40,768 ICLR 2027 Submissions**
 
-CANOPY maps all 40,768 reviewed ICLR 2027 submissions into an entailment-checked topic tree, links every research area to what reviewers criticise and praise across 126,315 reviews, and ships a reproducible pipeline, an interactive atlas viewer and a hash-committed acceptance forecast.
+ROOTS maps all 40,768 reviewed ICLR 2027 submissions into an entailment-checked topic tree, links every research area to what reviewers criticise and praise across 126,315 reviews, and ships a reproducible pipeline, an interactive atlas viewer and a hash-committed acceptance forecast.
 
 ---
 
-## What CANOPY does
+## What ROOTS does
 
 | Part | What it gives you |
 |---|---|
@@ -24,10 +24,28 @@ Everything runs on open-weight models served locally with vLLM. No paid API is u
 
 ---
 
+## Key numbers at a glance
+
+| Metric | Value |
+|---|---|
+| Papers indexed | 40,768 (34,426 active + 6,342 withdrawn) |
+| Reviews processed | 126,315 |
+| Discussion comments | 325,786 |
+| Tree levels | 16 |
+| Topic nodes described | 40,767 |
+| Taxonomy inter-annotator kappa (mean) | 0.587 |
+| Level-1 description faithfulness | 0.944 |
+| LLM navigation accuracy | 73.5% |
+| Rating model R² | 0.213 |
+| All 15 levels: rating signal p | < 0.001 |
+| Forecast pre-registration SHA-256 | `e31c2b6c...b67e50a` |
+
+---
+
 ## Repository structure
 
 ```
-canopy/
+roots/
 ├── README.md                     # this file: overview, structure, how to run, outputs
 ├── LICENSE                       # MIT licence
 ├── requirements.txt              # Python dependencies (vLLM, pandas, networkx, scikit-learn, statsmodels, ...)
@@ -36,7 +54,7 @@ canopy/
 ├── .gitignore                    # keeps raw data, caches, logs and generated outputs out of git
 │
 ├── paper/
-│   └── README.md                 # where the CANOPY paper draft (PDF and source) is kept; the atlas links to it
+│   └── README.md                 # where the ROOTS paper draft (PDF and source) is kept; the atlas links to it
 │
 ├── configs/
 │   └── config.json               # every setting in one place: models, tree, description, evaluation and analysis parameters
@@ -77,7 +95,7 @@ canopy/
 │   ├── s10_figures.py            # stage 10: every publication figure (900 dpi PNG + vector PDF)
 │   ├── s11_viewer.py             # stage 11: basic single-file viewer
 │   ├── s12_report.py             # stage 12: HTML report with every number and figure, output manifest, key tables
-│   ├── s13_atlas.py              # stage 13: the full interactive CANOPY atlas (colour by 50+ measures, compass suggestions)
+│   ├── s13_atlas.py              # stage 13: the full interactive ROOTS atlas (colour by 50+ measures, compass suggestions)
 │   ├── s14_fixes.py              # stage 14: 72B rewrite of top topics, cousin/random outsider tests, intrusion and ladder v2
 │   ├── s15_insights.py           # stage 15: fixable vs fatal criticism, disagreement, area gap decomposition, homogeneity, replication
 │   ├── s16_export.py             # stage 16: builds the git-ready release (results/) and a zip of it
@@ -98,8 +116,8 @@ Generated at run time (not in git): `data/processed/` (parquet tables, embedding
 
 ```bash
 # 1. get the code
-git clone https://github.com/waqi786/canopy.git
-cd canopy
+git clone https://github.com/waqi786/roots.git
+cd roots
 
 # 2. get the data: run data_collection/canopy_data_collection.ipynb on Kaggle (add your OpenReview password as the
 #    Kaggle secret OR_PASS and your email in the first cell), then copy the CSV here:
@@ -132,18 +150,18 @@ Always submit from the repository root (the scripts use it as the project folder
 | Path | Contents |
 |---|---|
 | `outputs/report/report.html` | full report: every headline number, table and figure |
-| `outputs/viewer/index.html` | the interactive CANOPY atlas (open in Chrome or Edge, desktop or phone) |
+| `outputs/viewer/index.html` | the interactive ROOTS atlas (open in Chrome or Edge, desktop or phone) |
 | `outputs/figures/` | all figures, 900 dpi PNG and vector PDF |
 | `outputs/tables/` | key result tables as CSV |
 | `outputs/analysis/results.json` | every headline number in one JSON file |
 | `outputs/human_eval/` | blind human evaluation pack for descriptions and critique tags |
-| `outputs/canopy_results_for_repo.zip` | the release that is copied into `results/` of this repository |
+| `outputs/roots_results_for_repo.zip` | the release that is copied into `results/` of this repository |
 
 ---
 
 ## Pre-registered acceptance forecast
 
-Before ICLR 2027 decisions were released, CANOPY produced an acceptance forecast for every active submission (five models, from the raw mean rating to a tree-calibrated multi-dimension model). The forecast file stays private until decisions are public; its SHA-256 is committed here:
+Before ICLR 2027 decisions were released, ROOTS produced an acceptance forecast for every active submission (five models, from the raw mean rating to a tree-calibrated multi-dimension model). The forecast file stays private until decisions are public; its SHA-256 is committed here:
 
 ```
 e31c2b6c6d60720213e14151da08c68238c150aafbcbfc0b966b18259b67e50a
@@ -155,18 +173,18 @@ After decisions, the file will be published and anyone can check it with `sha256
 
 ## Models
 
-All open weights, served with vLLM: Qwen2.5-14B-Instruct (writer), Qwen2.5-32B-Instruct (judge), Qwen2.5-72B-Instruct-AWQ (top-topic writer, ladder), Qwen2.5-7B-Instruct and microsoft/phi-4 (ladder and taxonomy agreement). Encoders: all-mpnet-base-v2, bge-base-en-v1.5, SPECTER2.
+All open weights, served with vLLM: Qwen2.5-14B-Instruct (writer), Qwen2.5-32B-Instruct (judge), Qwen2.5-72B-Instruct-AWQ (top-topic writer, ladder), Qwen2.5-7B-Instruct and microsoft/phi-4 (ladder and taxonomy agreement). Encoders: all-mpnet-base-v2 (768-dim), bge-base-en-v1.5 (768-dim), SPECTER2 (768-dim). Keyword channel: TF-IDF + LSA (384-dim). Hybrid weight: w_sem = 0.75.
 
 ---
 
 ## Citation
 
 ```bibtex
-@misc{canopy2027,
-  title  = {CANOPY: A Critique-Aware, Navigable, Entailment-Checked Map of All 40,768 ICLR 2027 Submissions},
+@misc{roots2027,
+  title  = {ROOTS: Ratings Over Organized Topic Sentences - A Critique-Aware, Navigable, Entailment-Checked Map of All 40,768 ICLR 2027 Submissions},
   author = {Anonymous},
   year   = {2026},
-  note   = {https://github.com/waqi786/canopy}
+  note   = {https://github.com/waqi786/roots}
 }
 ```
 
