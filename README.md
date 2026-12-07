@@ -94,93 +94,11 @@ One self-contained HTML file: zoomable radial and linear tree, **50+ colour meas
 
 ## 🔄 Pipeline Overview
 
-```
-╔══════════════════════════════════════════════════════════════════════════════╗
-║                          ROOTS  PIPELINE                                   ║
-╠══════════════════════════════════════════════════════════════════════════════╣
-║                                                                            ║
-║   ┌───────────────┐                                                        ║
-║   │  OpenReview   │  40,768 papers · 126,315 reviews · 325,786 comments   ║
-║   │     API       │                                                        ║
-║   └──────┬────────┘                                                        ║
-║          │                                                                 ║
-║          ▼                                                                 ║
-║   ┌──────────────┐                                                         ║
-║   │   Stage 1    │  Clean & merge paper / review / discussion tables       ║
-║   │   Prepare    │                                                         ║
-║   └──────┬───────┘                                                         ║
-║          │                                                                 ║
-║          ▼                                                                 ║
-║   ┌──────────────────────────────────────────────────────────────────┐    ║
-║   │                         Stage 2 · Embed                          │    ║
-║   │                                                                   │    ║
-║   │  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐  │    ║
-║   │  │  MPNet 768-dim  │  │  BGE  768-dim   │  │ SPECTER2 768-dim│  │    ║
-║   │  │  (semantic)     │  │  (semantic)     │  │ (independent)   │  │    ║
-║   │  └────────┬────────┘  └────────┬────────┘  └────────┬────────┘  │    ║
-║   │           │                    │                     │            │    ║
-║   │           └─────── avg ────────┘           separate encoder      │    ║
-║   │                     │                                             │    ║
-║   │             w_sem=0.75                                            │    ║
-║   │                     │                                             │    ║
-║   │  ┌──────────────────┴──────────┐                                 │    ║
-║   │  │   TF-IDF + LSA  384-dim     │  keyword channel (w_kw=0.25)   │    ║
-║   │  └──────────────────┬──────────┘                                 │    ║
-║   │                     │                                             │    ║
-║   │            Hybrid embedding per paper                             │    ║
-║   └─────────────────────┬────────────────────────────────────────────┘    ║
-║                         │                                                  ║
-║                         ▼                                                  ║
-║   ┌──────────────────────────────────────────────────────────────────┐    ║
-║   │                     Stage 3 · Tree                                │    ║
-║   │                                                                   │    ║
-║   │  kNN graph (k=30)  ──▶  Blossom maximum-weight matching          │    ║
-║   │                         (exact, block-by-block)                   │    ║
-║   │                              │                                    │    ║
-║   │                              ▼                                    │    ║
-║   │            16-level binary tree  ·  40,768 leaves                 │    ║
-║   │            40,767 internal nodes  ·  K halves each level          │    ║
-║   └─────────────────────┬────────────────────────────────────────────┘    ║
-║                         │                                                  ║
-║          ┌──────────────┼──────────────────────┐                          ║
-║          │              │                       │                          ║
-║          ▼              ▼                       ▼                          ║
-║   ┌────────────┐ ┌────────────┐         ┌────────────────────────┐        ║
-║   │  Stage 4   │ │  Stage 6   │         │       Stage 7           │        ║
-║   │  Describe  │ │  Taxonomy  │         │   5-Judge Ladder        │        ║
-║   │            │ │            │         │                         │        ║
-║   │ Qwen2.5-   │ │ 11 weak +  │         │  7B → 14B → 32B →       │        ║
-║   │ 14B writer │ │ 8 strength │         │  72B → phi-4            │        ║
-║   │ best of 4  │ │ tags per   │         │                         │        ║
-║   │ drafts     │ │ review     │         │  kappa = 0.587          │        ║
-║   └─────┬──────┘ └────────────┘         └────────────────────────┘        ║
-║         │                                                                  ║
-║         ▼                                                                  ║
-║   ┌────────────┐                                                           ║
-║   │  Stage 5   │  Faithfulness · Informativeness · Membership             ║
-║   │  Evaluate  │  Level-1 faithfulness = 0.944                            ║
-║   └─────┬──────┘                                                           ║
-║         │                                                                  ║
-║         ▼                                                                  ║
-║   ┌──────────────────────────────────────────────────────────────────┐    ║
-║   │                     Stage 9 · Analysis                            │    ║
-║   │                                                                   │    ║
-║   │  Score structure · Criticism model · Area profiles               │    ║
-║   │  Empirical-Bayes calibration · Acceptance forecast               │    ║
-║   │  Mixed models · FDR correction · Split-half replication          │    ║
-║   └─────────────────────┬────────────────────────────────────────────┘    ║
-║                         │                                                  ║
-║          ┌──────────────┼─────────────────────┐                           ║
-║          ▼              ▼                      ▼                           ║
-║   ┌────────────┐ ┌────────────┐        ┌──────────────────────────┐       ║
-║   │  Stage 10  │ │  Stage 12  │        │       Stage 13            │       ║
-║   │  Figures   │ │   Report   │        │   Interactive Atlas       │       ║
-║   │  900dpi    │ │   HTML     │        │   37MB self-contained     │       ║
-║   │  PNG+PDF   │ │            │        │   50+ colour measures     │       ║
-║   └────────────┘ └────────────┘        │   search + compass        │       ║
-║                                        └──────────────────────────┘       ║
-╚══════════════════════════════════════════════════════════════════════════════╝
-```
+<div align="center">
+
+![ROOTS Pipeline](assets/pipeline.png)
+
+</div>
 
 ---
 
