@@ -1,0 +1,13 @@
+test,metric,levels,n_nodes,mean_baseline,mean_run,difference,ci95_lo,ci95_hi,z,p_value
+paired bootstrap over topic nodes (level-aware minus baseline),faithfulness,levels 1-2 (prompt unchanged),7656,0.9099631556284663,0.9099631556284663,0.0,0.0,0.0,,
+paired bootstrap over topic nodes (level-aware minus baseline),faithfulness,levels 3-13 (prompt changed),10187,0.6880105948246797,0.7447821387582741,0.056771543933594404,0.05063638822124384,0.06315739001710506,,
+paired bootstrap over topic nodes (level-aware minus baseline),entail_min,levels 1-2 (prompt unchanged),7656,0.7828207178573213,0.7828207178573213,0.0,0.0,0.0,,
+paired bootstrap over topic nodes (level-aware minus baseline),entail_min,levels 3-13 (prompt changed),10187,0.4798026747430131,0.616234823229266,0.136432148486253,0.12794493833239243,0.1454556861003578,,
+paired bootstrap over topic nodes (level-aware minus baseline),outsider_fit,levels 1-2 (prompt unchanged),7656,0.6506231028679653,0.6506231028679653,0.0,0.0,0.0,,
+paired bootstrap over topic nodes (level-aware minus baseline),outsider_fit,levels 3-13 (prompt changed),10187,0.7304715346063972,0.7871316187181145,0.05666008411171719,0.04925990396153449,0.06385320501525063,,
+paired bootstrap over topic nodes (level-aware minus baseline),specificity_gap,levels 1-2 (prompt unchanged),7656,0.259340052760501,0.259340052760501,0.0,0.0,0.0,,
+paired bootstrap over topic nodes (level-aware minus baseline),specificity_gap,levels 3-13 (prompt changed),10187,-0.04246093978171758,-0.04234947995984036,0.00011145982187722046,-0.0078045079408595236,0.0077129796712489184,,
+paired bootstrap over topic nodes (level-aware minus baseline),informativeness,levels 1-2 (prompt unchanged),7656,0.45785280725847954,0.45785280725847954,0.0,0.0,0.0,,
+paired bootstrap over topic nodes (level-aware minus baseline),informativeness,levels 3-13 (prompt changed),10187,0.1414010203799451,0.14710180599662362,0.00570078561667852,0.0017282155963561064,0.009811243495652327,,
+two-proportion z test (run minus baseline),LLM navigation step accuracy,w_sem_0.5,3410,0.7351906158357772,0.7357771260997067,0.0005865102639295294,,,0.054906675970140734,0.9562128132492851
+two-proportion z test (run minus baseline),LLM navigation step accuracy,level_aware,3410,0.7351906158357772,0.7108504398826979,-0.024340175953079246,,,-2.245881302118114,0.024711611837550773

@@ -27,7 +27,7 @@
 
 <br>
 
-[🌐 Interactive Atlas](results/viewer/index.html) &nbsp;·&nbsp; [📊 Results](results/) &nbsp;·&nbsp; [🧪 Experiments](experiments/) &nbsp;·&nbsp; [🚀 Quick Start](#-how-to-run)
+[🌐 Atlas (old)](results/viewer/old_roots_atlas_viewer.html) &nbsp;·&nbsp; [🔀 Compare Viewer (new)](results/viewer/new_roots_compare_viewer.html) &nbsp;·&nbsp; [📄 Report](report/ROOTS_progress_report.pdf) &nbsp;·&nbsp; [📊 Results](results/) &nbsp;·&nbsp; [🧪 Experiments](experiments/) &nbsp;·&nbsp; [🚀 Quick Start](#-how-to-run)
 
 <br>
 
@@ -83,7 +83,7 @@ One self-contained HTML file: zoomable radial and linear tree, **50+ colour meas
 | 🏷️ Topic nodes described | **40,767** |
 | 🤝 Taxonomy inter-annotator kappa | **0.587** |
 | ✅ Level-1 description faithfulness | **0.944** |
-| 🧭 LLM navigation accuracy | **73.5%** |
+| 🧭 LLM navigation accuracy | **75.0%** |
 | 📉 Rating model R² | **0.213** |
 | 📌 All 15 levels: rating signal | **p < 0.001** |
 | 🔒 Forecast SHA-256 | `e31c2b6c...b67e50a` |
@@ -101,7 +101,13 @@ One self-contained HTML file: zoomable radial and linear tree, **50+ colour meas
 | <img src="assets/screenshots/ui_light_tree.png" width="420"> | <img src="assets/screenshots/ui_light_insights.png" width="420"> |
 | <img src="assets/screenshots/ui_dark_tree.png" width="420"> | <img src="assets/screenshots/ui_dark_insights.png" width="420"> |
 
-Download [`results/viewer/index.html`](results/viewer/index.html) and open it in Chrome or Edge: it is one self-contained file.
+Download [`results/viewer/old_roots_atlas_viewer.html`](results/viewer/old_roots_atlas_viewer.html) and open it in Chrome or Edge: it is one self-contained file.
+
+### 🔀 New compare viewer
+
+[`results/viewer/new_roots_compare_viewer.html`](results/viewer/new_roots_compare_viewer.html) puts two runs side by side: pick a run above each panel, click a topic, and the other panel opens the matching topic (same node when the runs share a tree, otherwise the node with the largest paper overlap). A Metrics tab shows every comparison number with the best value marked.
+
+<img src="assets/screenshots/new_compare_viewer_trees.png" width="860">
 
 </div>
 
@@ -116,6 +122,8 @@ The baseline changes one setting at a time. Details, configs and lessons are in 
 | Baseline | w_sem = 0.75, default prompt | ✅ |
 | w_sem = 0.5 | equal semantic and keyword weight (new tree) | ✅ |
 | Level-aware | level-dependent description prompt (same tree) | ✅ (s14 re-run pending) |
+
+**In short:** w_sem = 0.5 builds a different tree but leaves every quality number about the same (navigation 0.735 vs 0.736, p = 0.96). The level-aware prompt raises faithfulness at levels 3-13 by **+0.057** (95% CI 0.051-0.063), but outsider fit rises by the same amount, the specificity gap does not move, and LLM navigation drops by 2.4 points (p = 0.025): the text gets more general, not more precise. Full numbers: [`experiments/comparison/`](experiments/comparison/).
 | Leaf-aware | node text + mean leaf embedding for merging | ⏳ planned |
 
 ---
@@ -183,14 +191,21 @@ roots/
 │   └── viewer_template.html            basic viewer template
 │
 ├── 📁 experiments/
-│   └── README.md                       w_sem=0.5, level-aware, leaf-aware: what, why, status
+│   ├── README.md                       w_sem=0.5, level-aware, leaf-aware: what, why, status, results
+│   ├── w_sem_0.5/                      full results of the w_sem=0.5 run (+ its atlas)
+│   ├── level_aware/                    full results of the level-aware run (+ its atlas)
+│   └── comparison/                     3-way comparison: scripts, CSVs, significance tests, figures
+│
+├── 📁 extra_visuals/                   critique heatmap (script + 900 dpi figure)
+├── 📁 report/                          ROOTS_progress_report.pdf (everything so far, simple English)
 │
 ├── 📁 assets/
 │   ├── pipeline.png                    pipeline diagram
 │   └── screenshots/                    atlas screenshots (light + dark)
 │
 └── 📁 results/                         published outputs (committed to git)
-    ├── viewer/index.html               🌐 interactive ROOTS atlas
+    ├── viewer/old_roots_atlas_viewer.html   🌐 interactive ROOTS atlas (old)
+    ├── viewer/new_roots_compare_viewer.html 🔀 side-by-side compare viewer (new)
     ├── report/report.html              📊 full results report
     ├── figures/                        🖼️  all figures (900dpi PNG + PDF)
     ├── tables/                         📋 every result table as CSV
@@ -267,7 +282,7 @@ bash scripts/status.sh
 | Path | Contents |
 |:---|:---|
 | `outputs/report/report.html` | Full report: every headline number, table and figure |
-| `outputs/viewer/index.html` | Interactive ROOTS atlas (open in Chrome or Edge) |
+| `outputs/viewer/index.html` | Interactive ROOTS atlas (published here as `results/viewer/old_roots_atlas_viewer.html`) |
 | `outputs/figures/` | All figures, 900dpi PNG and vector PDF |
 | `outputs/tables/` | Key result tables as CSV |
 | `outputs/analysis/results.json` | Every headline number in one JSON file |

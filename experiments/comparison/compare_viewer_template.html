@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROOTS - New Compare Viewer</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1a1d23;--sub:#5a6270;--line:#d5d9e0;--base:#1f5fbf;--w05:#b86f00;--lvl:#0f6b38;--sel:#fff4d6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#14213d;color:#fff;padding:14px 22px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;font-size:13px;color:#cfd6e4}
+.tabs{display:flex;gap:6px;padding:10px 22px 0}
+.tab{padding:8px 16px;border:1.5px solid #14213d;border-bottom:none;border-radius:8px 8px 0 0;background:#e8ebf1;cursor:pointer;font-weight:600}
+.tab.on{background:#fff}
+.page{display:none;padding:14px 22px 30px;background:#fff;border-top:1.5px solid #14213d;min-height:80vh}
+.page.on{display:block}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}}
+.panel{border:1.5px solid #222;border-radius:10px;background:var(--card);display:flex;flex-direction:column;height:82vh}
+.phead{padding:10px;border-bottom:1.5px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.phead select,.phead input{font-size:14px;padding:6px 8px;border:1.5px solid #444;border-radius:6px}
+.phead input{flex:1;min-width:140px}
+.swatch{width:14px;height:14px;border-radius:3px;border:1.5px solid #000;display:inline-block}
+.tree{flex:1;overflow:auto;padding:6px 8px;font-size:13.5px}
+.row{display:flex;align-items:center;gap:6px;padding:3px 4px;border-radius:5px;cursor:pointer;white-space:nowrap}
+.row:hover{background:#eef2f8}
+.row.sel{background:var(--sel);outline:1.5px solid #c98a00}
+.car{width:16px;text-align:center;color:var(--sub);flex:none}
+.lab{overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:11px;padding:1px 6px;border-radius:9px;border:1px solid #888;color:#333;background:#f1f1f1;flex:none}
+.ent{font-size:11px;padding:1px 6px;border-radius:9px;color:#fff;font-weight:700;flex:none}
+.kids{margin-left:16px;border-left:1px dashed #c3c8d1;padding-left:4px}
+.detail{border-top:1.5px solid var(--line);padding:10px 12px;font-size:13.5px;max-height:34%;overflow:auto;background:#fbfcfe}
+.detail h3{margin:0 0 6px;font-size:15px}
+.detail .meta{color:var(--sub);font-size:12.5px;margin-bottom:6px}
+.match{font-size:12px;margin-top:6px;padding:4px 8px;border-radius:6px;background:#eef6ee;border:1px solid #9cc79c;display:inline-block}
+.crumb{font-size:12px;color:var(--sub);margin-bottom:6px}
+.crumb a{color:var(--base);cursor:pointer;text-decoration:underline}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid #bfc5cf;padding:6px 8px;text-align:left}
+th{background:#14213d;color:#fff;position:sticky;top:0}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+td.best{font-weight:800;background:#e7f4ea}
+tr.stage td{background:#eef1f6;font-weight:700}
+.note{color:#a33;font-size:12px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+@media(max-width:1000px){.charts{grid-template-columns:1fr}}
+.chart{border:1.5px solid #222;border-radius:10px;padding:8px;position:relative}
+.chart h4{margin:2px 4px 6px;font-size:14px}
+.tip{position:absolute;pointer-events:none;background:#14213d;color:#fff;font-size:12px;padding:6px 8px;border-radius:6px;display:none;white-space:nowrap;z-index:5}
+.legend{display:flex;gap:14px;font-size:13px;margin:6px 4px}
+.legend span{display:flex;align-items:center;gap:5px}
+.info{font-size:13px;color:var(--sub);line-height:1.5;max-width:1100px}
+</style>
+</head>
+<body>
+<header>
+  <h1>ROOTS - New Compare Viewer</h1>
+  <p>Two runs of the ROOTS tree over 40,768 ICLR 2027 submissions, side by side. Pick a run above each panel, click a topic, and the other panel opens the matching topic.</p>
+</header>
+<div class="tabs"><div class="tab on" data-p="cmp">Compare trees</div><div class="tab" data-p="met">Metrics</div><div class="tab" data-p="about">How to read</div></div>
+
+<div class="page on" id="cmp">
+  <div class="bar">
+    <label><input type="checkbox" id="sync" checked> Sync the two panels</label>
+    <span class="info">Badge colour = entailment score (green &ge; 0.70, orange 0.40-0.69, red &lt; 0.40); the number is always shown. Grey pill = number of papers under the topic.</span>
+  </div>
+  <div class="grid">
+    <div class="panel" id="P0"></div>
+    <div class="panel" id="P1"></div>
+  </div>
+</div>
+
+<div class="page" id="met">
+  <p class="info">Every number below is read from the repository files (<code>experiments/comparison/headline_comparison.csv</code> and <code>per_level_comparison.csv</code>). The best value in each row is in bold with a green background. Description scores come from stage s05 for all three runs, before any 72B rewrite, so the comparison is fair.</p>
+  <div style="max-height:60vh;overflow:auto" id="tbl"></div>
+  <div class="legend" id="leg"></div>
+  <div class="charts" id="charts"></div>
+</div>
+
+<div class="page" id="about">
+  <div class="info">
+    <h3>What is being compared</h3>
+    <p><b>Baseline</b>: the main ROOTS run, hybrid weight w_sem = 0.75 (75% meaning, 25% keywords).<br>
+    <b>w_sem 0.5</b>: equal weight for meaning and keywords, so a new tree is built.<br>
+    <b>Level-aware prompt</b>: the same tree as the baseline, but the description prompt asks for more general text as the level goes up (sub-field at levels 3-5, broad area at levels 6-8, general theme at level 9 and above). Levels 1-2 are unchanged.</p>
+    <h3>How syncing works</h3>
+    <p>If both panels show runs with the same tree (baseline and level-aware), the same node is opened. If the trees differ (w_sem 0.5), the viewer opens the node at the same level that shares the most papers, and shows how much they overlap (Jaccard: 1.0 = exactly the same papers).</p>
+    <h3>Which text is shown</h3>
+    <p>The topic texts in the trees are the final texts of each run. In the baseline and w_sem 0.5 runs the top 394 and 399 topics were rewritten by a 72B model (stage s14). In the level-aware run s14 rewrote 227 topics and then stopped (GPU out of memory), so its top texts are not final yet. The Metrics tab uses stage s05 scores for all three runs, which come before any 72B rewrite, so that comparison is fair.</p>
+    <h3>Known gaps</h3>
+    <p>The intrusion test of the level-aware run is invalid: its first pass in stage s08 cuts the answer in every run (about 98% empty), and stage s14, which re-scores it properly, did not finish for this run. It will be re-run on the GPU cluster. The invalid value is shown but flagged.</p>
+  </div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const D = __DATA__;
+const RUNS = Object.keys(D.runs);
+const COLOR = {"baseline":"#1f5fbf","w_sem_0.5":"#e89a1c","level_aware":"#0f6b38"};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===t.dataset.p));
+  if(t.dataset.p==='met') drawCharts();
+});
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function entColor(e){ if(e===null||e===undefined) return '#777'; return e>=0.7?'#1e7a3c':(e>=0.4?'#b86f00':'#b3261e'); }
+
+// pair lookup maps
+const PM = {};
+for(const k in D.pairs){ const p=D.pairs[k], m=new Map(); p.from.forEach((f,i)=>m.set(f,[p.to[i],p.j[i]])); PM[k]=m; }
+
+class Panel{
+  constructor(el, run, idx){ this.el=el; this.idx=idx; this.build(); this.setRun(run); }
+  build(){
+    this.el.innerHTML = `<div class="phead"><span class="swatch"></span><select></select><input placeholder="Search topic labels..."></div>
+      <div class="tree"></div><div class="detail"><span class="info">Click a topic to see its description.</span></div>`;
+    this.sw=this.el.querySelector('.swatch'); this.sel=this.el.querySelector('select'); this.inp=this.el.querySelector('input');
+    this.tree=this.el.querySelector('.tree'); this.det=this.el.querySelector('.detail');
+    RUNS.forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=D.runs[r].name;this.sel.appendChild(o);});
+    this.sel.onchange=()=>{ this.setRun(this.sel.value); if(this.cur!==undefined){} };
+    let t; this.inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>this.search(this.inp.value.trim()),250);};
+  }
+  setRun(run){
+    this.run=run; this.R=D.runs[run]; this.sel.value=run; this.sw.style.background=COLOR[run];
+    this.open=new Set(); this.cur=null; this.rowOf=new Map();
+    this.open.add(this.R.root);
+    const r=this.R.root, k=this.kids(r); k.forEach(c=>{ if(c>=this.R.N) this.open.add(c); });
+    this.render(); this.det.innerHTML='<span class="info">Click a topic to see its description.</span>';
+  }
+  i(v){return v-this.R.N;}
+  kids(v){ if(v<this.R.N) return []; return [this.R.L[this.i(v)], this.R.R[this.i(v)]]; }
+  parentMap(){ if(this._pm && this._pmRun===this.run) return this._pm; const pm=new Int32Array(this.R.root+1).fill(-1);
+    for(let j=0;j<this.R.L.length;j++){ pm[this.R.L[j]]=j+this.R.N; pm[this.R.R[j]]=j+this.R.N; } this._pm=pm; this._pmRun=this.run; return pm; }
+  render(){
+    this.tree.innerHTML=''; this.rowOf=new Map();
+    const frag=document.createDocumentFragment(); this.addNode(this.R.root, frag); this.tree.appendChild(frag);
+  }
+  addNode(v, parentEl){
+    const R=this.R, internal=v>=R.N; const wrap=document.createElement('div');
+    const row=document.createElement('div'); row.className='row'+(v===this.cur?' sel':'');
+    if(internal){
+      const i=this.i(v), e=R.ent[i];
+      row.innerHTML=`<span class="car">${this.open.has(v)?'&#9662;':'&#9656;'}</span><span class="ent" style="background:${entColor(e)}">${e===null?'n/a':e.toFixed(2)}</span><span class="pill">L${R.lv[i]} &middot; ${R.sz[i].toLocaleString()}</span><span class="lab" title="${esc(R.core[i])}">${esc(R.lab[i]||'(no label)')}</span>`;
+      row.onclick=(ev)=>{ ev.stopPropagation(); if(this.cur===v){ this.toggle(v); } else { this.select(v,true); } };
+    } else {
+      row.innerHTML=`<span class="car">&middot;</span><span class="pill">paper #${v}</span>`;
+    }
+    wrap.appendChild(row); this.rowOf.set(v,row);
+    if(internal && this.open.has(v)){
+      const k=document.createElement('div'); k.className='kids';
+      this.kids(v).forEach(c=>this.addNode(c,k)); wrap.appendChild(k);
+    }
+    parentEl.appendChild(wrap);
+  }
+  toggle(v){ if(this.open.has(v)) this.open.delete(v); else this.open.add(v); this.render(); }
+  expandTo(v){ const pm=this.parentMap(); let u=pm[v]; while(u>=0){ this.open.add(u); u=pm[u]; } this.open.add(v); }
+  select(v, fromUser, matchInfo){
+    this.cur=v; this.expandTo(v); this.render();
+    const row=this.rowOf.get(v); if(row) row.scrollIntoView({block:'center'});
+    this.showDetail(v, matchInfo);
+    if(fromUser && document.getElementById('sync').checked){ const other=panels[1-this.idx]; other.syncFrom(this.run, v); }
+  }
+  showDetail(v, matchInfo){
+    const R=this.R, i=this.i(v), pm=this.parentMap();
+    const crumbs=[]; let u=pm[v]; while(u>=0){ crumbs.unshift(u); u=pm[u]; }
+    const cr=crumbs.slice(-4).map(a=>`<a data-v="${a}">${esc(R.lab[this.i(a)]||'node')}</a>`).join(' &rsaquo; ');
+    const kid=this.kids(v).filter(c=>c>=R.N).map(c=>`<a data-v="${c}">${esc(R.lab[this.i(c)])}</a>`).join(' &middot; ');
+    this.det.innerHTML=`<div class="crumb">${crumbs.length>4?'... &rsaquo; ':''}${cr}</div>
+      <h3>${esc(R.lab[i])}</h3>
+      <div class="meta">Level ${R.lv[i]} &middot; ${R.sz[i].toLocaleString()} papers &middot; entailment ${R.ent[i]===null?'n/a':R.ent[i].toFixed(3)} &middot; node ${v}</div>
+      <div>${esc(R.core[i])}</div>
+      ${kid?`<div class="crumb" style="margin-top:6px">Children: ${kid}</div>`:''}
+      ${matchInfo?`<div class="match">${matchInfo}</div>`:''}`;
+    this.det.querySelectorAll('a[data-v]').forEach(a=>a.onclick=()=>this.select(+a.dataset.v,true));
+  }
+  syncFrom(srcRun, v){
+    if(srcRun===this.run || D.same[srcRun+'|'+this.run]){ this.select(v,false,'Same tree: the same topic node is shown.'); return; }
+    const m=PM[srcRun+'|'+this.run]; const hit=m&&m.get(v);
+    if(!hit){ this.det.innerHTML='<span class="info">No matching topic at this level in this run.</span>'; return; }
+    this.select(hit[0],false,`Matched from "${esc(D.runs[srcRun].name)}": node at the same level with the largest paper overlap (Jaccard ${hit[1].toFixed(2)}).`);
+  }
+  search(q){
+    if(!q){ this.render(); return; }
+    const ql=q.toLowerCase(), R=this.R, hits=[];
+    for(let i=0;i<R.lab.length && hits.length<60;i++){ if(R.lab[i].toLowerCase().includes(ql)||R.core[i].toLowerCase().includes(ql)) hits.push(i+R.N); }
+    hits.sort((a,b)=>R.lv[this.i(b)]-R.lv[this.i(a)]);
+    this.tree.innerHTML=`<div class="info" style="padding:4px">${hits.length} match${hits.length===1?'':'es'} (top 60, highest level first). Click to open in the tree.</div>`;
+    hits.forEach(v=>{ const i=this.i(v), e=R.ent[i]; const row=document.createElement('div'); row.className='row';
+      row.innerHTML=`<span class="ent" style="background:${entColor(e)}">${e===null?'n/a':e.toFixed(2)}</span><span class="pill">L${R.lv[i]} &middot; ${R.sz[i].toLocaleString()}</span><span class="lab">${esc(R.lab[i])}</span>`;
+      row.onclick=()=>{ this.inp.value=''; this.select(v,true); }; this.tree.appendChild(row); });
+  }
+}
+const panels=[new Panel(document.getElementById('P0'),'baseline',0), new Panel(document.getElementById('P1'),'level_aware',1)];
+
+// ---------------- metrics table
+(function(){
+  const H=D.headline; let html='<table><tr><th>Stage</th><th>Metric</th><th>Better</th>'+RUNS.map(r=>`<th><span class="swatch" style="background:${COLOR[r]};vertical-align:middle"></span> ${esc(D.runs[r].name)}</th>`).join('')+'<th>Note</th></tr>';
+  let last='';
+  H.forEach(h=>{
+    if(h.stage!==last){ html+=`<tr class="stage"><td colspan="${4+RUNS.length}">${esc(h.stage)}</td></tr>`; last=h.stage; }
+    const nums=RUNS.map(r=>typeof h[r]==='number'?h[r]:null);
+    const valid=RUNS.map((r,k)=>nums[k]!==null && !(r==='level_aware' && /INVALID/.test(h.note||'')));
+    let best=-1;
+    if(h.better==='higher'||h.better==='lower'){ RUNS.forEach((r,k)=>{ if(!valid[k]) return; if(best<0|| (h.better==='higher'?nums[k]>nums[best]:nums[k]<nums[best])) best=k; });
+      const vals=RUNS.map((r,k)=>valid[k]?nums[k]:null).filter(x=>x!==null); if(vals.length && Math.max(...vals)===Math.min(...vals)) best=-1; }
+    html+=`<tr><td>${esc(h.stage)}</td><td>${esc(h.metric)}</td><td>${esc(h.better)}</td>`+RUNS.map((r,k)=>{
+      const v=h[r]; let s=(typeof v==='number')?(Math.abs(v)<1e-3&&v!==0?v.toExponential(2):(+v.toFixed(4)).toString()):esc(v);
+      if(r==='level_aware' && /INVALID/.test(h.note||'')) s+=' <span class="note">(invalid)</span>';
+      return `<td class="num${k===best?' best':''}">${k===best?'&#9733; ':''}${s}</td>`; }).join('')+`<td>${esc(h.note||'')}</td></tr>`;
+  });
+  document.getElementById('tbl').innerHTML=html+'</table>';
+  document.getElementById('leg').innerHTML=RUNS.map(r=>`<span><span class="swatch" style="background:${COLOR[r]}"></span>${esc(D.runs[r].name)}</span>`).join('');
+})();
+
+// ---------------- charts (SVG, hover tooltips)
+let drawn=false;
+function drawCharts(){
+  if(drawn) return; drawn=true;
+  const box=document.getElementById('charts');
+  const specs=[["faithfulness","Faithfulness by level (higher = better)",D.perlevel],["entail_min","Entailment by level (higher = better)",D.perlevel],
+    ["outsider_fit","Outsider fit by level (lower = more specific)",D.perlevel],["words","Mean words per description",null]];
+  specs.forEach(([col,title,src])=>{
+    const div=document.createElement('div'); div.className='chart'; div.innerHTML=`<h4>${title}</h4>`; box.appendChild(div);
+    const series={}; RUNS.forEach(r=>series[r]=[]);
+    if(src){ src.forEach(p=>{ if(p.level<=13 && p[col]!==null) series[p.run].push([p.level,p[col]]); }); }
+    else { D.words.forEach(p=>{ if(p.level<=13) RUNS.forEach(r=>series[r].push([p.level,p[r]])); }); }
+    const all=[].concat(...RUNS.map(r=>series[r].map(x=>x[1]))); let lo=Math.min(...all), hi=Math.max(...all); const pad=(hi-lo)*0.1||0.1; lo-=pad; hi+=pad;
+    const W=560,Hh=280,ml=48,mr=14,mt=10,mb=36; const X=l=>ml+(l-1)/12*(W-ml-mr), Y=v=>mt+(hi-v)/(hi-lo)*(Hh-mt-mb);
+    let s=`<svg viewBox="0 0 ${W} ${Hh}" width="100%" style="font-family:inherit">`;
+    for(let t=0;t<=4;t++){ const v=lo+(hi-lo)*t/4, y=Y(v); s+=`<line x1="${ml}" x2="${W-mr}" y1="${y}" y2="${y}" stroke="#e1e4ea"/><text x="${ml-6}" y="${y+4}" font-size="11" text-anchor="end" fill="#444">${v.toFixed(2)}</text>`; }
+    for(let l=1;l<=13;l++) s+=`<text x="${X(l)}" y="${Hh-mb+16}" font-size="11" text-anchor="middle" fill="#444">${l}</text>`;
+    s+=`<text x="${(ml+W-mr)/2}" y="${Hh-4}" font-size="12" text-anchor="middle" font-weight="700">Tree level</text>`;
+    s+=`<rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${Hh-mt-mb}" fill="none" stroke="#000" stroke-width="1.4"/>`;
+    RUNS.forEach(r=>{ const pts=series[r]; s+=`<polyline fill="none" stroke="${COLOR[r]}" stroke-width="2.4" points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`;
+      pts.forEach(p=>{ s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="${COLOR[r]}" stroke="#000" stroke-width="1.1"/>`; }); });
+    s+=`<line class="cross" x1="0" x2="0" y1="${mt}" y2="${Hh-mb}" stroke="#14213d" stroke-dasharray="3 3" style="display:none"/></svg>`;
+    const holder=document.createElement('div'); holder.innerHTML=s; div.appendChild(holder);
+    const svg=holder.querySelector('svg'), cross=svg.querySelector('.cross'), tip=document.getElementById('tip');
+    svg.addEventListener('mousemove',ev=>{ const rc=svg.getBoundingClientRect(); const x=(ev.clientX-rc.left)/rc.width*W;
+      const l=Math.max(1,Math.min(13,Math.round((x-ml)/(W-ml-mr)*12+1))); cross.setAttribute('x1',X(l)); cross.setAttribute('x2',X(l)); cross.style.display='';
+      tip.innerHTML=`<b>Level ${l}</b><br>`+RUNS.map(r=>{ const p=series[r].find(q=>q[0]===l); return `<span style="color:${COLOR[r]}">&#9632;</span> ${esc(D.runs[r].name)}: ${p?(+p[1]).toFixed(3):'n/a'}`; }).join('<br>');
+      tip.style.display='block'; tip.style.left=(ev.pageX+14)+'px'; tip.style.top=(ev.pageY+10)+'px'; });
+    svg.addEventListener('mouseleave',()=>{ cross.style.display='none'; tip.style.display='none'; });
+  });
+}
+</script>
+</body>
+</html>

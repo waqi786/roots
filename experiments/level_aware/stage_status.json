@@ -1,0 +1,105 @@
+{
+ "s01_prepare": {
+  "state": "done",
+  "run": "",
+  "minutes": 0.6,
+  "finished": "2026-12-08 09:18:33"
+ },
+ "s02_embed": {
+  "state": "done",
+  "run": "",
+  "minutes": 12.5,
+  "finished": "2026-12-08 09:31:00"
+ },
+ "s03_tree": {
+  "state": "done",
+  "run": "",
+  "minutes": 7.3,
+  "finished": "2026-12-08 09:38:19"
+ },
+ "s04_describe": {
+  "state": "done",
+  "run": "",
+  "minutes": 28.5,
+  "finished": "2026-12-12 23:15:12"
+ },
+ "s05_evaluate": {
+  "state": "done",
+  "run": "",
+  "minutes": 30.7,
+  "finished": "2026-12-12 23:45:51"
+ },
+ "s06_taxonomy": {
+  "state": "done",
+  "run": "",
+  "minutes": 9.0,
+  "finished": "2026-12-12 23:54:53"
+ },
+ "s07_ladder": {
+  "state": "done",
+  "run": "",
+  "minutes": 7.2,
+  "finished": "2026-12-13 00:02:06"
+ },
+ "s08_extras": {
+  "state": "done",
+  "run": "",
+  "minutes": 11.8,
+  "finished": "2026-12-14 20:30:50"
+ },
+ "s09_analysis": {
+  "state": "done",
+  "run": "",
+  "minutes": 7.1,
+  "finished": "2026-12-14 20:37:57"
+ },
+ "s10_figures": {
+  "state": "done",
+  "run": "",
+  "minutes": 0.7,
+  "finished": "2026-12-14 20:38:39"
+ },
+ "s11_viewer": {
+  "state": "done",
+  "run": "",
+  "minutes": 0.1,
+  "finished": "2026-12-14 20:38:48"
+ },
+ "s12_report": {
+  "state": "done",
+  "run": "",
+  "minutes": 0.4,
+  "finished": "2026-12-14 20:39:11"
+ },
+ "s13_atlas": {
+  "state": "done",
+  "run": "",
+  "minutes": 1.0,
+  "finished": "2026-12-14 20:40:12"
+ },
+ "s14_fixes": {
+  "state": "failed",
+  "run": "",
+  "minutes": 16.5,
+  "finished": "2026-12-09 19:28:11",
+  "needs": [
+   "s08_extras"
+  ],
+  "started": "2026-12-14 21:14:57",
+  "error": "server judge_a exited during start (code 1); see logs/vllm_judge_a_*.log",
+  "trace": "Traceback (most recent call last):\n  File \"/anvil/scratch/x-jhasan2/hawshiuan/waqar/iclr_level/src/llm.py\", line 76, in ensure\n    self._wait(n)\n  File \"/anvil/scratch/x-jhasan2/hawshiuan/waqar/iclr_level/src/llm.py\", line 109, in _wait\n    raise RuntimeError(f\"server {name} exited during start (code {p.returncode}); see logs/vllm_{name}_*.log\")\nRuntimeError: server judge_a exited during start (code 1); see logs/vllm_judge_a_*.log\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/anvil/scratch/x-jhasan2/hawshiuan/waqar/iclr_level/src/pipeline.py\", line 93, in main\n    mod.main()\n  File \"/anvil/scratch/x-jhasan2/hawshiuan/waqar/iclr_level/src/s14_fixes.py\", line 251, in main\n    SM.ensure([\"judge_a\", \"judge_b\"])\n  File \"/anvil/scratch/x-jhasan2/hawshiuan/waqar/iclr_level/src/llm.py\", line 84, in ensure\n    self._wait(n)\n  File \"/anvil/scratch/x-jhasan2/hawshiuan/waqar/iclr_level/src/llm.py\", line 109, in _wait\n    raise RuntimeError(f\"server {name} exited during start (code {p.returncode}); see logs/vllm_{name}_*.log\")\nRuntimeError: server judge_a exited during start (code 1); see logs/vllm_judge_a_*.log\n",
+  "fails": 2
+ },
+ "s15_insights": {
+  "state": "done",
+  "run": "",
+  "minutes": 0.3,
+  "finished": "2026-12-14 21:28:04"
+ },
+ "s16_export": {
+  "state": "done",
+  "run": "",
+  "minutes": 0.7,
+  "finished": "2026-12-14 21:28:47"
+ }
+}
