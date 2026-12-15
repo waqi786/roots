@@ -44,5 +44,5 @@
   "max_resubmits": 2,
   "chain_su_cap": 150,
   "gpus": 4,
-  "paper_url": "https://github.com/waqi786/roots/blob/main/paper/ROOTS_draft.pdf"
+  "paper_url": "https://github.com/waqi786/roots"
 }

@@ -27,7 +27,7 @@
 
 <br>
 
-[📄 Paper](#-citation) &nbsp;·&nbsp; [🌐 Interactive Atlas](results/viewer/index.html) &nbsp;·&nbsp; [📊 Results](results/) &nbsp;·&nbsp; [🚀 Quick Start](#-how-to-run)
+[🌐 Interactive Atlas](results/viewer/index.html) &nbsp;·&nbsp; [📊 Results](results/) &nbsp;·&nbsp; [🧪 Experiments](experiments/) &nbsp;·&nbsp; [🚀 Quick Start](#-how-to-run)
 
 <br>
 
@@ -48,7 +48,7 @@ One binary tree over every reviewed submission, built by exact maximum-weight Bl
 Every internal topic gets a one-sentence description written by open LLMs (best of 4 drafts), kept only if both child topics entail it, penalised if it also fits papers outside the topic, and rewritten when it fails. Top-of-tree topics are rewritten with a 72B writer.
 
 ### 🔍 Critique Map
-Every review is tagged with **11 weakness** and **8 strength** categories (validated with three LLM families and inter-annotator agreement), then aggregated over the tree — for any research area you see what reviewers criticise and praise more or less than the conference average (FDR-corrected).
+Every review is tagged with **11 weakness** and **8 strength** categories (validated with three LLM families and inter-annotator agreement), then aggregated over the tree - for any research area you see what reviewers criticise and praise more or less than the conference average (FDR-corrected).
 
 </td>
 <td width="50%" valign="top">
@@ -92,6 +92,34 @@ One self-contained HTML file: zoomable radial and linear tree, **50+ colour meas
 
 ---
 
+## 🖥️ The Atlas
+
+<div align="center">
+
+| Tree view | Insights panel |
+|:---:|:---:|
+| <img src="assets/screenshots/ui_light_tree.png" width="420"> | <img src="assets/screenshots/ui_light_insights.png" width="420"> |
+| <img src="assets/screenshots/ui_dark_tree.png" width="420"> | <img src="assets/screenshots/ui_dark_insights.png" width="420"> |
+
+Download [`results/viewer/index.html`](results/viewer/index.html) and open it in Chrome or Edge: it is one self-contained file.
+
+</div>
+
+---
+
+## 🧪 Experiments
+
+The baseline changes one setting at a time. Details, configs and lessons are in [`experiments/`](experiments/).
+
+| Run | Change | Status |
+|:---|:---|:---:|
+| Baseline | w_sem = 0.75, default prompt | ✅ |
+| w_sem = 0.5 | equal semantic and keyword weight (new tree) | ✅ |
+| Level-aware | level-dependent description prompt (same tree) | ✅ (s14 re-run pending) |
+| Leaf-aware | node text + mean leaf embedding for merging | ⏳ planned |
+
+---
+
 ## 🔄 Pipeline Overview
 
 <div align="center">
@@ -114,7 +142,8 @@ roots/
 ├── 🔧 env.sh                           sourced by every job: sets PROJ path
 │
 ├── 📁 configs/
-│   └── config.json                     every setting in one place
+│   ├── config.json                     every setting in one place (baseline)
+│   └── experiments/                    one config per experiment
 │
 ├── 📁 data_collection/
 │   └── canopy_data_collection.ipynb    Kaggle notebook: OpenReview → CSV
@@ -153,13 +182,22 @@ roots/
 │   ├── atlas_template.html             atlas canvas template
 │   └── viewer_template.html            basic viewer template
 │
-├── 📁 paper/
-│   └── README.md                       paper draft location + build notes
+├── 📁 experiments/
+│   └── README.md                       w_sem=0.5, level-aware, leaf-aware: what, why, status
+│
+├── 📁 assets/
+│   ├── pipeline.png                    pipeline diagram
+│   └── screenshots/                    atlas screenshots (light + dark)
 │
 └── 📁 results/                         published outputs (committed to git)
     ├── viewer/index.html               🌐 interactive ROOTS atlas
     ├── report/report.html              📊 full results report
-    ├── figures/                        🖼️  all publication figures
+    ├── figures/                        🖼️  all figures (900dpi PNG + PDF)
+    ├── tables/                         📋 every result table as CSV
+    ├── tree/                           🌲 tree + all topic descriptions
+    ├── human_eval/                     🧑‍⚖️ blind human evaluation pack
+    ├── forecast/                       🔒 SHA-256 of the acceptance forecast
+    ├── results.json                    every headline number
     └── README.md                       what each folder contains
 ```
 
@@ -180,7 +218,7 @@ git clone https://github.com/waqi786/roots.git
 cd roots
 ```
 
-**2. Get the data** — run `data_collection/canopy_data_collection.ipynb` on Kaggle
+**2. Get the data** - run `data_collection/canopy_data_collection.ipynb` on Kaggle
 ```bash
 # Add your OpenReview password as Kaggle secret OR_PASS and email in first cell
 # Then copy the output CSV:
@@ -220,7 +258,7 @@ bash scripts/status.sh
 
 > **Single stage:** `source env.sh && python src/pipeline.py --force s13_atlas`
 >
-> **Developer test mode:** `FAKE_EMB=1 FAKE_VLLM=1` — random embeddings + stand-in LLM, no GPUs needed.
+> **Developer test mode:** `FAKE_EMB=1 FAKE_VLLM=1` - random embeddings + stand-in LLM, no GPUs needed.
 
 ---
 
@@ -244,10 +282,10 @@ bash scripts/status.sh
 
 | Role | Model | Dim |
 |:---|:---|:---:|
-| Topic writer | Qwen2.5-14B-Instruct | — |
-| Judge | Qwen2.5-32B-Instruct | — |
-| Top-topic writer + ladder | Qwen2.5-72B-Instruct-AWQ | — |
-| Ladder + taxonomy | Qwen2.5-7B-Instruct, microsoft/phi-4 | — |
+| Topic writer | Qwen2.5-14B-Instruct | - |
+| Judge | Qwen2.5-32B-Instruct | - |
+| Top-topic writer + ladder | Qwen2.5-72B-Instruct-AWQ | - |
+| Ladder + taxonomy | Qwen2.5-7B-Instruct, microsoft/phi-4 | - |
 | Semantic encoder | all-mpnet-base-v2 | 768 |
 | Semantic encoder | bge-base-en-v1.5 | 768 |
 | Independent encoder | SPECTER2 | 768 |
@@ -255,7 +293,7 @@ bash scripts/status.sh
 
 **Hybrid weight:** w_sem = 0.75 (semantic) · w_kw = 0.25 (keyword)
 
-All models served locally with **vLLM** — no paid API at any stage.
+All models served locally with **vLLM** - no paid API at any stage.
 
 </div>
 

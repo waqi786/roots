@@ -244,7 +244,7 @@ def main():
     tpl = open(os.path.join(PROJ, "src", "atlas_template.html")).read()
     html = (tpl.replace("__NNODES__", f"{M:,}").replace("__NPAPERS__", f"{N:,}")
             .replace("__RNOTE__", f"{N:,} papers · {M - N:,} topics · colour by {len(order_keys)} measures")
-            .replace("__PAPER_URL__", CFG.get("paper_url", "https://github.com/waqi786/roots/tree/main/paper")).replace("__DATA__", b64))
+            .replace("__PAPER_URL__", CFG.get("paper_url", "https://github.com/waqi786/roots")).replace("__DATA__", b64))
     vdir = O["viewer"]
     old = os.path.join(vdir, "index.html")
     if os.path.exists(old) and not os.path.exists(os.path.join(vdir, "index_basic.html")):

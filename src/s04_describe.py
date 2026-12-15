@@ -38,6 +38,30 @@ def nz(x):
     return 0.0 if (x is None or x < 0) else float(x)
 
 
+# LEVEL_AWARE_PATCH: port of the NeurIPS level-aware prompt experiment (env SUMMARY_PROMPT=level_aware)
+LEVEL_OLD = ("name the shared problem, setting, data or method family as specifically as possible; prefer what is "
+             "common over what is unique to one input;")
+
+
+def level_text(L, size, w):
+    """Level guidance for a node at level L (the NeurIPS code calls this level_idx = L - 1). Levels 1-2 keep the default prompt."""
+    k = L - 1
+    if k < 2:
+        return None
+    n = max(size // 2, 1)
+    if k <= 4:
+        scope = "the shared research problem or family of methods (a sub-field)"
+        detail = "Drop specific model names, datasets, numbers and results."
+    elif k <= 7:
+        scope = "the broad research area that both groups belong to"
+        detail = "Do not name specific techniques, models or datasets unless BOTH A and B are centrally about them."
+    else:
+        scope = f"the most general research theme that both groups share, in at most {min(w, 25)} words"
+        detail = "Do not list techniques or methods as examples; describe the theme itself."
+    return (f"it must describe {scope}. Input A and Input B each already summarize a group of about {n} submissions. "
+            f"{detail} Give A and B equal weight: the statement must fit both groups, not mainly one of them;")
+
+
 def main():
     P = pd.read_parquet(os.path.join(D_PROC, "papers.parquet"))
     X = np.load(os.path.join(D_PROC, "X_hybrid_papers.npy")).astype(np.float32)
@@ -153,6 +177,11 @@ def main():
                         f"true for both A and B; name the shared problem, setting, data or method family as specifically as possible; prefer what is "
                         f"common over what is unique to one input; no citations, no numbers, and do not start with 'This work' or 'These papers'. "
                         f"Output only the sentence.")
+                if os.environ.get("SUMMARY_PROMPT", CFG.get("summary_prompt", "default")) == "level_aware":
+                    lt = level_text(L, int(H.size[v]), w)
+                    if lt is not None:
+                        assert LEVEL_OLD in user, "prompt wording changed, level-aware patch cannot apply"
+                        user = user.replace(LEVEL_OLD, lt)
                 rec[v] = {"id": int(v), "level": L, "size": int(H.size[v]), "children": [a, b], "outsider": outs.get(v)}
 
                 def got_drafts(o):
