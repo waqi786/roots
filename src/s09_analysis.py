@@ -161,6 +161,8 @@ def embed(texts):
     m = SentenceTransformer(CFG["encoders"][0], device="cuda" if torch.cuda.is_available() else "cpu")
     E = m.encode(texts, batch_size=128, normalize_embeddings=True, show_progress_bar=False, convert_to_numpy=True)
     del m
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()   # give the GPU memory back, or the 32B judge in s14 cannot start on GPU 0 (CUDA out of memory)
     return E.astype(np.float32)
 
 
