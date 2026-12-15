@@ -74,6 +74,7 @@ DASH = '''<div id="dash" role="dialog" aria-modal="true" aria-labelledby="dtitle
 <div id="dtip"></div>
 '''
 rep('<script id="atlas-data" type="application/octet-stream">__DATA__</script>', DASH + "__BLOBS__")
+rep("</main>\n</div>", "</main>\n<section id=\"allview\" aria-label=\"All three runs side by side\"></section>\n</div>")
 
 # ------------------------------------------------------------------ loader: shared blob + the chosen run + extras
 old_loader = t[t.index("let DATA = null;"):t.index("function START() {")]
@@ -82,7 +83,7 @@ const RUN_IDS = ["baseline", "w_sem_0.5", "level_aware"];
 const RUN_NAME = {"baseline": "Baseline (w_sem 0.75)", "w_sem_0.5": "w_sem 0.5", "level_aware": "Level-aware prompt"};
 const RUN_COL = {"baseline": "#1f5fbf", "w_sem_0.5": "#e89a1c", "level_aware": "#0f6b38"};
 let RUN = "baseline";
-try { const u = new URLSearchParams(location.search).get("run"); if (RUN_IDS.includes(u)) RUN = u; else { const s = localStorage.getItem("roots-run"); if (RUN_IDS.includes(s)) RUN = s; } } catch (e) {}
+try { const u = new URLSearchParams(location.search).get("run"); if (RUN_IDS.includes(u) || u === "all") RUN = u; else { const s = localStorage.getItem("roots-run"); if (RUN_IDS.includes(s)) RUN = s; } } catch (e) {}
 async function unblob(id) {
   const el = document.getElementById(id); const b64 = el.textContent.trim();
   let blob;
@@ -93,14 +94,25 @@ async function unblob(id) {
 window.ROOTS_OTHER = {};                    // other runs, decoded only when the Compare tab needs them
 window.ROOTS_RUN = async function (r) {
   if (r === RUN) return null;
-  if (!window.ROOTS_OTHER[r]) window.ROOTS_OTHER[r] = unblob("blob-" + r).then(x => ({par: x.par, label: x.label, np: x.np,
-    sc: {avg_rating: x.sc.avg_rating, entail_min: x.sc.entail_min, faithfulness: x.sc.faithfulness, outsider_fit: x.sc.outsider_fit, specificity_gap: x.sc.specificity_gap}}));
+  if (!window.ROOTS_OTHER[r]) window.ROOTS_OTHER[r] = Promise.resolve(window.ROOTS_LEAFSC_P).then(() => unblob("blob-" + r)).then(x => {
+    const sc = {}, LS = window.ROOTS_LEAFSC || {};
+    for (const k of ["avg_rating", "entail_min", "faithfulness", "outsider_fit", "specificity_gap", "withdrawn_rate", "var_rating", "log2_papers"]) {
+      if (!x.sc[k]) continue; sc[k] = (x.sc_full && x.sc_full.includes(k)) ? x.sc[k] : (LS[k] || new Array(x.par.length - x.sc[k].length).fill(null)).concat(x.sc[k]); }
+    return {par: x.par, lev: x.lev, label: x.label, np: x.np, sc}; });
   return window.ROOTS_OTHER[r];
 };
 (async function () {
   try {
+    if (RUN === "all") {
+      document.querySelector("#loading>div").lastChild.textContent = "Loading all three ROOTS runs ...";
+      const [sh, ex] = await Promise.all([unblob("blob-shared"), unblob("blob-extra")]);
+      window.ROOTS_LEAFSC = sh.leaf_sc; window.EXTRA = ex; window.CMP = sh.cmp || {};
+      const R3 = {}; for (const r of RUN_IDS) { document.querySelector("#loading>div").lastChild.textContent = "Loading " + RUN_NAME[r] + " ..."; R3[r] = await window.ROOTS_RUN(r); }
+      START_ALL(R3, sh); return;
+    }
     document.querySelector("#loading>div").lastChild.textContent = "Loading ROOTS (" + RUN_NAME[RUN] + "): 81,535 nodes ...";
     const [sh, ru, ex] = await Promise.all([unblob("blob-shared"), unblob("blob-" + RUN), unblob("blob-extra")]);
+    window.ROOTS_LEAFSC = sh.leaf_sc;
     const n = sh.leaf_label.length, M = ru.par.length;
     const sc = {};
     for (const k of Object.keys(ru.sc)) sc[k] = (ru.sc_full && ru.sc_full.includes(k)) ? ru.sc[k] : sh.leaf_sc[k].concat(ru.sc[k]);
@@ -189,9 +201,9 @@ function goRun(r, node) {
   location.href = u;
 }
 const RUN_SHORT = {"baseline": "Baseline", "w_sem_0.5": "w_sem 0.5", "level_aware": "Level-aware"};
-const rs = $("runSel"); rs.innerHTML = RUN_IDS.map(r => `<option value="${r}" title="${esc(RUN_NAME[r])}">${esc(RUN_SHORT[r])}</option>`).join(""); rs.value = RUN;
+const rs = $("runSel"); rs.innerHTML = RUN_IDS.map(r => `<option value="${r}" title="${esc(RUN_NAME[r])}">${esc(RUN_SHORT[r])}</option>`).join("") + `<option value="all" title="All three runs side by side">All runs</option>`; rs.value = RUN;
 $("runDot").style.background = RUN_COL[RUN];
-rs.onchange = () => { const r = rs.value; let node = -1; if (S.sel >= 0) { const mt = matchIn(r, S.sel); node = mt ? mt.i : -1; } goRun(r, node); };
+rs.onchange = () => { const r = rs.value; if (r === "all") { try { localStorage.setItem("roots-run", RUN); } catch (e) {} location.href = location.pathname + "?run=all&from=" + RUN + (S.sel >= 0 ? "#node=" + S.sel : ""); return; } let node = -1; if (S.sel >= 0) { const mt = matchIn(r, S.sel); node = mt ? mt.i : -1; } goRun(r, node); };
 $("runNote").innerHTML = `Viewing <b style="color:${RUN_COL[RUN]}">${esc(RUN_NAME[RUN])}</b>` + (EX.status && EX.status[RUN] ? ` &middot; ${esc(EX.status[RUN])}` : "");
 window.ROOTS_SELECT = id => { select(+id, {frame: true}); };
 '''
@@ -314,12 +326,62 @@ header{min-width:0;overflow:hidden}
 @media (max-width:1500px){ .brand small{display:none} .runsel select{max-width:175px} }
 @media (max-width:1350px){ .field span{display:none} .resetbtn{padding:0 10px} .seg button{padding:5px 8px} }
 @media (max-width:1180px){ .brand>div:last-child{display:none} .runsel select{max-width:150px} #metric{width:clamp(130px,14vw,200px)} }
+/* ---------------- All runs mode ---------------- */
+html:not(.allmode) #allview{display:none}
+html.allmode main{display:none}
+html.allmode header .search,html.allmode .tools>*:not(#themeBtn){display:none!important}
+#allview{min-height:0;overflow:auto;padding:12px 14px 22px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+#allview>*{flex:none}
+html.allmode .tools{overflow:visible}
+.avbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.avbar .field select{max-width:240px}
+.avs{flex:1 1 260px;max-width:460px;margin:0}
+#avhits{position:absolute;top:44px;left:0;width:100%;min-width:280px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);max-height:min(420px,60vh);overflow:auto;display:none;padding:6px;z-index:40}
+.avhint{font-size:12px;color:var(--muted);flex:1 1 280px}
+.avtabs{display:none;gap:6px;overflow-x:auto;scrollbar-width:none}
+.avtabs button{flex:1 0 auto;display:flex;align-items:center;gap:7px;justify-content:center;border:1.5px solid var(--line2);background:var(--panel);border-radius:10px;padding:8px 10px;font-weight:700;font-size:12.5px;cursor:pointer;color:var(--muted)}
+.avtabs button i{width:10px;height:10px;border-radius:50%;background:var(--rc)}
+.avtabs button.on{border-color:var(--rc);color:var(--text);box-shadow:inset 0 -3px 0 var(--rc)}
+.avgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.avp{border:1px solid var(--line);border-top:5px solid var(--rc);border-radius:14px;background:var(--stage);display:flex;flex-direction:column;min-width:0;overflow:hidden;box-shadow:var(--shadow-s)}
+.avph{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);min-width:0}
+.avph i{width:11px;height:11px;border-radius:50%;background:var(--rc);flex:none}
+.avph b{font-size:13px;white-space:nowrap}
+.avst{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.avz{display:flex;gap:4px;flex:none}
+.avz button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-weight:800;color:var(--muted);font-size:14px;line-height:1}
+.avz button:hover{color:var(--accent);border-color:var(--accent)}
+.avc{position:relative;height:clamp(300px,52vh,620px);touch-action:none}
+.avc canvas{display:block;cursor:grab;touch-action:none}
+.avleg{position:absolute;left:8px;bottom:6px;font-size:11px;color:var(--muted);background:var(--halo);padding:2px 8px;border-radius:8px;display:flex;align-items:center;gap:5px}
+.avleg i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.3)}
+.avinfo{min-width:0}
+.avempty{border:1.5px dashed var(--line2);border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:13.5px}
+.avcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.avcards .cmpcard{display:flex;flex-direction:column}
+.cmpgo2{margin-top:auto;align-self:flex-start;text-decoration:none}
+.avtbl{max-height:none}
+.avnote{font-size:12px;color:var(--muted);margin-top:8px}
+#avtip{position:fixed;z-index:300;pointer-events:none;max-width:300px;background:#0f172a;color:#fff;font-size:12px;line-height:1.45;padding:7px 10px;border-radius:9px;opacity:0;transition:opacity .12s;box-shadow:var(--shadow)}
+@media (max-width:1100px){ .avcards{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:860px),(orientation:portrait) and (max-width:1024px){
+  .avtabs{display:flex}
+  .avgrid{grid-template-columns:minmax(0,1fr)}
+  .avp{display:none} .avp.on{display:flex}
+  .avc{height:clamp(280px,48vh,560px)}
+  .avhint{display:none}
+  #allview{padding:10px 10px 20px}
+  html.allmode header{grid-template-columns:auto minmax(0,1fr) auto}
+  html.allmode .tools{grid-column:3!important;grid-row:1;justify-self:end}
+  html.allmode .runsel{grid-column:2}
+}
 '''
 rep("</style>\n</head>", CSS + "</style>\n</head>")
 
 # ------------------------------------------------------------------ dashboards (plain script after START)
 DASH_JS = open(os.path.join(ROOT, "experiments", "comparison", "new_viewer_dashboards.js")).read()
-rep("</body>\n</html>", "<script>\n" + DASH_JS + "\n</script>\n</body>\n</html>")
+ALL_JS = open(os.path.join(ROOT, "experiments", "comparison", "new_viewer_allmode.js")).read()
+rep("</body>\n</html>", "<script>\n" + DASH_JS + "\n</script>\n<script>\n" + ALL_JS + "\n</script>\n</body>\n</html>")
 
 open(OUT, "w").write(t)
 print("wrote", OUT, len(t))

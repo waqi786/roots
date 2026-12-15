@@ -108,6 +108,7 @@ Download [`results/viewer/old_roots_atlas_viewer.html`](results/viewer/old_roots
 [`results/viewer/new_roots_viewer.html`](results/viewer/new_roots_viewer.html) is the full atlas above, for **all three runs in one file** (80 MB, works offline, phones included):
 
 - **Run switcher** next to the logo: Baseline (w_sem 0.75), w_sem 0.5 or Level-aware. Each run has its own tree, texts, 51 colour measures and suggestions; your selected paper or topic follows you to the new run.
+- **All runs** (last option in the switcher): the three trees side by side, synced. Click a topic in one tree and the others open the matching topic; zoom to see deeper levels; cards and a score table compare the three runs. On a phone the trees become tabs.
 - **Compare tab** in the side panel: the same paper, or the matching topic, in the other runs side by side (same node when the tree is shared, otherwise the topic with the largest paper overlap), with the best score marked.
 - **Experiments dashboard:** overview, all 33 comparison metrics, per-level charts, paired significance tests, tree overlap, fairness notes.
 - **Conference insights:** data, stage run times, what costs review points, fixable vs fatal criticism, an interactive critique heatmap (click an area to open it), judge and tag agreement.
