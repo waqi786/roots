@@ -80,7 +80,11 @@ def main():
         stats = jload(os.path.join(OT, "tree_levels.json"))
         log("main tree loaded from checkpoint")
     else:
-        H, stats = blossom_tree(X, k=CFG["knn"], block_max=CFG["block_max"], global_max=CFG["global_max"], seed=SEED, procs=PROCS, name="tree")
+        if CFG.get("leaf_aware"):
+            import leafaware
+            H, stats = leafaware.build(P, X, PROCS, SEED)
+        else:
+            H, stats = blossom_tree(X, k=CFG["knn"], block_max=CFG["block_max"], global_max=CFG["global_max"], seed=SEED, procs=PROCS, name="tree")
         H.save(os.path.join(OT, "tree_main.npz"))
         jdump(stats, os.path.join(OT, "tree_levels.json"))
     parts = level_partitions(H)

@@ -9,7 +9,7 @@ that baseline. Every run used the same 40,768 papers, the same models and the sa
 | **Baseline** | nothing (w_sem = 0.75, default prompt) | [`configs/config.json`](../configs/config.json) | ✅ all 16 stages done |
 | **w_sem = 0.5** | equal weight for semantic and keyword channels, so a **new tree** is built | [`configs/experiments/w_sem_0.5.json`](../configs/experiments/w_sem_0.5.json) | ✅ all 16 stages done |
 | **Level-aware prompt** | same tree as baseline; descriptions get level-dependent guidance (sub-field, broad area, general theme) | [`configs/experiments/level_aware.json`](../configs/experiments/level_aware.json) | ✅ stages 1-13, 15, 16 done; ⏳ s14 (optional 72B top-topic rewrite) to be re-run |
-| **Leaf-aware merging** | merge similarity mixes node-summary text and mean leaf embedding; needs describe and match interleaved per level | - | ⏳ planned |
+| **Leaf-aware merging** | merge similarity = alpha * cos(description) + (1 - alpha) * cos(mean leaf vector), describe and match interleaved per level (`src/leafaware.py`) | [`configs/experiments/leaf_aware.json`](../configs/experiments/leaf_aware.json) | ⏳ code ready and tested offline, GPU run next |
 
 Each run's folder (`w_sem_0.5/`, `level_aware/`) holds its full release: tables, figures, report, tree with every
 description, the atlas viewer (`viewer/old_roots_atlas_viewer_<run>.html`), the exact `config_used.json` and the

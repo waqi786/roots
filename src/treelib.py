@@ -244,11 +244,24 @@ def _bisect(V, idx, max_size, rng, out):
         stack.append(ii[o[:h]]); stack.append(ii[o[h:]])
 
 
-def blossom_tree(X, k=30, block_max=2048, global_max=4096, seed=0, procs=8, name="blossom", verbose=True, coverage_levels=3):
+def blossom_tree(X, k=30, block_max=2048, global_max=4096, seed=0, procs=8, name="blossom", verbose=True, coverage_levels=3,
+                 level_hook=None, leaf_text=None, alpha=0.5):
     """Bottom-up tree: at every level, nodes are paired by exact maximum-weight (Edmonds Blossom) matching on a k-NN graph of
     node centroids. Levels with more than global_max nodes are split into balanced blocks of <= block_max nodes first
-    (exact matching inside every block, run in parallel). Unmatched nodes move up unchanged."""
+    (exact matching inside every block, run in parallel). Unmatched nodes move up unchanged.
+
+    Leaf-aware mode (level_hook given): every node also has a text vector (papers: leaf_text; topics: the embedding of the
+    description that level_hook writes right after the node is made). Nodes are then matched on
+        alpha * cos(text_i, text_j) + (1 - alpha) * cos(mean leaf vector_i, mean leaf vector_j),
+    computed exactly as a dot product of [sqrt(alpha) * text, sqrt(1 - alpha) * centroid] (both parts unit length).
+    level_hook(L, new) gets [(node_id, left_child, right_child), ...] for the nodes made at level L and returns their text
+    vectors (one row per node, same order). Without level_hook the behaviour is exactly the plain tree."""
     N = len(X)
+    leaf_aware = level_hook is not None
+    if leaf_aware:
+        assert leaf_text is not None and len(leaf_text) == N, "leaf-aware mode needs one text vector per paper"
+        text_list = [v for v in l2n(np.asarray(leaf_text, dtype=np.float64))]
+        wa, wb = float(np.sqrt(alpha)), float(np.sqrt(1.0 - alpha))
     rng = np.random.default_rng(seed)
     sums = np.asarray(X, dtype=np.float64).copy()
     sums_list = [sums[i] for i in range(N)]
@@ -264,6 +277,8 @@ def blossom_tree(X, k=30, block_max=2048, global_max=4096, seed=0, procs=8, name
             t = time.time()
             A = np.array(active)
             V = l2n(np.stack([sums_list[a] for a in active]))
+            if leaf_aware:
+                V = np.hstack([wa * l2n(np.stack([text_list[a] for a in active])), wb * V])
             n = len(active)
             if n <= global_max:
                 blocks = [np.arange(n)]
@@ -296,12 +311,18 @@ def blossom_tree(X, k=30, block_max=2048, global_max=4096, seed=0, procs=8, name
                     log(f"coverage check skipped: {e}")
             matched = set()
             new_active = []
+            made = []
             for i, j in pairs:
                 a, b = active[i], active[j]
                 left.append(a); right.append(b); level.append(L)
                 sums_list.append(sums_list[a] + sums_list[b])
                 new_active.append(len(left) - 1)
                 matched.add(i); matched.add(j)
+                made.append((len(left) - 1, a, b))
+            if leaf_aware:
+                tv = np.asarray(level_hook(L, made), dtype=np.float64)
+                assert tv.shape[0] == len(made), "level_hook must return one vector per new node"
+                text_list.extend(l2n(tv))
             carried = [active[i] for i in range(n) if i not in matched]
             active = new_active + carried
             st = {"level": L, "nodes_in": n, "merges": len(pairs), "carried": len(carried), "nodes_out": len(active), "mode": mode,
