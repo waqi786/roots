@@ -666,6 +666,19 @@ table.dt tr.grp td{background:var(--soft);font-weight:800;font-size:11.5px;text-
   .search{grid-column:1/-1;order:0}
 }
 @media (max-width:760px) and (orientation:landscape){ #app{grid-template-rows:auto auto minmax(0,1fr)} }
+/* desktop and laptop: the header never runs off the right edge */
+header{min-width:0;overflow:hidden}
+.tools{flex:0 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.tools::-webkit-scrollbar{display:none}
+.tools>*{flex:none}
+.search{min-width:150px}
+@media (min-width:861px){
+  .search{flex:1 1 clamp(170px,18vw,300px);max-width:300px;min-width:150px}
+  #metric{width:clamp(150px,15vw,280px);max-width:280px}
+}
+@media (max-width:1500px){ .brand small{display:none} .runsel select{max-width:175px} }
+@media (max-width:1350px){ .field span{display:none} .resetbtn{padding:0 10px} .seg button{padding:5px 8px} }
+@media (max-width:1180px){ .brand>div:last-child{display:none} .runsel select{max-width:150px} #metric{width:clamp(130px,14vw,200px)} }
 </style>
 </head>
 <body>
@@ -1868,7 +1881,8 @@ function goRun(r, node) {
   document.getElementById("loading") || document.body.insertAdjacentHTML("afterbegin", `<div id="loading"><div><div class="sp"></div>Opening ${esc(RUN_NAME[r])} ...</div></div>`);
   location.href = u;
 }
-const rs = $("runSel"); rs.innerHTML = RUN_IDS.map(r => `<option value="${r}">${esc(RUN_NAME[r])}</option>`).join(""); rs.value = RUN;
+const RUN_SHORT = {"baseline": "Baseline", "w_sem_0.5": "w_sem 0.5", "level_aware": "Level-aware"};
+const rs = $("runSel"); rs.innerHTML = RUN_IDS.map(r => `<option value="${r}" title="${esc(RUN_NAME[r])}">${esc(RUN_SHORT[r])}</option>`).join(""); rs.value = RUN;
 $("runDot").style.background = RUN_COL[RUN];
 rs.onchange = () => { const r = rs.value; let node = -1; if (S.sel >= 0) { const mt = matchIn(r, S.sel); node = mt ? mt.i : -1; } goRun(r, node); };
 $("runNote").innerHTML = `Viewing <b style="color:${RUN_COL[RUN]}">${esc(RUN_NAME[RUN])}</b>` + (EX.status && EX.status[RUN] ? ` &middot; ${esc(EX.status[RUN])}` : "");
