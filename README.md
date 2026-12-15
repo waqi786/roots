@@ -59,7 +59,7 @@ How criticism relates to scores, which criticisms are fixable in rebuttal and wh
 ### 📐 Validated Statistics
 Review tags checked across three LLM families with inter-annotator agreement, FDR-corrected area profiles, permutation tests at every tree level, a mixed model, empirical-Bayes rating calibration and **split-half replication** of every area profile.
 
-### 🗺️ Interactive Atlas
+### 🗺️ Interactive Viewer
 One self-contained HTML file: zoomable radial and linear tree, **40 colour measures** (ratings, calibrated ratings, disagreement, withdrawals, critique shares), search, paper and topic panels, a compass that suggests nearby higher-scoring framings, and a **Conference insights** dashboard.
 
 </td>
@@ -91,7 +91,7 @@ One self-contained HTML file: zoomable radial and linear tree, **40 colour measu
 
 ---
 
-## 🖥️ The Atlas
+## 🖥️ The ROOTS Viewer
 
 <div align="center">
 
@@ -149,7 +149,7 @@ roots/
 │   ├── 00_preflight.sbatch             Slurm: install env, test servers
 │   ├── run_all.sbatch                  Slurm: full pipeline (stages 1-13)
 │   ├── run_v2.sbatch                   Slurm: quality upgrades (stages 14-16)
-│   ├── atlas.sbatch                    Slurm: rebuild atlas only (no GPU)
+│   ├── atlas.sbatch                    Slurm: rebuild the viewer only (no GPU)
 │   └── status.sh                       print stage status + last log lines
 │
 ├── 📁 src/
@@ -169,11 +169,11 @@ roots/
 │   ├── s09_analysis.py                 all statistics + calibration + forecast
 │   ├── s10_figures.py                  all figures (900dpi PNG + vector PDF)
 │   ├── s12_report.py                   full HTML report
-│   ├── s13_atlas.py                    interactive atlas (50+ colour measures)
+│   ├── s13_atlas.py                    interactive viewer (colour measures)
 │   ├── s14_fixes.py                    72B top-topic rewrite + extended tests
 │   ├── s15_insights.py                 fixability, disagreement, replication
 │   ├── s16_export.py                   git-ready release zip
-│   ├── atlas_template.html             atlas canvas template
+│   ├── atlas_template.html             viewer canvas template
 │   └── viewer_template.html            basic viewer template
 │
 ├── 📁 extra_visuals/                   critique heatmap (script + 900 dpi figure)
@@ -185,10 +185,10 @@ roots/
 ├── 📁 viewer/
 │   ├── make_viewer.py                  builds results/viewer/roots_viewer.html
 │   ├── dashboards.js                   Conference insights dashboard
-│   └── data/                           atlas data used by the build
+│   └── data/                           viewer data used by the build
 │
 └── 📁 results/                         published outputs (committed to git)
-    ├── viewer/roots_viewer.html        🌐 interactive ROOTS atlas
+    ├── viewer/roots_viewer.html        🌐 interactive ROOTS viewer
     ├── figures/                        🖼️  all figures (900dpi PNG + PDF)
     ├── tables/                         📋 result tables as CSV
     ├── tree/                           🌲 tree + all topic descriptions
@@ -242,7 +242,7 @@ bash setup_env.sh
 sbatch scripts/run_all.sbatch
 ```
 
-**6. Quality upgrades + final atlas + release**
+**6. Quality upgrades + final viewer + release**
 ```bash
 sbatch scripts/run_v2.sbatch
 ```
@@ -263,7 +263,7 @@ bash scripts/status.sh
 | Path | Contents |
 |:---|:---|
 | `outputs/report/report.html` | Full report: every headline number, table and figure |
-| `outputs/viewer/index.html` | Interactive ROOTS atlas (published here as `results/viewer/roots_viewer.html`, built by `viewer/make_viewer.py`) |
+| `outputs/viewer/index.html` | Interactive ROOTS viewer (published here as `results/viewer/roots_viewer.html`, built by `viewer/make_viewer.py`) |
 | `outputs/figures/` | All figures, 900dpi PNG and vector PDF |
 | `outputs/tables/` | Key result tables as CSV |
 | `outputs/analysis/results.json` | Every headline number in one JSON file |

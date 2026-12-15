@@ -47,13 +47,13 @@
   }
   function legend(series) { return `<div class="dleg">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join("")}</div>`; }
   function hbar(rows, o) {   // rows: [{name, v, color, tip}] horizontal bars, value labels
-    const W = 620, rh = 26, x0 = o.left || 210, x1 = W - 70, H = rows.length * rh + 40, vals = rows.map(r => r.v);
+    const W = 620, rh = o.rh || 26, bh = o.bh || rh - 8, fs = o.fs || 11.5, x0 = o.left || 210, x1 = W - 70, H = rows.length * rh + 40, vals = rows.map(r => r.v);
     const lo = Math.min(0, ...vals), hi = Math.max(...vals) * 1.05 || 1, X = v => x0 + (v - lo) / (hi - lo) * (x1 - x0);
     let s = `<line x1="${X(0)}" x2="${X(0)}" y1="6" y2="${H - 28}" stroke="var(--text)" stroke-width="1.4"/>`;
-    rows.forEach((r, k) => { const y = 10 + k * rh, xa = X(Math.min(0, r.v)), xb = X(Math.max(0, r.v));
-      s += `<text x="${x0 - 8}" y="${y + 13}" font-size="11.5" text-anchor="end" fill="var(--text)">${esc(r.name)}</text>`;
-      s += `<rect x="${xa}" y="${y}" width="${Math.max(1.5, xb - xa)}" height="${rh - 8}" rx="3" fill="${r.color}" stroke="#000" stroke-width="1.2" data-tip="${esc(r.tip || r.name + ": " + r.v.toFixed(3))}"/>`;
-      s += `<text x="${xb + 6}" y="${y + 13}" font-size="11" font-weight="700" fill="var(--text)" font-family="JetBrains Mono, Consolas, monospace">${o.fmt ? o.fmt(r.v) : r.v.toFixed(3)}</text>`; });
+    rows.forEach((r, k) => { const y = 10 + k * rh + (rh - 8 - bh) / 2, xa = X(Math.min(0, r.v)), xb = X(Math.max(0, r.v));
+      s += `<text x="${x0 - 8}" y="${y + bh / 2 + fs * 0.36}" font-size="${fs}" text-anchor="end" fill="var(--text)">${esc(r.name)}</text>`;
+      s += `<rect x="${xa}" y="${y}" width="${Math.max(1.5, xb - xa)}" height="${bh}" rx="3" fill="${r.color}" stroke="#000" stroke-width="1.2" data-tip="${esc(r.tip || r.name + ": " + r.v.toFixed(3))}"/>`;
+      s += `<text x="${xb + 6}" y="${y + bh / 2 + fs * 0.36}" font-size="${fs - 0.5}" font-weight="700" fill="var(--text)" font-family="JetBrains Mono, Consolas, monospace">${o.fmt ? o.fmt(r.v) : r.v.toFixed(3)}</text>`; });
     if (o.xl) s += `<text x="${(x0 + x1) / 2}" y="${H - 6}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--text)">${esc(o.xl)}</text>`;
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.xl || "bars")}">${s}</svg>`;
   }
@@ -141,7 +141,7 @@
       const dr = [["share_with_author_response", "Authors responded", BLUE], ["share_with_reviewer_reply", "A reviewer replied", PURPLE], ["share_with_raise_signal", "A reviewer signals a raised score", GREEN],
         ["share_with_keep_signal", "A reviewer keeps the score", ORANGE], ["edited_reviews_share", "Reviews edited after posting", BROWN]].filter(r => num(ds[r[0]]));
       if (dr.length) h += card("The discussion phase at a glance", "Share of papers (of reviews for the last bar).",
-        hbar(dr.map(([k, n, c]) => ({name: n, v: ds[k], color: c, tip: `<b>${esc(n)}</b><br>${(100 * ds[k]).toFixed(1)}%`})), {fmt: v => (100 * v).toFixed(1) + "%", xl: "Share", left: 210}));
+        hbar(dr.map(([k, n, c]) => ({name: n, v: ds[k], color: c, tip: `<b>${esc(n)}</b><br>${(100 * ds[k]).toFixed(1)}%`})), {fmt: v => (100 * v).toFixed(1) + "%", xl: "Share", left: 230, rh: 96, bh: 50, fs: 14}));
       return h + `</div>`;
     },
     rating() {
@@ -149,7 +149,7 @@
       let h = `<p class="dlead">A regression of each review's rating on its tags (with area fixed effects, ${(C().key || {}).n_reviews ? (C().key.n_reviews).toLocaleString() : ""} reviews). Each dot is the change in rating when a review raises that point; lines are 95% CIs.</p><div class="dgrid one">`;
       h += card("Which criticism costs points, which praise earns them", `R&sup2; = <b>${fx((C().key || {}).r2)}</b>. Red = weakness, green = praise.`,
         forest(cf.map(c => ({name: c.name, v: c.coef, lo: c.ci_lo, hi: c.ci_hi, color: c.coef < 0 ? RED : GREEN, tip: `<b>${esc(c.name)}</b><br>${sg(c.coef)} rating points<br>95% CI ${c.ci_lo.toFixed(3)} to ${c.ci_hi.toFixed(3)}<br>p = ${c.p.toExponential(1)}`})), {ref: 0, xl: "Change in review rating", fmt: v => sg(v), left: 160}));
-      return h + `</div><div class="note">The rating signal of the tree is significant at <b>all 15</b> levels tested (permutation p = 0.001, the smallest possible with 1,000 permutations). A mixed model at level 7 gives an intra-topic correlation of <b>${fx((C().key || {}).icc, 4)}</b> (p = ${fx((C().key || {}).icc_p)}).</div>`;
+      return h + `</div><div class="note">The rating signal of the tree is significant at <b>all 15</b> levels tested (permutation p = 0.001, the smallest possible with 1,000 permutations).</div>`;
     },
     rebuttal() {
       const rs = C().raise || [], wd = C().withdraw || [];
@@ -174,7 +174,7 @@
         + `</div><div class="dgrid">`;
       h += `<div class="dcard wide"><h4>Rating disagreement by research area</h4><div class="sub">Red dot = more disagreement than ICLR as a whole, blue = less, purple = no clear difference (95% CI covers the dashed line). Click an area name to open it on the tree.</div>`
         + areaTable(ar, {vname: "Mean spread", ref: o.v, fmt: f3, dfmt: v => (v >= 0 ? "+" : "") + v.toFixed(3), hiCol: RED, loCol: BLUE}) + `</div>`;
-      h += card("Which criticism splits the reviewers?", `Extra rating spread when <b>half</b> of a paper's reviewers raise the point and half do not, from a regression (controls: mean rating, number of reviews, all tags${num(g.r2) ? `; R&sup2; = ${fx(g.r2, 3)}` : ""}). Lines are 95% CIs.`,
+      h += card("Which criticism splits the reviewers?", `Extra rating spread when <b>half</b> of a paper's reviewers raise the point and half do not, from a regression (controls: mean rating, number of reviews, all tags). Lines are 95% CIs.`,
         forest(sp.map(r => ({name: r.name, v: r.v, lo: r.lo, hi: r.hi, color: r.lo > 0 ? RED : (r.hi < 0 ? BLUE : PURPLE), tip: `<b>${esc(r.name)}</b><br>${sg(r.v)} rating spread<br>95% CI ${r.lo.toFixed(3)} to ${r.hi.toFixed(3)}<br>p = ${pf(r.p)}`})), {ref: 0, xl: "Change in rating spread", fmt: v => sg(v), left: 130}));
       h += card("How much do the reviewers of one paper disagree?", "Share of all papers in each band of rating spread (standard deviation of the reviewers' ratings). For example 0.577 means one of three reviewers is one step away from the other two.",
         vbars(bn.map(b => ({label: b.bin, vals: [{name: `${b.n.toLocaleString()} papers`, v: b.v, color: b.bin.startsWith("0 ") ? GREEN : PURPLE}]})), {yl: "Share of papers", fmt: v => (100 * v).toFixed(1) + "%", yfmt: v => (100 * v).toFixed(0) + "%"}));

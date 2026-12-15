@@ -17,7 +17,8 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 os.environ.setdefault("PROJ", ROOT)
 from treelib import Hier, level_partitions  # noqa: E402
 
-GITHUB = "https://github.com/waqi786/roots"
+PAPER = "https://github.com/waqi786/roots/blob/main/paper/ROOT_DRAFT.pdf"   # the draft paper (upload it to paper/ROOT_DRAFT.pdf)
+DEMO = ""   # demo video link: put the URL here when the video exists and rebuild; empty = "coming soon"
 OUT = os.path.join(ROOT, "results", "viewer", "roots_viewer.html")
 p = lambda *a: os.path.join(ROOT, *a)
 
@@ -164,20 +165,29 @@ def rep(old, new, count=1):
     t = t.replace(old, new)
 
 
-rep("<title>ROOTS - ICLR 2027 Research Atlas</title>", "<title>ROOTS - ICLR 2027 Research Atlas</title>")
-GH_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .4 1 .2 2 .1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>'
+rep("<title>ROOTS - ICLR 2027 Research Atlas</title>", "<title>ROOTS - ICLR 2027</title>")
+rep('<small id="sub">ICLR 2027 Research Atlas</small>', '<small id="sub">ICLR 2027</small>')
+rep("How to use ROOTS, the ICLR 2027 Research Atlas</h2>", "How to use ROOTS for ICLR 2027</h2>")
+rep("Could not load the atlas (", "Could not load ROOTS (")
+DOC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>'
+PLAY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>'
+DEMO_BTN = (f'<a class="rb primary" href="{DEMO}" target="_blank" rel="noopener noreferrer">{PLAY_ICON}Watch the demo video</a>' if DEMO
+            else f'<span class="rb soon" title="The demo video will be linked here">{PLAY_ICON}Demo video: coming soon</span>')
 old_bar = t[t.index('<nav id="resbar"'):t.index("</nav>") + 6]
-t = t.replace(old_bar, f'''<nav id="resbar" aria-label="Guide and dashboard">
+t = t.replace(old_bar, f'''<nav id="resbar" aria-label="Guide, paper and dashboard">
   <button type="button" class="rb primary" id="guideBtn" data-guide title="How to use this tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>How to use</button>
+  <a class="rb paper" href="{PAPER}" target="_blank" rel="noopener noreferrer">{DOC_ICON}Read the ROOTS Paper (draft)</a>
   <button type="button" class="rb hot" data-dash="conf" title="What the whole conference looks like: criticism, ratings, rebuttal, disagreement, withdrawals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Conference insights</button>
-  <a class="rb" href="{GITHUB}" target="_blank" rel="noopener noreferrer">{GH_ICON}GitHub</a>
   </nav>''')
 rep('<div class="glinks"><a class="rb primary paper" href="__PAPER_URL__" target="_blank" rel="noopener noreferrer">Read the ROOTS paper (draft)</a></div>',
-    f'<div class="glinks"><button type="button" class="rb primary" data-dash="conf">Open Conference insights</button><a class="rb" href="{GITHUB}" target="_blank" rel="noopener noreferrer">ROOTS on GitHub</a></div>')
+    f'<div class="glinks"><a class="rb primary paper" href="{PAPER}" target="_blank" rel="noopener noreferrer">{DOC_ICON}Read the ROOTS Paper (draft)</a><button type="button" class="rb" data-dash="conf">Open Conference insights</button></div>'
+    f'<h3>Demo video</h3><p>A short video that walks through ROOTS.</p><div class="glinks">{DEMO_BTN}</div>')
 rep('+ `<a class="rb paper" href="__PAPER_URL__" target="_blank" rel="noopener noreferrer">Read the ROOTS paper</a></div></div>`;',
-    f'+ `<button type="button" class="rb" data-dash="conf">Conference insights</button><a class="rb" href="{GITHUB}" target="_blank" rel="noopener noreferrer">GitHub</a></div></div>`;')
+    f'+ `<a class="rb paper" href="{PAPER}" target="_blank" rel="noopener noreferrer">Read the ROOTS Paper (draft)</a><button type="button" class="rb" data-dash="conf">Conference insights</button></div></div>`;')
 rep("review scores, withdrawals, rebuttal activity, description quality, or how often reviewers raise each kind of criticism or praise.",
     "review scores, withdrawals, rebuttal activity, reviewer disagreement, or how often reviewers raise each kind of criticism or praise.")
+rep("review scores, withdrawals, rebuttal activity, description quality or any criticism and praise category.",
+    "review scores, withdrawals, rebuttal activity, reviewer disagreement or any criticism and praise category.")
 rep("<h3>Suggestions</h3>", """<h3>Conference insights</h3>
       <ul>
         <li>Press <b>Conference insights</b> for the whole conference at once: what reviewers criticise and praise, which criticism costs rating points, which criticism the rebuttal can fix, where reviewers disagree, how withdrawn papers differ, and a critique heatmap of the research areas. Click an area name there to open it on the tree.</li>
@@ -217,6 +227,7 @@ rep("/* ======================= search ======================= */", "window.ROOT
 CSS = r'''
 /* ================= Conference insights dashboard and header fit ================= */
 .rb.hot{border-color:var(--accent);color:var(--accent)}
+.rb.soon{opacity:.75;cursor:default;border-style:dashed}
 #dash{position:fixed;inset:0;z-index:210;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.58);padding:14px;backdrop-filter:blur(3px)}
 #dash.on{display:flex}
 .dbox{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);width:100%;max-width:1180px;height:min(900px,calc(100dvh - 28px));display:flex;flex-direction:column;overflow:hidden}
@@ -286,6 +297,7 @@ header{min-width:0;overflow:hidden}
 @media (min-width:861px){ .search{flex:1 1 clamp(170px,18vw,300px);max-width:300px;min-width:150px} #metric{width:clamp(150px,15vw,280px);max-width:280px} }
 @media (max-width:1350px){ .field span{display:none} .resetbtn{padding:0 10px} .seg button{padding:5px 8px} }
 @media (max-width:1180px){ #metric{width:clamp(130px,14vw,200px)} }
+@media (max-width:760px){ #resbar{flex-wrap:wrap!important;overflow-x:visible;row-gap:6px} #resbar .rb{font-size:12.5px} }
 '''
 rep("</style>\n</head>", CSS + "</style>\n</head>")
 rep("</body>\n</html>", "<script>\n" + open(p("viewer", "dashboards.js")).read() + "\n</script>\n</body>\n</html>")
