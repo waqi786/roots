@@ -162,6 +162,78 @@ heat = {"level": LEVEL, "cats": [nice(c) for c in cats], "n_weak": len([c for c 
         "areas": [{"node": int(reps[k]), "label": str(desc.loc[int(reps[k]), "label"]), "size": int(desc.loc[int(reps[k]), "size"])} for k in order],
         "lift": np.round(LF.loc[order].values, 3).tolist(), "q": Q.loc[order].values.tolist()}
 
+# ---------------------------------------------------------------- disagreement and withdrawn vs active (paper level, baseline)
+# every paper's own numbers from the stage-s13 atlas: rating_std = spread of its reviewers' ratings,
+# withdrawn_rate = 1 if withdrawn, crit_*/praise_* = share of its reviews that raise the point.
+from scipy import stats  # noqa: E402
+PS = {k: np.array([np.nan if v is None else v for v in A["baseline"]["sc"][k][:N]], float) for k in KEYS}
+assert len(anc) == N and len(reps) == len(heat["areas"])
+wd_ = PS["withdrawn_rate"] == 1; std_ = PS["rating_std"]; rat_ = PS["avg_rating"]
+assert int(wd_.sum()) == R["data"]["n_withdrawn"], "withdrawn count does not match results.json"
+
+
+def mean_ci(x):
+    x = x[np.isfinite(x)]; m = float(x.mean()); h = 1.96 * float(x.std(ddof=1)) / np.sqrt(len(x))
+    return m, m - h, m + h, int(len(x))
+
+
+def wilson(k, n):
+    ph = k / n; z = 1.96; c = (ph + z * z / (2 * n)) / (1 + z * z / n); h = z * np.sqrt(ph * (1 - ph) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return float(ph), float(c - h), float(c + h)
+
+
+def area_rows(fn):
+    out = []
+    for a in heat["areas"]:
+        v = fn(anc == a["node"]); out.append(dict(a, v=v[0], lo=v[1], hi=v[2]))
+    return sorted(out, key=lambda r: -r["v"])
+
+
+BINS = [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.01]
+BLAB = ["1-1.5", "1.5-2", "2-2.5", "2.5-3", "3-3.5", "3.5-4"]
+bi = np.digitize(rat_, BINS) - 1
+g_all = mean_ci(std_)
+# how much the reviewers of one paper disagree: share of papers in bands of rating spread (std is discrete, e.g. 0.577 = one of three reviewers one step off)
+SB = [(0, 0, "0 (all agree)"), (1e-9, 0.6, "up to 0.6"), (0.6 + 1e-9, 1.0, "0.6-1.0"), (1.0 + 1e-9, 1.5, "1.0-1.5"), (1.5 + 1e-9, 9, "over 1.5")]
+spread_bins = [{"bin": lb, "v": float(((std_ >= a - 1e-12) & (std_ <= b + 1e-12)).mean()), "n": int(((std_ >= a - 1e-12) & (std_ <= b + 1e-12)).sum())} for a, b, lb in SB]
+assert sum(b["n"] for b in spread_bins) == int(np.isfinite(std_).sum())
+DM = pd.read_csv(p("results", "tables", "insights", "disagreement_model.csv"))
+DM = DM[DM.term.str.startswith("split_")].copy(); DM["tag"] = DM.term.str[6:]
+# the split feature is p(1-p) of the share of reviews that raise the point; 0.25 = exactly half of the reviewers raise it
+split = [{"name": nice(t), "v": 0.25 * c, "lo": 0.25 * lo, "hi": 0.25 * hi, "p": max(pv, 1e-300)} for t, c, lo, hi, pv in zip(DM.tag, DM.coef, DM.ci_lo, DM.ci_hi, DM.p)]
+split.sort(key=lambda x: -x["v"])
+disagree = {"overall": {"v": g_all[0], "lo": g_all[1], "hi": g_all[2], "n": g_all[3]},
+            "agree_all": float((std_ == 0).mean()), "areas": area_rows(lambda s: mean_ci(std_[s])),
+            "bins": spread_bins, "split": split, "r2": R.get("insights", {}).get("disagreement_r2")}
+
+prof = []
+for c in [c for c in KEYS if c.startswith("crit_") or c.startswith("praise_")]:
+    x, y = PS[c][wd_], PS[c][~wd_]; x, y = x[np.isfinite(x)], y[np.isfinite(y)]
+    t = stats.ttest_ind(x, y, equal_var=False)
+    tag = c[5:] if c.startswith("crit_") else "s_" + c[7:]
+    prof.append({"name": nice(tag), "type": "weakness" if c.startswith("crit_") else "strength", "w": float(x.mean()), "a": float(y.mean()), "p": max(float(t.pvalue), 1e-300)})
+pv = np.array([r["p"] for r in prof]); o = np.argsort(pv); q = np.empty_like(pv); m_ = len(pv)
+q[o] = np.minimum.accumulate((pv[o] * m_ / np.arange(1, m_ + 1))[::-1])[::-1]
+for r, qq in zip(prof, q):
+    r["q"] = float(min(qq, 1.0))
+prof.sort(key=lambda r: -(r["w"] - r["a"]))
+hist = []
+for k, lb in enumerate(BLAB):
+    hist.append({"bin": lb, "w": float(((bi == k) & wd_).sum() / wd_.sum()), "a": float(((bi == k) & ~wd_).sum() / (~wd_).sum()),
+                 "nw": int(((bi == k) & wd_).sum()), "na": int(((bi == k) & ~wd_).sum())})
+def two(k):
+    x, y = PS[k][wd_], PS[k][~wd_]; x, y = x[np.isfinite(x)], y[np.isfinite(y)]
+    return {"w": float(x.mean()), "a": float(y.mean()), "p": max(float(stats.ttest_ind(x, y, equal_var=False).pvalue), 1e-300)}
+
+
+withdrawn = {"n_w": int(wd_.sum()), "n_a": int((~wd_).sum()), "share": float(wd_.mean()),
+             "areas": area_rows(lambda s: (lambda k, n: (*wilson(k, n), n))(int((wd_ & s).sum()), int(s.sum()))),
+             "profile": prof, "hist": hist,
+             "cmp": {k: two(k) for k in ["avg_rating", "rating_std", "n_reviews", "avg_confidence", "review_words", "author_response", "n_comments", "crowdedness"]}}
+print("disagreement: overall spread %.3f, areas %.3f-%.3f; withdrawn %d (%.1f%%), areas %.1f%%-%.1f%%" % (
+    g_all[0], disagree["areas"][-1]["v"], disagree["areas"][0]["v"], withdrawn["n_w"], 100 * withdrawn["share"],
+    100 * withdrawn["areas"][-1]["v"], 100 * withdrawn["areas"][0]["v"]))
+
 conf = {"data": dict(R["data"], snapshot="19 November 2026, 22:31 UTC"),
         "key": {"kappa": R["taxonomy"]["mean_kappa_q14_q32"], "r2": R["critique"]["rating_model_r2"], "n_reviews": R["critique"]["rating_model_n"],
                 "faith1": float(EP.loc[EP.level == 1, "faithfulness"].iloc[0]), "nav": R["extras"]["navigation_llm_accuracy"],
@@ -170,7 +242,8 @@ conf = {"data": dict(R["data"], snapshot="19 November 2026, 22:31 UTC"),
         "raise": logit("raise_signal_logit.csv"), "withdraw": logit("withdrawal_logit.csv"),
         "eta2": [{"method": m, "K": int(k), "excess": float(e)} for m, k, e in zip(ETA.method, ETA.K, ETA.excess)],
         "judges": JA[["judge_a", "judge_b", "spearman"]].to_dict(orient="records"),
-        "stages": [{"stage": k, "minutes": v["minutes"]} for k, v in SS.items()], "heatmap": heat}
+        "stages": [{"stage": k, "minutes": v["minutes"]} for k, v in SS.items()], "heatmap": heat,
+        "disagree": disagree, "withdrawn": withdrawn}
 
 extra = clean({"runs": [{"id": r, "name": NAME[r], "color": COL[r], "what": WHAT[r], "status": STATUS[r], "md5": md5[r]} for r in RUNS],
                "md5": md5, "status": STATUS, "maps": maps, "overlap": overlap, "headline": headline,

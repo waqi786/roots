@@ -110,7 +110,7 @@ Download [`results/viewer/old_roots_atlas_viewer.html`](results/viewer/old_roots
 - **Run switcher** next to the logo: Baseline (w_sem 0.75), w_sem 0.5 or Level-aware. Each run has its own tree, texts, 51 colour measures and suggestions; your selected paper or topic follows you to the new run.
 - **Compare tab** in the side panel: the same paper, or the matching topic, in the other runs side by side (same node when the tree is shared, otherwise the topic with the largest paper overlap), with the best score marked.
 - **Experiments dashboard:** overview, all 33 comparison metrics, per-level charts, paired significance tests, tree overlap, fairness notes.
-- **Conference insights:** data, stage run times, what costs review points, fixable vs fatal criticism, an interactive critique heatmap (click an area to open it), judge and tag agreement.
+- **Conference insights:** data, stage run times, what costs review points, fixable vs fatal criticism, **reviewer disagreement by research area** (and which criticism splits reviewers), **withdrawn vs active papers** (withdrawn share by area, what the reviews said, ratings), an interactive critique heatmap (click an area to open it), judge and tag agreement.
 
 | Compare tab | Experiments dashboard |
 |:---:|:---:|

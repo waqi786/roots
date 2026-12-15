@@ -9,6 +9,7 @@
   const NAME = {"baseline": "Baseline (w_sem 0.75)", "w_sem_0.5": "w_sem 0.5", "level_aware": "Level-aware prompt"};
   const RED = "#c62828", GREEN = "#2e7d32", BLUE = "#1f5fbf", ORANGE = "#e89a1c", PURPLE = "#6a3d9a", BROWN = "#8d5524";
   const num = v => typeof v === "number" && isFinite(v);
+  const pf = p => p <= 1e-300 ? "&lt; 1e-300" : (p < 1e-4 ? p.toExponential(1) : p.toFixed(4));
   const fx = (v, d = 3) => num(v) ? (Math.abs(v) < 1e-3 && v !== 0 ? v.toExponential(2) : v.toFixed(d)) : esc(v == null ? "n/a" : v);
   const sg = (v, d = 3) => (v > 0 ? "+" : "") + v.toFixed(d);
   const EX = () => window.EXTRA || {};
@@ -193,6 +194,37 @@
     return lineChart({xs, xl: "Depth from the root", yl: "Right child chosen", series: RUNS.map(r => ({name: NAME[r], color: COL[r], pts: xs.filter(x => nd[r] && nd[r][x] != null).map(x => [x, nd[r][x]])}))});
   }
 
+  /* area table: one row per research area, dot + 95% CI against a dashed reference line; area names open the topic on the tree */
+  function areaTable(rows, o) {
+    const vals = rows.flatMap(r => [r.lo, r.hi]).concat([o.ref]); const [lo, hi] = nice(Math.min(...vals), Math.max(...vals), 0.06);
+    const P = v => (100 * (v - lo) / (hi - lo)).toFixed(2) + "%";
+    return `<div class="tblwrap" style="max-height:none"><table class="dt atab"><tr><th>${esc(o.area || "Research area")}</th><th>Papers</th><th>${esc(o.vname)}</th><th>vs ICLR</th><th>95% CI (dashed = all ICLR ${esc(o.fmt(o.ref))})</th></tr>`
+      + rows.map(r => { const d = r.v - o.ref, sig = r.lo > o.ref || r.hi < o.ref;
+        return `<tr data-tip="<b>${esc(r.label)}</b><br>${esc(o.vname)}: <b>${o.fmt(r.v)}</b><br>95% CI ${o.fmt(r.lo)} to ${o.fmt(r.hi)}<br>${r.size.toLocaleString()} papers${sig ? "<br>differs from all ICLR" : "<br>not different from all ICLR"}">`
+          + `<td class="l" data-node="${r.node}" title="Open on the tree">${esc(r.label)}</td><td class="n">${r.size.toLocaleString()}</td><td class="n"><b>${o.fmt(r.v)}</b></td>`
+          + `<td class="n"><span class="dif ${sig ? (d > 0 ? "up" : "dn") : ""}">${o.dfmt(d)}</span></td>`
+          + `<td class="bc"><div class="ab"><u class="ref" style="left:${P(o.ref)}"></u><i class="ci" style="left:${P(r.lo)};width:calc(${P(r.hi)} - ${P(r.lo)})"></i><b class="pt" style="left:${P(r.v)};background:${sig ? (d > 0 ? o.hiCol : o.loCol) : PURPLE}"></b></div></td></tr>`; }).join("")
+      + `</table></div>`;
+  }
+  /* dumbbell: two groups per row (o.cols), rows already sorted */
+  function dumbbell(rows, o) {
+    const W = 620, rh = 24, x0 = o.left || 160, x1 = W - 92, H = rows.length * rh + 52;
+    const mx = Math.max(...rows.flatMap(r => [r.a, r.w])) * 1.06, st = [0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1].find(v => mx / v <= 5) || 1, nt = Math.ceil(mx / st), hi = nt * st, X = v => x0 + v / hi * (x1 - x0);
+    let s = "";
+    for (let k = 0; k <= nt; k++) { const v = st * k, x = X(v);
+      s += `<line x1="${x}" x2="${x}" y1="6" y2="${H - 40}" stroke="var(--line)"/><text x="${x}" y="${H - 26}" font-size="10.5" text-anchor="middle" fill="var(--muted)">${o.fmt(v)}</text>`; }
+    rows.forEach((r, k) => { const y = 16 + k * rh, d = r.w - r.a;
+      s += `<text x="${x0 - 8}" y="${y + 4}" font-size="11.5" text-anchor="end" fill="${r.type === "strength" ? GREEN : "var(--text)"}" font-weight="${r.type === "strength" ? 700 : 400}">${esc(r.name)}</text>`;
+      s += `<line x1="${X(r.a)}" x2="${X(r.w)}" y1="${y}" y2="${y}" stroke="#000" stroke-width="2"/>`;
+      const tip = `data-tip="<b>${esc(r.name)}</b><br>${esc(o.names[1])}: <b>${o.fmt(r.w)}</b><br>${esc(o.names[0])}: <b>${o.fmt(r.a)}</b><br>difference ${(d >= 0 ? "+" : "") + (o.dfmt || o.fmt)(d)}<br>FDR q = ${pf(r.q)}"`;
+      s += `<circle cx="${X(r.a)}" cy="${y}" r="6" fill="${o.cols[0]}" stroke="#000" stroke-width="1.4" ${tip}/>`;
+      s += `<rect x="${X(r.w) - 5.5}" y="${y - 5.5}" width="11" height="11" fill="${o.cols[1]}" stroke="#000" stroke-width="1.4" ${tip}/>`;
+      s += `<text x="${x1 + 10}" y="${y + 4}" font-size="11" font-weight="700" fill="${r.q < 0.05 ? (d > 0 ? o.cols[1] : o.cols[0]) : "var(--muted)"}" font-family="JetBrains Mono, Consolas, monospace">${(d >= 0 ? "+" : "") + (o.dfmt || o.fmt)(d)}${r.q < 0.05 ? " &#9679;" : ""}</text>`; });
+    s += `<text x="${(x0 + x1) / 2}" y="${H - 6}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--text)">${esc(o.xl)}</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.xl)}">${s}</svg>`
+      + `<div class="dleg"><span><i style="background:${o.cols[0]};border-radius:50%"></i>${esc(o.names[0])}</span><span><i style="background:${o.cols[1]}"></i>${esc(o.names[1])}</span><span>&#9679; = significant after FDR (q &lt; 0.05)</span><span style="color:${GREEN};font-weight:700">green names = praise</span></div>`;
+  }
+
   /* ================= CONFERENCE ================= */
   const C = () => EX().conf || {};
   const CONF = {
@@ -234,6 +266,55 @@
         + card("Is the paper withdrawn?", "Higher odds = papers with this criticism are withdrawn more often.", forest(f(wd, RED), {ref: 1, log: true, xl: "Odds ratio (log scale)", fmt: v => v.toFixed(2), left: 130}))
         + `</div>`;
     },
+    disagree() {
+      const g = C().disagree || {}, ar = g.areas || [], o = g.overall || {}, sp = g.split || [], bn = g.bins || [];
+      if (!ar.length) return `<div class="note bad">No disagreement data in this file.</div>`;
+      const f3 = v => v.toFixed(3), top = ar[0], low = ar[ar.length - 1], ts = sp[0] || {};
+      const nsig = ar.filter(r => r.lo > o.v || r.hi < o.v).length;
+      let h = `<p class="dlead">Where do reviewers of the <b>same paper</b> disagree most? For every paper we take the spread (standard deviation) of its reviewers' ratings, then average it over the <b>${ar.length}</b> research areas at tree level ${(C().heatmap || {}).level} (the same areas as the critique heatmap). All ${(o.n || 0).toLocaleString()} papers, baseline run, from the paper-level atlas data.</p><div class="kpis">`
+        + kpi("Mean rating spread", f3(o.v), `per paper, 95% CI ${f3(o.lo)} to ${f3(o.hi)}`, PURPLE)
+        + kpi("Full agreement", (100 * g.agree_all).toFixed(1) + "%", "of papers: every reviewer gave the same rating", GREEN)
+        + kpi("Most divided area", f3(top.v), esc(top.label), RED)
+        + kpi("Least divided area", f3(low.v), esc(low.label), BLUE)
+        + kpi("Areas that differ", `${nsig} of ${ar.length}`, "CI does not cover the ICLR mean", ORANGE)
+        + kpi("Most divisive criticism", esc(ts.name || ""), `+${f3(ts.v || 0)} spread when half the reviewers raise it`, BROWN)
+        + `</div><div class="dgrid">`;
+      h += `<div class="dcard wide"><h4>Rating disagreement by research area</h4><div class="sub">Red dot = more disagreement than ICLR as a whole, blue = less, purple = no clear difference (95% CI covers the dashed line). Click an area name to open it on the tree.</div>`
+        + areaTable(ar, {vname: "Mean spread", ref: o.v, fmt: f3, dfmt: v => (v >= 0 ? "+" : "") + v.toFixed(3), hiCol: RED, loCol: BLUE}) + `</div>`;
+      h += card("Which criticism splits the reviewers?", `Extra rating spread when <b>half</b> of a paper's reviewers raise the point and half do not, from the s15 regression (controls: mean rating, number of reviews, all tags${num(g.r2) ? `; R&sup2; = ${fx(g.r2, 3)}` : ""}). Lines are 95% CIs.`,
+        forest(sp.map(r => ({name: r.name, v: r.v, lo: r.lo, hi: r.hi, color: r.lo > 0 ? RED : (r.hi < 0 ? BLUE : PURPLE), tip: `<b>${esc(r.name)}</b><br>${sg(r.v)} rating spread<br>95% CI ${r.lo.toFixed(3)} to ${r.hi.toFixed(3)}<br>p = ${pf(r.p)}`})), {ref: 0, xl: "Change in rating spread", fmt: v => sg(v), left: 130}));
+      h += card("How much do the reviewers of one paper disagree?", "Share of all papers in each band of rating spread (standard deviation of the reviewers' ratings). For example 0.577 means one of three reviewers is one step away from the other two.",
+        vbars(bn.map(b => ({label: b.bin, vals: [{name: `${b.n.toLocaleString()} papers`, v: b.v, color: b.bin.startsWith("0 ") ? GREEN : PURPLE}]})), {yl: "Share of papers", fmt: v => (100 * v).toFixed(1) + "%", yfmt: v => (100 * v).toFixed(0) + "%"}));
+      return h + `</div><div class="note">The spread is computed per paper, so it does not depend on how many papers an area has. "Most divided" is the highest mean, not a test against every other area; the dot colour shows which areas differ from ICLR as a whole.</div>`;
+    },
+    withdrawn() {
+      const w = C().withdrawn || {}, ar = w.areas || [], pr = w.profile || [], hs = w.hist || [], c = w.cmp || {};
+      if (!ar.length) return `<div class="note bad">No withdrawal data in this file.</div>`;
+      const pc = v => (100 * v).toFixed(1) + "%", top = ar[0], low = ar[ar.length - 1];
+      const nsig = ar.filter(r => r.lo > w.share || r.hi < w.share).length;
+      const cm = (k, f) => c[k] ? `${f(c[k].w)} vs ${f(c[k].a)}` : "";
+      let h = `<p class="dlead">How do the <b>${(w.n_w || 0).toLocaleString()}</b> withdrawn papers differ from the <b>${(w.n_a || 0).toLocaleString()}</b> active ones, and which research areas lose the most papers? Withdrawn papers keep their reviews in the snapshot, so both groups are measured the same way. Baseline run, paper-level atlas data.</p><div class="kpis">`
+        + kpi("Withdrawn", pc(w.share), `${(w.n_w || 0).toLocaleString()} of ${((w.n_w || 0) + (w.n_a || 0)).toLocaleString()} papers`, RED)
+        + kpi("Mean rating", cm("avg_rating", v => v.toFixed(2)), "withdrawn vs active", BLUE)
+        + kpi("Authors responded", cm("author_response", pc), "withdrawn vs active", GREEN)
+        + kpi("Rating spread", cm("rating_std", v => v.toFixed(3)), "withdrawn vs active", PURPLE)
+        + kpi("Most withdrawals", pc(top.v), esc(top.label), ORANGE)
+        + kpi("Fewest withdrawals", pc(low.v), esc(low.label), BROWN)
+        + `</div><div class="dgrid">`;
+      h += `<div class="dcard wide"><h4>Withdrawn share by research area</h4><div class="sub">Red dot = more withdrawals than ICLR as a whole, blue = fewer, purple = no clear difference (Wilson 95% CI covers the dashed line). ${nsig} of ${ar.length} areas differ. Click an area name to open it on the tree.</div>`
+        + areaTable(ar, {vname: "Withdrawn", ref: w.share, fmt: pc, dfmt: v => (v >= 0 ? "+" : "") + (100 * v).toFixed(1) + " pts", hiCol: RED, loCol: BLUE}) + `</div>`;
+      h += card("What the reviews said: withdrawn vs active", "Mean share of a paper's reviews that raise each point. Sorted by the gap; the number on the right is withdrawn minus active.",
+        dumbbell(pr, {names: ["Active", "Withdrawn"], cols: [BLUE, RED], fmt: v => (100 * v).toFixed(1) + "%", dfmt: v => (100 * v).toFixed(1) + " pts", xl: "Share of reviews that raise the point", left: 150}));
+      h += card("Ratings of withdrawn and active papers", "Share of each group's papers in each band of mean rating (each group adds up to 100%).",
+        vbars(hs.map(b => ({label: b.bin, vals: [{name: `Active (${b.na.toLocaleString()} papers)`, v: b.a, color: BLUE}, {name: `Withdrawn (${b.nw.toLocaleString()} papers)`, v: b.w, color: RED}]})),
+          {yl: "Share of papers", fmt: pc, yfmt: v => (100 * v).toFixed(0) + "%", legend: [{name: "Active", color: BLUE}, {name: "Withdrawn", color: RED}]}));
+      const rows = [["avg_rating", "Mean rating", v => v.toFixed(3)], ["rating_std", "Rating spread", v => v.toFixed(3)], ["n_reviews", "Reviews per paper", v => v.toFixed(2)], ["avg_confidence", "Reviewer confidence", v => v.toFixed(3)],
+        ["review_words", "Review length (words)", v => v.toFixed(0)], ["author_response", "Authors responded", pc], ["n_comments", "Discussion comments", v => v.toFixed(1)], ["crowdedness", "Crowdedness (z)", v => v.toFixed(3)]].filter(r => c[r[0]]);
+      h += card("Side by side", "Means per paper. Welch t-test p-values (all papers in each group).",
+        `<div class="tblwrap" style="max-height:none"><table class="dt" style="min-width:0"><tr><th>Measure</th><th>Withdrawn</th><th>Active</th><th>p</th></tr>`
+        + rows.map(([k, n, f]) => `<tr><td>${n}</td><td class="n" style="color:${RED};font-weight:700">${f(c[k].w)}</td><td class="n" style="color:${BLUE};font-weight:700">${f(c[k].a)}</td><td class="n">${pf(c[k].p)}</td></tr>`).join("") + `</table></div>`);
+      return h + `</div><div class="note">These are descriptive differences, not causes. The withdrawal odds ratios that control for all tags at once are in the <b>Rebuttal &amp; withdrawal</b> tab.</div>`;
+    },
     heatmap() {
       const hm = C().heatmap || {}, cats = hm.cats || [], nw = hm.n_weak || 0;
       const lim = Math.max(...(hm.lift || []).flat().map(v => Math.abs(v)), 0.1);
@@ -262,7 +343,7 @@
   /* ---------------- dialog ---------------- */
   const TABS = {
     exp: {title: "Experiments: baseline vs w_sem 0.5 vs level-aware", tabs: [["overview", "Overview"], ["metrics", "All metrics"], ["levels", "By tree level"], ["tests", "Significance tests"], ["overlap", "Tree overlap"], ["notes", "Fairness & notes"]], R: EXP},
-    conf: {title: "Conference insights: ICLR 2027 through ROOTS", tabs: [["overview", "Overview"], ["rating", "What costs points"], ["rebuttal", "Rebuttal & withdrawal"], ["heatmap", "Critique heatmap"], ["judges", "Judges & agreement"]], R: CONF}
+    conf: {title: "Conference insights: ICLR 2027 through ROOTS", tabs: [["overview", "Overview"], ["rating", "What costs points"], ["rebuttal", "Rebuttal & withdrawal"], ["disagree", "Disagreement"], ["withdrawn", "Withdrawn vs active"], ["heatmap", "Critique heatmap"], ["judges", "Judges & agreement"]], R: CONF}
   };
   let cur = {d: "exp", t: "overview"};
   const dash = $("dash");

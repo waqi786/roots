@@ -325,6 +325,18 @@ table.dt tr.grp td{background:var(--soft);font-weight:800;font-size:11.5px;text-
 .hm th.sep,.hm td.sep{border-left:3px solid var(--text)}
 #dtip{position:fixed;z-index:400;pointer-events:none;background:#0f172a;color:#fff;font-size:12px;line-height:1.5;padding:8px 10px;border-radius:9px;opacity:0;transition:opacity .12s;max-width:340px;box-shadow:var(--shadow)}
 .pill2{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;background:var(--soft2);color:var(--muted)}
+.dcard.wide{grid-column:1/-1}
+table.atab{min-width:560px}
+table.atab td{vertical-align:middle}
+table.atab td.l{font-weight:600;cursor:pointer;line-height:1.35}
+table.atab td.l:hover{color:var(--accent);text-decoration:underline}
+table.atab td.bc{width:34%;min-width:170px}
+.ab{position:relative;height:20px;border-radius:6px;background:var(--soft)}
+.ab .ci{position:absolute;top:9px;height:2.5px;background:var(--text);border-radius:2px}
+.ab .pt{position:absolute;top:3px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:1.5px solid #000}
+.ab .ref{position:absolute;top:-2px;bottom:-2px;border-left:2px dashed var(--text)}
+.dif.up{color:var(--down);font-weight:800} .dif.dn{color:var(--up);font-weight:800}
+@media (max-width:640px){table.atab{min-width:0;font-size:12px} table.atab th:nth-child(2),table.atab td:nth-child(2){display:none} table.atab th,table.atab td{padding:6px 5px} table.atab td.bc{min-width:84px;width:30%} table.atab th{font-size:10px;letter-spacing:.2px}}
 @media (max-width:760px){
   .dbox{height:calc(100dvh - 10px);border-radius:14px}
   #dash{padding:5px}
