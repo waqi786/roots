@@ -27,7 +27,7 @@
 
 <br>
 
-[🌐 Atlas (old)](results/viewer/old_roots_atlas_viewer.html) &nbsp;·&nbsp; [✨ New Viewer](results/viewer/new_roots_viewer.html) &nbsp;·&nbsp; [📄 Report](report/ROOTS_progress_report.pdf) &nbsp;·&nbsp; [📊 Results](results/) &nbsp;·&nbsp; [🧪 Experiments](experiments/) &nbsp;·&nbsp; [🚀 Quick Start](#-how-to-run)
+[🌐 Viewer (old)](results/viewer/old_roots_atlas_viewer.html) &nbsp;·&nbsp; [✨ New Viewer](results/viewer/new_roots_viewer.html) &nbsp;·&nbsp; [📄 Report](report/ROOTS_progress_report.pdf) &nbsp;·&nbsp; [📊 Results](results/) &nbsp;·&nbsp; [🧪 Experiments](experiments/) &nbsp;·&nbsp; [🚀 Quick Start](#-how-to-run)
 
 <br>
 
