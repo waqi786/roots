@@ -74,7 +74,6 @@ DASH = '''<div id="dash" role="dialog" aria-modal="true" aria-labelledby="dtitle
 <div id="dtip"></div>
 '''
 rep('<script id="atlas-data" type="application/octet-stream">__DATA__</script>', DASH + "__BLOBS__")
-rep("</main>\n</div>", "</main>\n<section id=\"allview\" aria-label=\"All three runs side by side\"></section>\n</div>")
 
 # ------------------------------------------------------------------ loader: shared blob + the chosen run + extras
 old_loader = t[t.index("let DATA = null;"):t.index("function START() {")]
@@ -83,7 +82,7 @@ const RUN_IDS = ["baseline", "w_sem_0.5", "level_aware"];
 const RUN_NAME = {"baseline": "Baseline (w_sem 0.75)", "w_sem_0.5": "w_sem 0.5", "level_aware": "Level-aware prompt"};
 const RUN_COL = {"baseline": "#1f5fbf", "w_sem_0.5": "#e89a1c", "level_aware": "#0f6b38"};
 let RUN = "baseline";
-try { const u = new URLSearchParams(location.search).get("run"); if (RUN_IDS.includes(u) || u === "all") RUN = u; else { const s = localStorage.getItem("roots-run"); if (RUN_IDS.includes(s)) RUN = s; } } catch (e) {}
+try { const u = new URLSearchParams(location.search).get("run"); if (RUN_IDS.includes(u)) RUN = u; else { const s = localStorage.getItem("roots-run"); if (RUN_IDS.includes(s)) RUN = s; } } catch (e) {}
 async function unblob(id) {
   const el = document.getElementById(id); const b64 = el.textContent.trim();
   let blob;
@@ -91,33 +90,27 @@ async function unblob(id) {
   catch (_) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); blob = new Blob([u]); }
   return JSON.parse(await new Response(blob.stream().pipeThrough(new DecompressionStream("gzip"))).text());
 }
-window.ROOTS_OTHER = {};                    // other runs, decoded only when the Compare tab needs them
+window.ROOTS_OTHER = {};
+const CMP_KEYS = ["avg_rating", "calibrated_rating", "entail_min", "faithfulness", "outsider_fit", "specificity_gap", "withdrawn_rate", "var_rating", "raise_signal"];                    // other runs, decoded only when the Compare tab needs them
 window.ROOTS_RUN = async function (r) {
   if (r === RUN) return null;
-  if (!window.ROOTS_OTHER[r]) window.ROOTS_OTHER[r] = Promise.resolve(window.ROOTS_LEAFSC_P).then(() => unblob("blob-" + r)).then(x => {
+  if (!window.ROOTS_OTHER[r]) window.ROOTS_OTHER[r] = unblob("blob-" + r).then(x => {
     const sc = {}, LS = window.ROOTS_LEAFSC || {};
-    for (const k of ["avg_rating", "entail_min", "faithfulness", "outsider_fit", "specificity_gap", "withdrawn_rate", "var_rating", "log2_papers"]) {
-      if (!x.sc[k]) continue; sc[k] = (x.sc_full && x.sc_full.includes(k)) ? x.sc[k] : (LS[k] || new Array(x.par.length - x.sc[k].length).fill(null)).concat(x.sc[k]); }
+    for (const k of CMP_KEYS) { if (!x.sc[k]) continue;
+      sc[k] = (x.sc_full && x.sc_full.includes(k)) ? x.sc[k] : (LS[k] || new Array(x.par.length - x.sc[k].length).fill(null)).concat(x.sc[k]); }
     return {par: x.par, lev: x.lev, label: x.label, np: x.np, sc}; });
   return window.ROOTS_OTHER[r];
 };
 (async function () {
   try {
-    if (RUN === "all") {
-      document.querySelector("#loading>div").lastChild.textContent = "Loading all three ROOTS runs ...";
-      const [sh, ex] = await Promise.all([unblob("blob-shared"), unblob("blob-extra")]);
-      window.ROOTS_LEAFSC = sh.leaf_sc; window.EXTRA = ex; window.CMP = sh.cmp || {};
-      const R3 = {}; for (const r of RUN_IDS) { document.querySelector("#loading>div").lastChild.textContent = "Loading " + RUN_NAME[r] + " ..."; R3[r] = await window.ROOTS_RUN(r); }
-      START_ALL(R3, sh); return;
-    }
     document.querySelector("#loading>div").lastChild.textContent = "Loading ROOTS (" + RUN_NAME[RUN] + "): 81,535 nodes ...";
     const [sh, ru, ex] = await Promise.all([unblob("blob-shared"), unblob("blob-" + RUN), unblob("blob-extra")]);
-    window.ROOTS_LEAFSC = sh.leaf_sc;
     const n = sh.leaf_label.length, M = ru.par.length;
     const sc = {};
     for (const k of Object.keys(ru.sc)) sc[k] = (ru.sc_full && ru.sc_full.includes(k)) ? ru.sc[k] : sh.leaf_sc[k].concat(ru.sc[k]);
     const id = new Array(M); for (let i = 0; i < M; i++) id[i] = i;
     DATA = {meta: ru.meta, id, par: ru.par, lev: ru.lev, np: ru.np, label: sh.leaf_label.concat(ru.label), text: sh.leaf_text.concat(ru.text), sc, sug: ru.sug};
+    window.ROOTS_LEAFSC = sh.leaf_sc;
     window.CMP = sh.cmp || {}; window.EXTRA = ex; window.ROOTS_N = n;
     START();
   } catch (e) {
@@ -144,54 +137,62 @@ function matchIn(r, i) {                      // node of run r that matches node
   const k = i - NPAP, to = m.to[k];
   return to < 0 ? null : {i: to, j: m.j[k], how: "largest paper overlap at the same level"};
 }
+const CMP_ROWS = [["avg_rating", "Mean review rating", "higher"], ["calibrated_rating", "Tree-calibrated rating", "higher"],
+  ["entail_min", "Entailment by both children", "higher"], ["faithfulness", "Description fits its papers", "higher"],
+  ["outsider_fit", "Also fits a nearby outsider", "lower"], ["specificity_gap", "Specificity gap", "higher"],
+  ["withdrawn_rate", "Withdrawn share", "lower"], ["var_rating", "Reviewer disagreement", "lower"], ["raise_signal", "Score raised after rebuttal", "higher"]];
 function renderCompareShell(i) {
-  const others = RUN_IDS.filter(r => r !== RUN);
-  let h = `<div class="ins-intro">The same ${isPaper(i) ? "paper" : "topic"} in the other runs. ${isPaper(i) ? "A paper is the same in every run; its place in the tree can differ." : "When two runs share a tree (baseline and level-aware) the same node is shown; otherwise the topic at the same level that shares the most papers."}</div>`;
-  h += `<div class="cmpgrid">` + cmpCard(RUN, i, {i, j: 1, how: "you are here"}, true) + others.map(r => `<div class="cmpcard loading" id="cmp-${r}" style="--rc:${RUN_COL[r]}"><div class="cmph"><i></i>${esc(RUN_NAME[r])}</div><div class="cmpwait"><div class="sp"></div>Loading this run ...</div></div>`).join("") + `</div>`;
-  h += `<div class="ins-note">Scores: mean rating of the papers, entailment by both children, faithfulness to member papers, and outsider fit (how often the text also fits a nearby non-member; lower is better). Description scores come from stage s05.</div>`;
-  return h;
+  return `<div class="cmpintro">${isPaper(i) ? "This paper is the same in every run, but it sits in a different place in each tree. Below, its <b>topic 3 steps up</b> is compared across the three runs." : "The same topic in all three runs. Baseline and level-aware share the tree, so the same node is used; in w_sem 0.5 it is the topic at the same level that shares the most papers."}</div>`
+    + `<div class="cmpload"><div class="sp"></div>Loading the other two runs ...</div>`;
 }
-function cmpRow(k, name, vals, lowerBetter) {
-  const nums = vals.map(v => (typeof v === "number" && isFinite(v)) ? v : null), ok = nums.filter(v => v !== null);
-  const best = ok.length > 1 ? (lowerBetter ? Math.min(...ok) : Math.max(...ok)) : null;
-  return `<tr><td>${esc(name)}</td>` + nums.map(v => `<td class="${v !== null && v === best && ok.length > 1 && Math.min(...ok) !== Math.max(...ok) ? "best" : ""}">${v === null ? "n/a" : v.toFixed(3)}</td>`).join("") + `</tr>`;
-}
-function cmpCard(r, i, mt, here, O) {
-  const lab = here ? D.label[i] : O.label[i - NPAP] || "";
-  const sc = k => here ? valOf(i, k) : (O.sc[k] ? O.sc[k][i] : null);
-  const np_ = here ? D.np[i] : O.np[i];
-  let h = `<div class="cmpcard${here ? " here" : ""}" style="--rc:${RUN_COL[r]}"><div class="cmph"><i></i>${esc(RUN_NAME[r])}${here ? '<span class="youare">current</span>' : ""}</div>`;
-  if (isPaper(i)) {
-    const P = here ? par : O.par, path = []; for (let v = P[i]; v >= 0 && path.length < 40; v = P[v]) path.push(v);
-    const lv = path.length;
-    const pick = [2, 5, 8].filter(s => s < lv).map(s => path[s]);
-    h += `<div class="cmpt">${esc(cut(D.label[i], 140))}</div><div class="cmpm">Its topics in this run (2, 5 and 8 steps up):</div>`
-      + pick.map(v => `<div class="cmpp">${esc(cut(here ? D.label[v] : O.label[v - NPAP], 150))}</div>`).join("");
-  } else {
-    h += `<div class="cmpm">${mt.how}${mt.j < 1 ? ` &middot; overlap <b>${(100 * mt.j).toFixed(0)}%</b> (Jaccard ${mt.j.toFixed(2)})` : ""} &middot; <b>${(np_ || 0).toLocaleString()}</b> papers</div><div class="cmpt">${esc(lab)}</div>`;
-    h += `<table class="cmptab"><tr><td>Mean rating</td><td>${f3(sc("avg_rating"))}</td></tr><tr><td>Entailment (both children)</td><td>${f3(sc("entail_min"))}</td></tr>`
-      + `<tr><td>Faithfulness</td><td>${f3(sc("faithfulness"))}</td></tr><tr><td>Outsider fit (lower = better)</td><td>${f3(sc("outsider_fit"))}</td></tr></table>`;
-  }
-  if (!here) h += `<button type="button" class="rb primary cmpgo" data-run="${r}" data-node="${i}">Open in ${esc(RUN_NAME[r])} &#8599;</button>`;
-  return h + `</div>`;
-}
+function vfmt(k, v) { if (v == null) return "n/a"; return /withdrawn|raise/.test(k) ? (100 * v).toFixed(1) + "%" : v.toFixed(3); }
 async function fillCompare(i) {
-  for (const r of RUN_IDS.filter(x => x !== RUN)) {
-    const box = $("cmp-" + r); if (!box) continue;
-    try {
-      const O = await window.ROOTS_RUN(r); if (S.sel !== i || S.tab !== "cmp") return;
-      const mt = matchIn(r, i);
-      box.outerHTML = mt ? cmpCard(r, mt.i, mt, false, O) : `<div class="cmpcard" style="--rc:${RUN_COL[r]}"><div class="cmph"><i></i>${esc(RUN_NAME[r])}</div><div class="cmpm">No topic at this level in this run.</div></div>`;
-    } catch (e) { box.innerHTML = `<div class="cmpm">Could not load this run (${esc(String(e))}).</div>`; }
+  let others;
+  try { others = await Promise.all(RUN_IDS.map(r => r === RUN ? null : window.ROOTS_RUN(r))); }
+  catch (e) { const L = document.querySelector(".cmpload"); if (L) L.innerHTML = "Could not load the other runs (" + esc(String(e)) + ")."; return; }
+  if (S.sel !== i || S.tab !== "cmp") return;
+  const O = {}; RUN_IDS.forEach((r, k) => O[r] = others[k]);
+  const lab = (r, v) => r === RUN ? D.label[v] : (v < NPAP ? D.label[v] : O[r].label[v - NPAP] || "");
+  const P = r => r === RUN ? par : O[r].par;
+  const val = (r, k, v) => { if (v < 0) return null; const x = r === RUN ? valOf(v, k) : (O[r].sc[k] ? O[r].sc[k][v] : null); return (typeof x === "number" && isFinite(x)) ? x : null; };
+  const npOf = (r, v) => r === RUN ? D.np[v] : O[r].np[v];
+  const levOf = (r, v) => r === RUN ? D.lev[v] : O[r].lev[v];
+  const up = (r, v, s) => { let u = v; for (let k = 0; k < s && P(r)[u] >= 0; k++) u = P(r)[u]; return u; };
+  // the node compared in each run
+  const cols = RUN_IDS.map(r => {
+    if (isPaper(i)) { const t = up(r, i, 3); return {r, v: t, how: "3 steps above this paper", j: null}; }
+    const mt = matchIn(r, i); return mt ? {r, v: mt.i, how: r === RUN ? "you are here" : mt.how, j: mt.j} : {r, v: -1, how: "no topic at this level", j: null};
+  });
+  // scoreboard
+  const wins = {}; RUN_IDS.forEach(r => wins[r] = 0); let counted = 0;
+  let sb = `<div class="sbhead"><span></span>${cols.map(c => `<span style="--rc:${RUN_COL[c.r]}"><i></i>${esc(({"baseline": "Base", "w_sem_0.5": "w 0.5", "level_aware": "Level"})[c.r])}</span>`).join("")}</div>`;
+  for (const [k, name, better] of CMP_ROWS) {
+    const vs = cols.map(c => val(c.r, k, c.v)); const ok = vs.filter(x => x !== null); if (!ok.length) continue;
+    const mn = Math.min(...ok), mx = Math.max(...ok), best = ok.length > 1 && mx !== mn ? (better === "lower" ? mn : mx) : null;
+    if (best !== null) { counted++; cols.forEach((c, q) => { if (vs[q] === best) wins[c.r]++; }); }
+    const lo = Math.min(0, mn), hi = Math.max(mx, 1e-9);
+    sb += `<div class="sbrow"><div class="sbn">${esc(name)}<em>${better === "lower" ? "lower is better" : "higher is better"}</em></div>` + cols.map((c, q) => {
+      const v = vs[q], w = v === null ? 0 : Math.max(4, 100 * (v - lo) / ((hi - lo) || 1)), isB = v !== null && v === best;
+      const d = (v !== null && vs[RUN_IDS.indexOf(RUN)] !== null && c.r !== RUN) ? v - vs[RUN_IDS.indexOf(RUN)] : null;
+      return `<div class="sbc${isB ? " best" : ""}" style="--rc:${RUN_COL[c.r]}"><div class="sbv">${isB ? "&#9733; " : ""}${vfmt(k, v)}${d !== null && Math.abs(d) > 1e-9 ? `<small class="${(better === "lower" ? d < 0 : d > 0) ? "up" : "down"}">${d > 0 ? "+" : ""}${/withdrawn|raise/.test(k) ? (100 * d).toFixed(1) + " pts" : d.toFixed(3)}</small>` : ""}</div><div class="sbbar"><i style="width:${w}%"></i></div></div>`; }).join("") + `</div>`;
   }
-  if (S.sel === i && S.tab === "cmp" && !isPaper(i)) {
-    const rows = [["avg_rating", "Mean rating", false], ["entail_min", "Entailment", false], ["faithfulness", "Faithfulness", false], ["outsider_fit", "Outsider fit", true]];
-    const cols = await Promise.all(RUN_IDS.map(async r => { if (r === RUN) return {r, i, O: null}; const mt = matchIn(r, i); return {r, i: mt ? mt.i : -1, O: await window.ROOTS_RUN(r)}; }));
-    const get = (c, k) => c.i < 0 ? null : c.O ? (c.O.sc[k] ? c.O.sc[k][c.i] : null) : valOf(c.i, k);
-    const tb = `<div class="sec n">Side by side (best value in green)</div><table class="cmpall"><tr><th></th>${cols.map(c => `<th style="color:${RUN_COL[c.r]}">${esc(RUN_NAME[c.r])}</th>`).join("")}</tr>`
-      + rows.map(([k, n, lo]) => cmpRow(k, n, cols.map(c => get(c, k)), lo)).join("") + `</table>`;
-    $("pb").insertAdjacentHTML("beforeend", tb);
-  }
+  const lead = RUN_IDS.slice().sort((a, b) => wins[b] - wins[a]);
+  const champ = counted ? `<div class="sbwin">${lead.map(r => `<span style="--rc:${RUN_COL[r]}"><i></i><b>${wins[r]}</b>/${counted} best · ${esc(({"baseline": "Baseline", "w_sem_0.5": "w_sem 0.5", "level_aware": "Level-aware"})[r])}</span>`).join("")}</div>` : "";
+  // cards
+  const cards = cols.map(c => {
+    if (c.v < 0) return `<div class="cmpcard" style="--rc:${RUN_COL[c.r]}"><div class="cmph"><i></i>${esc(RUN_NAME[c.r])}</div><div class="cmpm">No topic at this level in this run.</div></div>`;
+    return `<div class="cmpcard${c.r === RUN ? " here" : ""}" style="--rc:${RUN_COL[c.r]}"><div class="cmph"><i></i>${esc(RUN_NAME[c.r])}${c.r === RUN ? '<span class="youare">current</span>' : ""}</div>`
+      + `<div class="cmpchips"><span>level <b>${levOf(c.r, c.v)}</b></span><span><b>${(npOf(c.r, c.v) || 0).toLocaleString()}</b> papers</span>${c.j != null && c.j < 1 ? `<span>overlap <b>${(100 * c.j).toFixed(0)}%</b></span>` : ""}<span>${esc(c.how)}</span></div>`
+      + `<div class="cmpt">${esc(lab(c.r, c.v))}</div>`
+      + (c.r !== RUN ? `<button type="button" class="rb primary cmpgo" data-run="${c.r}" data-node="${isPaper(i) ? i : c.v}">Open in ${esc(RUN_NAME[c.r])} &#8599;</button>` : "") + `</div>`;
+  }).join("");
+  let ph = "";
+  if (isPaper(i)) ph = `<div class="sec n">This paper (same in every run)</div><div class="cmpchips big">` + [["avg_rating", "mean rating"], ["var_rating", "disagreement"], ["withdrawn_rate", "withdrawn"], ["raise_signal", "score raised"]]
+    .map(([k, n]) => `<span><b>${vfmt(k, valOf(i, k))}</b> ${n}</span>`).join("") + `</div>`;
+  const L = document.querySelector(".cmpload"); if (!L) return;
+  L.outerHTML = ph + `<div class="sec n">Scoreboard${isPaper(i) ? " of its topics" : ""}</div>${champ}<div class="sb">${sb}</div>`
+    + `<div class="ins-note">&#9733; and green = best of the three. Small numbers = difference from the run you are viewing (green = better). Description scores are from stage s05.</div>`
+    + `<div class="sec n">The ${isPaper(i) ? "topics" : "topic"} in each run</div><div class="cmpgrid">${cards}</div>`;
 }
 $("pb").addEventListener("click", e => { const b = e.target.closest(".cmpgo"); if (!b) return; e.stopPropagation(); goRun(b.dataset.run, +b.dataset.node); }, true);
 function goRun(r, node) {
@@ -201,9 +202,9 @@ function goRun(r, node) {
   location.href = u;
 }
 const RUN_SHORT = {"baseline": "Baseline", "w_sem_0.5": "w_sem 0.5", "level_aware": "Level-aware"};
-const rs = $("runSel"); rs.innerHTML = RUN_IDS.map(r => `<option value="${r}" title="${esc(RUN_NAME[r])}">${esc(RUN_SHORT[r])}</option>`).join("") + `<option value="all" title="All three runs side by side">All runs</option>`; rs.value = RUN;
+const rs = $("runSel"); rs.innerHTML = RUN_IDS.map(r => `<option value="${r}" title="${esc(RUN_NAME[r])}">${esc(RUN_SHORT[r])}</option>`).join(""); rs.value = RUN;
 $("runDot").style.background = RUN_COL[RUN];
-rs.onchange = () => { const r = rs.value; if (r === "all") { try { localStorage.setItem("roots-run", RUN); } catch (e) {} location.href = location.pathname + "?run=all&from=" + RUN + (S.sel >= 0 ? "#node=" + S.sel : ""); return; } let node = -1; if (S.sel >= 0) { const mt = matchIn(r, S.sel); node = mt ? mt.i : -1; } goRun(r, node); };
+rs.onchange = () => { const r = rs.value; let node = -1; if (S.sel >= 0) { const mt = matchIn(r, S.sel); node = mt ? mt.i : -1; } goRun(r, node); };
 $("runNote").innerHTML = `Viewing <b style="color:${RUN_COL[RUN]}">${esc(RUN_NAME[RUN])}</b>` + (EX.status && EX.status[RUN] ? ` &middot; ${esc(EX.status[RUN])}` : "");
 window.ROOTS_SELECT = id => { select(+id, {frame: true}); };
 '''
@@ -237,6 +238,32 @@ table.cmpall th{font-size:11px;text-align:right;padding:4px 3px;font-weight:750}
 table.cmpall td{padding:5px 3px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono)}
 table.cmpall td:first-child{text-align:left;font-family:inherit}
 table.cmpall td.best{color:var(--up);font-weight:800;background:var(--up-soft)}
+.cmpintro{font-size:12.8px;color:var(--muted);line-height:1.55;margin:2px 0 8px}
+.cmpload{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;padding:14px;border:1.5px dashed var(--line2);border-radius:12px}
+.cmpload .sp{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--accent);animation:sp 1s linear infinite}
+.sb{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.sbhead,.sbrow{display:grid;grid-template-columns:minmax(0,1.25fr) repeat(3,minmax(0,1fr));gap:6px;align-items:center;padding:7px 9px}
+.sbhead{background:var(--soft2);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.3px}
+.sbhead span{display:flex;align-items:center;gap:4px;min-width:0;line-height:1.2;font-size:10.5px;overflow-wrap:anywhere}
+.sbhead i,.sbwin i{width:9px;height:9px;border-radius:50%;background:var(--rc);flex:none}
+.sbrow{border-top:1px solid var(--line)}
+.sbrow:hover{background:var(--soft)}
+.sbn{font-size:12px;font-weight:650;line-height:1.3;min-width:0}
+.sbn em{display:block;font-style:normal;font-size:10.5px;color:var(--dim);font-weight:500}
+.sbc{min-width:0;border-radius:8px;padding:3px 5px}
+.sbc.best{background:var(--up-soft);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--up) 45%,transparent)}
+.sbv{font:700 11.5px var(--mono);overflow-wrap:anywhere;line-height:1.3}
+.sbc.best .sbv{color:var(--up)}
+.sbv small{display:block;font-size:10px;font-weight:700}
+.sbv small.up{color:var(--up)} .sbv small.down{color:var(--down)}
+.sbbar{height:6px;border-radius:9px;background:var(--soft2);margin-top:3px;overflow:hidden}
+.sbbar i{display:block;height:100%;border-radius:9px;background:var(--rc);border:1px solid rgba(0,0,0,.25)}
+.sbwin{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.sbwin span{display:flex;align-items:center;gap:6px;font-size:12px;border:1px solid var(--line);border-left:4px solid var(--rc);border-radius:9px;padding:4px 9px;background:var(--panel)}
+.cmpchips{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 6px}
+.cmpchips span{font-size:11.5px;border:1px solid var(--line);border-radius:99px;padding:1px 9px;color:var(--muted);background:var(--panel)}
+.cmpchips span b{color:var(--text)}
+.cmpchips.big span{font-size:12.5px;padding:3px 11px}
 #dash{position:fixed;inset:0;z-index:210;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.58);padding:14px;backdrop-filter:blur(3px)}
 #dash.on{display:flex}
 .dbox{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);width:100%;max-width:1180px;height:min(900px,calc(100dvh - 28px));display:flex;flex-direction:column;min-height:0;overflow:hidden;animation:fadeUp .25s ease both}
@@ -326,62 +353,12 @@ header{min-width:0;overflow:hidden}
 @media (max-width:1500px){ .brand small{display:none} .runsel select{max-width:175px} }
 @media (max-width:1350px){ .field span{display:none} .resetbtn{padding:0 10px} .seg button{padding:5px 8px} }
 @media (max-width:1180px){ .brand>div:last-child{display:none} .runsel select{max-width:150px} #metric{width:clamp(130px,14vw,200px)} }
-/* ---------------- All runs mode ---------------- */
-html:not(.allmode) #allview{display:none}
-html.allmode main{display:none}
-html.allmode header .search,html.allmode .tools>*:not(#themeBtn){display:none!important}
-#allview{min-height:0;overflow:auto;padding:12px 14px 22px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
-#allview>*{flex:none}
-html.allmode .tools{overflow:visible}
-.avbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.avbar .field select{max-width:240px}
-.avs{flex:1 1 260px;max-width:460px;margin:0}
-#avhits{position:absolute;top:44px;left:0;width:100%;min-width:280px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);max-height:min(420px,60vh);overflow:auto;display:none;padding:6px;z-index:40}
-.avhint{font-size:12px;color:var(--muted);flex:1 1 280px}
-.avtabs{display:none;gap:6px;overflow-x:auto;scrollbar-width:none}
-.avtabs button{flex:1 0 auto;display:flex;align-items:center;gap:7px;justify-content:center;border:1.5px solid var(--line2);background:var(--panel);border-radius:10px;padding:8px 10px;font-weight:700;font-size:12.5px;cursor:pointer;color:var(--muted)}
-.avtabs button i{width:10px;height:10px;border-radius:50%;background:var(--rc)}
-.avtabs button.on{border-color:var(--rc);color:var(--text);box-shadow:inset 0 -3px 0 var(--rc)}
-.avgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.avp{border:1px solid var(--line);border-top:5px solid var(--rc);border-radius:14px;background:var(--stage);display:flex;flex-direction:column;min-width:0;overflow:hidden;box-shadow:var(--shadow-s)}
-.avph{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);min-width:0}
-.avph i{width:11px;height:11px;border-radius:50%;background:var(--rc);flex:none}
-.avph b{font-size:13px;white-space:nowrap}
-.avst{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
-.avz{display:flex;gap:4px;flex:none}
-.avz button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-weight:800;color:var(--muted);font-size:14px;line-height:1}
-.avz button:hover{color:var(--accent);border-color:var(--accent)}
-.avc{position:relative;height:clamp(300px,52vh,620px);touch-action:none}
-.avc canvas{display:block;cursor:grab;touch-action:none}
-.avleg{position:absolute;left:8px;bottom:6px;font-size:11px;color:var(--muted);background:var(--halo);padding:2px 8px;border-radius:8px;display:flex;align-items:center;gap:5px}
-.avleg i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.3)}
-.avinfo{min-width:0}
-.avempty{border:1.5px dashed var(--line2);border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:13.5px}
-.avcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
-.avcards .cmpcard{display:flex;flex-direction:column}
-.cmpgo2{margin-top:auto;align-self:flex-start;text-decoration:none}
-.avtbl{max-height:none}
-.avnote{font-size:12px;color:var(--muted);margin-top:8px}
-#avtip{position:fixed;z-index:300;pointer-events:none;max-width:300px;background:#0f172a;color:#fff;font-size:12px;line-height:1.45;padding:7px 10px;border-radius:9px;opacity:0;transition:opacity .12s;box-shadow:var(--shadow)}
-@media (max-width:1100px){ .avcards{grid-template-columns:minmax(0,1fr)} }
-@media (max-width:860px),(orientation:portrait) and (max-width:1024px){
-  .avtabs{display:flex}
-  .avgrid{grid-template-columns:minmax(0,1fr)}
-  .avp{display:none} .avp.on{display:flex}
-  .avc{height:clamp(280px,48vh,560px)}
-  .avhint{display:none}
-  #allview{padding:10px 10px 20px}
-  html.allmode header{grid-template-columns:auto minmax(0,1fr) auto}
-  html.allmode .tools{grid-column:3!important;grid-row:1;justify-self:end}
-  html.allmode .runsel{grid-column:2}
-}
 '''
 rep("</style>\n</head>", CSS + "</style>\n</head>")
 
 # ------------------------------------------------------------------ dashboards (plain script after START)
 DASH_JS = open(os.path.join(ROOT, "experiments", "comparison", "new_viewer_dashboards.js")).read()
-ALL_JS = open(os.path.join(ROOT, "experiments", "comparison", "new_viewer_allmode.js")).read()
-rep("</body>\n</html>", "<script>\n" + DASH_JS + "\n</script>\n<script>\n" + ALL_JS + "\n</script>\n</body>\n</html>")
+rep("</body>\n</html>", "<script>\n" + DASH_JS + "\n</script>\n</body>\n</html>")
 
 open(OUT, "w").write(t)
 print("wrote", OUT, len(t))
