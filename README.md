@@ -27,7 +27,7 @@
 
 <br>
 
-[🌐 Atlas (old)](results/viewer/old_roots_atlas_viewer.html) &nbsp;·&nbsp; [🔀 Compare Viewer (new)](results/viewer/new_roots_compare_viewer.html) &nbsp;·&nbsp; [📄 Report](report/ROOTS_progress_report.pdf) &nbsp;·&nbsp; [📊 Results](results/) &nbsp;·&nbsp; [🧪 Experiments](experiments/) &nbsp;·&nbsp; [🚀 Quick Start](#-how-to-run)
+[🌐 Atlas (old)](results/viewer/old_roots_atlas_viewer.html) &nbsp;·&nbsp; [✨ New Viewer](results/viewer/new_roots_viewer.html) &nbsp;·&nbsp; [📄 Report](report/ROOTS_progress_report.pdf) &nbsp;·&nbsp; [📊 Results](results/) &nbsp;·&nbsp; [🧪 Experiments](experiments/) &nbsp;·&nbsp; [🚀 Quick Start](#-how-to-run)
 
 <br>
 
@@ -103,11 +103,22 @@ One self-contained HTML file: zoomable radial and linear tree, **50+ colour meas
 
 Download [`results/viewer/old_roots_atlas_viewer.html`](results/viewer/old_roots_atlas_viewer.html) and open it in Chrome or Edge: it is one self-contained file.
 
-### 🔀 New compare viewer
+### ✨ New viewer (all three runs)
 
-[`results/viewer/new_roots_compare_viewer.html`](results/viewer/new_roots_compare_viewer.html) puts two runs side by side: pick a run above each panel, click a topic, and the other panel opens the matching topic (same node when the runs share a tree, otherwise the node with the largest paper overlap). A Metrics tab shows every comparison number with the best value marked.
+[`results/viewer/new_roots_viewer.html`](results/viewer/new_roots_viewer.html) is the full atlas above, for **all three runs in one file** (80 MB, works offline, phones included):
 
-<img src="assets/screenshots/new_compare_viewer_trees.png" width="860">
+- **Run switcher** next to the logo: Baseline (w_sem 0.75), w_sem 0.5 or Level-aware. Each run has its own tree, texts, 51 colour measures and suggestions; your selected paper or topic follows you to the new run.
+- **Compare tab** in the side panel: the same paper, or the matching topic, in the other runs side by side (same node when the tree is shared, otherwise the topic with the largest paper overlap), with the best score marked.
+- **Experiments dashboard:** overview, all 33 comparison metrics, per-level charts, paired significance tests, tree overlap, fairness notes.
+- **Conference insights:** data, stage run times, what costs review points, fixable vs fatal criticism, an interactive critique heatmap (click an area to open it), judge and tag agreement.
+
+| Compare tab | Experiments dashboard |
+|:---:|:---:|
+| <img src="assets/screenshots/new_viewer_compare_tab.png" width="420"> | <img src="assets/screenshots/new_viewer_experiments.png" width="420"> |
+| **Critique heatmap** | **On a phone** |
+| <img src="assets/screenshots/new_viewer_heatmap.png" width="420"> | <img src="assets/screenshots/new_viewer_phone.png" width="200"> |
+
+Rebuild: `python experiments/comparison/make_new_viewer_template.py && python experiments/comparison/build_new_viewer.py`.
 
 </div>
 
@@ -205,7 +216,7 @@ roots/
 │
 └── 📁 results/                         published outputs (committed to git)
     ├── viewer/old_roots_atlas_viewer.html   🌐 interactive ROOTS atlas (old)
-    ├── viewer/new_roots_compare_viewer.html 🔀 side-by-side compare viewer (new)
+    ├── viewer/new_roots_viewer.html         ✨ new viewer: three runs, compare tab, dashboards
     ├── report/report.html              📊 full results report
     ├── figures/                        🖼️  all figures (900dpi PNG + PDF)
     ├── tables/                         📋 every result table as CSV

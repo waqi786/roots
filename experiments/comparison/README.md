@@ -4,7 +4,8 @@ Baseline (w_sem 0.75) vs w_sem 0.5 vs level-aware prompt. Every number is read f
 
 ```bash
 python experiments/comparison/make_comparison.py        # tables, significance tests, figures (a few seconds)
-python experiments/comparison/build_compare_viewer.py   # results/viewer/new_roots_compare_viewer.html
+python experiments/comparison/make_new_viewer_template.py  # new_viewer_template.html from src/atlas_template.html
+python experiments/comparison/build_new_viewer.py         # results/viewer/new_roots_viewer.html
 ```
 
 | File | What it holds |
@@ -15,7 +16,8 @@ python experiments/comparison/build_compare_viewer.py   # results/viewer/new_roo
 | `significance_tests.csv` | paired bootstrap over topics (baseline vs level-aware, same tree) and two-proportion z tests for navigation |
 | `figures/` | `cmp01`-`cmp07`, 900 dpi PNG + vector PDF |
 | `data/<run>/` | the exact input files copied from the cluster (results.json, stage-s04/s05/s08 tables, tree MD5) |
-| `compare_viewer_template.html` | template of the new compare viewer |
+| `make_new_viewer_template.py`, `new_viewer_dashboards.js`, `new_viewer_template.html` | the new viewer: atlas template + run switcher, Compare tab and the two dashboards |
+| `build_new_viewer.py` | packs the three runs (paper texts stored once) and all dashboard data into one offline file |
 
 **Fairness rule.** Stage s14 (72B rewrite of the top topics) finished for the baseline and w_sem 0.5 but not for the
 level-aware run, so description and navigation numbers come from stages s04, s05 and s08 (before s14) for all three

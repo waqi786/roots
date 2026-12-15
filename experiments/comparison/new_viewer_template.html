@@ -1,0 +1,2328 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROOTS - New Viewer: ICLR 2027 Research Atlas and Experiments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{
+  --bg:#f4f6fb; --stage:#f7f8fc; --panel:#ffffff; --soft:#f5f7fb; --soft2:#eef1f7; --line:#e3e7ef; --line2:#d6dbe6;
+  --text:#0f172a; --muted:#5b6578; --dim:#8a93a6;
+  --accent:#4f46e5; --accent-2:#4338ca; --accent-soft:rgba(79,70,229,.10);
+  --up:#059669; --up-soft:#ecfdf5; --down:#dc2626; --down-soft:#fef2f2; --rel:#2563eb; --rel-soft:#eff6ff; --base:#b45309; --base-soft:#fffbeb;
+  --link:rgba(71,85,105,.42); --link-faint:rgba(71,85,105,.10); --missing:#c5cbd6; --halo:rgba(247,248,252,.92);
+  --shadow:0 10px 30px rgba(15,23,42,.10); --shadow-s:0 2px 10px rgba(15,23,42,.08);
+  --pw:min(360px,30vw); --hh:60px;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+[data-theme="dark"]{
+  --bg:#0b0f17; --stage:#0d121c; --panel:#121826; --soft:#161d2d; --soft2:#1b2335; --line:#232c3f; --line2:#2d3850;
+  --text:#e7ebf3; --muted:#9aa4b8; --dim:#6c778c;
+  --accent:#8b8cf8; --accent-2:#a5a6ff; --accent-soft:rgba(139,140,248,.14);
+  --up:#34d399; --up-soft:rgba(16,185,129,.12); --down:#f87171; --down-soft:rgba(239,68,68,.12); --rel:#60a5fa; --rel-soft:rgba(59,130,246,.12); --base:#fbbf24; --base-soft:rgba(251,191,36,.10);
+  --link:rgba(148,163,184,.40); --link-faint:rgba(148,163,184,.09); --missing:#3a4459; --halo:rgba(13,18,28,.9);
+  --shadow:0 12px 34px rgba(0,0,0,.45); --shadow-s:0 2px 12px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+  font:14px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+#app{display:grid;grid-template-rows:var(--hh) 1fr;height:100vh}
+
+/* ---------------- header ---------------- */
+header{display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line);z-index:30;min-width:0;flex-wrap:nowrap}
+.brand{display:flex;align-items:center;gap:11px;min-width:0;flex:none}
+.logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:conic-gradient(from 200deg,#ef4444,#f59e0b,#eab308,#22c55e,#10b981,#ef4444);box-shadow:inset 0 0 0 3px var(--panel)}
+.logo i{width:12px;height:12px;border-radius:50%;background:var(--panel)}
+.brand h1{margin:0;font-size:15.5px;font-weight:750;letter-spacing:-.2px;white-space:nowrap}
+.brand small{display:block;font-size:11.5px;color:var(--muted);font-weight:500;white-space:nowrap}
+.search{position:relative;flex:1 1 360px;max-width:680px;margin:0 auto;min-width:240px}
+.search input{width:100%;height:40px;border-radius:11px;border:1.5px solid var(--line2);background:var(--panel);color:var(--text);font-size:14px;caret-color:var(--accent);
+  padding:0 70px 0 38px;outline:none;transition:border-color .2s ease,background .2s ease,color .2s ease}
+.search input:focus{border-color:var(--accent);background:var(--panel)}
+.search input::placeholder{color:var(--dim)}
+.search{transition:max-width .25s ease}
+.search:focus-within{max-width:680px}
+@keyframes hitsIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#hits{animation:hitsIn .18s ease both}
+.hit{transition:background .12s}
+.rb,.iconbtn,.pbtn,.kid,.card,.tabs button,.hit{transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease,opacity .18s ease}
+.rb:hover,.iconbtn:hover,.pbtn:hover{transform:translateY(-1px);box-shadow:var(--shadow-s)}
+.rb:active,.iconbtn:active,.pbtn:active{transform:translateY(0) scale(.98)}
+.card:hover{border-color:var(--accent)}
+.kid:hover{background:var(--soft2)}
+.tabs button{position:relative}
+.tabs button.on::after{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:2.5px;border-radius:3px;background:var(--accent);animation:tabIn .28s ease both}
+@keyframes tabIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#pb>*{animation:fadeUp .32s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ins-hl{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0 4px;background:var(--soft);}
+.ins-hl h4{margin:0 0 6px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.ins-hl p{margin:4px 0;font-size:13px;line-height:1.45}
+.ins-hl b{font-variant-numeric:tabular-nums}
+.hit:hover,.hit.on{background:var(--soft2)}
+.search svg{position:absolute;left:12px;top:11px;width:16px;height:16px;color:var(--dim)}
+.search kbd{position:absolute;right:10px;top:9px;font:600 11px var(--mono);color:var(--dim);border:1px solid var(--line2);border-radius:6px;padding:1px 6px;background:var(--panel)}
+#hits{position:absolute;top:44px;left:0;min-width:380px;width:max(100%,380px);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);
+  max-height:min(460px,70vh);overflow:auto;display:none;padding:6px}
+.hit{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;cursor:pointer}
+.hit:hover,.hit.on{background:var(--soft2)}
+.hit .t{white-space:normal;overflow-wrap:anywhere;font-size:13px;line-height:1.4}
+.hit mark{background:var(--accent-soft);color:inherit;border-radius:3px}
+.hit .sc{font:600 12px var(--mono);color:var(--muted)}
+.hits-empty{padding:14px;color:var(--muted);font-size:13px;text-align:center}
+.kind{font-size:10.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:2px 7px;border-radius:999px}
+.kind.paper{background:var(--rel-soft);color:var(--rel)} .kind.topic{background:var(--accent-soft);color:var(--accent)}
+.tools{display:flex;align-items:center;gap:10px;flex:none}
+.field{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;flex:none}
+.field select{max-width:190px}
+select{height:32px;border-radius:9px;border:1px solid var(--line);background:var(--soft);padding:0 8px;outline:none;cursor:pointer;font-size:12.5px;font-weight:550;text-transform:none;letter-spacing:0}
+select:focus{border-color:var(--accent)}
+.seg{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:2px}
+.seg button{border:0;background:none;padding:5px 10px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--panel);color:var(--text);box-shadow:var(--shadow-s)}
+.iconbtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--soft);display:grid;place-items:center;cursor:pointer;color:var(--muted);transition:all .15s}
+.iconbtn:hover{color:var(--text);border-color:var(--line2)}
+.resetbtn{height:34px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--soft);display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12.5px;font-weight:650;color:var(--text);transition:all .15s}
+.resetbtn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}.resetbtn svg{width:15px;height:15px}
+.iconbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.iconbtn svg{width:17px;height:17px}
+
+/* ---------------- main: stage + panel (panel pushes the stage, never covers the tree) ---------------- */
+main{display:grid;grid-template-columns:1fr 0px;min-height:0;transition:grid-template-columns .32s cubic-bezier(.2,.8,.2,1)}
+html.panel-open main{grid-template-columns:1fr var(--pw)}
+#stage{position:relative;min-width:0;min-height:0;overflow:hidden;background:var(--stage)}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cv{cursor:grab} #cv.drag{cursor:grabbing} #cv.pt{cursor:pointer}
+.float{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-s);z-index:5}
+#legend{left:14px;top:14px;width:214px;padding:10px 12px 8px;font-size:11.5px}
+#legend h4{margin:0;font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
+#legend h4 span{font-weight:500;color:var(--dim);font-size:11px}
+#legend .sub{color:var(--dim);font-size:10.5px;margin:2px 0 6px}
+#legend.min .rows,#legend.min .sub{display:none}
+.lrow{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;padding:2px 4px;border-radius:6px;cursor:pointer;font-variant-numeric:tabular-nums}
+.lrow:hover{background:var(--soft2)} .lrow.off{opacity:.3}
+.lrow i{width:12px;height:12px;border-radius:4px} .lrow b{font-weight:500;color:var(--dim)}
+#mini{right:66px;top:14px;width:210px;height:150px;overflow:hidden;padding:0}
+#mini canvas{cursor:crosshair}
+#zoom{right:14px;top:14px;display:flex;flex-direction:column;padding:4px;gap:2px;border-radius:12px}
+#zoom button{width:32px;height:32px;border:0;background:none;border-radius:8px;cursor:pointer;color:var(--muted);display:grid;place-items:center}
+#zoom button:hover{background:var(--soft2);color:var(--text)} #zoom svg{width:16px;height:16px}
+#hint{left:50%;top:14px;transform:translateX(-50%);padding:7px 14px;font-size:12px;color:var(--muted);border-radius:999px;white-space:nowrap;transition:opacity .4s}
+#hint b{color:var(--text);font-weight:600}
+#tip{position:absolute;pointer-events:none;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);
+  padding:9px 12px;max-width:340px;font-size:12.5px;opacity:0;transition:opacity .08s}
+#tip .tt{font-weight:600;line-height:1.35;margin:4px 0 5px}
+#tip .row{display:flex;gap:10px;color:var(--muted);font-size:11.5px} #tip .row b{color:var(--text);font-family:var(--mono)}
+#toast{position:absolute;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;z-index:15;background:var(--text);color:var(--panel);
+  padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:550;transition:all .25s;pointer-events:none}
+#toast.on{opacity:.95;transform:translate(-50%,0)}
+
+/* ---------------- side panel ---------------- */
+#panel{min-width:0;overflow:hidden;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;z-index:10}
+#panel>.inner{width:var(--pw);height:100%;display:flex;flex-direction:column;min-height:0}
+.ph{padding:14px 18px 0;border-bottom:1px solid var(--line);flex:none}
+.ph-top{display:flex;align-items:center;gap:8px}
+.ph-top .x{margin-left:auto}
+.chip{font-size:11.5px;padding:2px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip b{color:var(--text);font-weight:650}
+.ptitle{font-size:15.5px;font-weight:700;line-height:1.35;margin:10px 0 12px;letter-spacing:-.15px}
+.tabs{display:flex;gap:4px}
+.tabs button{border:0;background:none;padding:9px 12px 10px;font-weight:600;font-size:13px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.pb{flex:1;overflow:auto;padding:16px 18px 26px;min-height:0}
+.pf{border-top:1px solid var(--line);padding:10px 18px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted)}
+.sw{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none}
+.sw input{display:none}
+.sw i{width:30px;height:18px;border-radius:999px;background:var(--line2);position:relative;transition:background .2s}
+.sw i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw input:checked+i{background:var(--accent)} .sw input:checked+i::after{transform:translateX(12px)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:9px 10px;text-align:center}
+.stat .k{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:650}
+.stat .v{font:700 19px var(--mono);margin-top:2px}
+.v.own{color:var(--accent)} .v.base{color:var(--base)} .v.up{color:var(--up)} .v.down{color:var(--down)}
+.ring{margin:12px 0 4px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:6px 6px 2px}
+.ring svg{width:100%;height:auto;display:block}
+.ring .cap{font-size:11px;color:var(--dim);text-align:center;padding:0 10px 8px}
+.dot{cursor:pointer} .dot:hover circle.b{stroke-width:5}
+.msg{margin:12px 0;padding:11px 13px;border-radius:12px;font-size:13px;line-height:1.5;border:1px solid}
+.msg.good{background:var(--up-soft);border-color:color-mix(in srgb,var(--up) 30%,transparent)}
+.msg.warn{background:var(--base-soft);border-color:color-mix(in srgb,var(--base) 30%,transparent)}
+.sec{display:flex;align-items:center;gap:8px;margin:20px 0 9px;font-size:11.5px;font-weight:750;text-transform:uppercase;letter-spacing:.7px}
+.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.sec.up{color:var(--up)} .sec.down{color:var(--down)} .sec.rel{color:var(--rel)} .sec.n{color:var(--muted)}
+.card{border:1px solid var(--line);border-left:4px solid var(--c,var(--line2));border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;
+  transition:transform .12s,box-shadow .12s,border-color .12s;background:var(--panel);position:relative}
+.card:hover,.card.hot{transform:translateY(-1px);box-shadow:var(--shadow-s);border-color:var(--c)}
+.card.up{--c:var(--up)} .card.down{--c:var(--down)} .card.rel{--c:var(--rel)}
+.meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px}
+.rank{width:20px;height:20px;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;background:var(--c)}
+.score{font:700 12.5px var(--mono);padding:1px 7px;border-radius:7px;background:var(--soft2)}
+.delta{font:700 11.5px var(--mono);padding:1px 7px;border-radius:7px}
+.delta.up{background:var(--up-soft);color:var(--up)} .delta.down{background:var(--down-soft);color:var(--down)} .delta.eq{background:var(--soft2);color:var(--muted)}
+.tag{font-size:11px;color:var(--muted);background:var(--soft);border:1px solid var(--line);padding:0 7px;border-radius:7px}
+.tag.w{color:var(--base);border-color:color-mix(in srgb,var(--base) 35%,transparent)}
+.ctext{font-size:12.8px;line-height:1.5;color:var(--text);overflow-wrap:anywhere}
+.bar{height:4px;background:var(--soft2);border-radius:4px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c);border-radius:4px}
+.open{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;
+  color:var(--muted);cursor:pointer;opacity:0;transition:opacity .15s}
+.card:hover .open{opacity:1} .open:hover{color:var(--accent);border-color:var(--accent)} .open svg{width:14px;height:14px}
+.none{font-size:12.5px;color:var(--muted);padding:6px 2px}
+.empty{text-align:center;padding:40px 14px;color:var(--muted)}
+.empty .big{width:66px;height:66px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.empty h3{color:var(--text);margin:0 0 6px;font-size:16px}
+.legend2{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:18px;font-size:12px}
+.legend2 span{display:flex;align-items:center;gap:6px} .legend2 b{width:12px;height:12px;border-radius:50%;border:3px solid;background:transparent}
+.crumbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.crumb{font-size:11.5px;padding:2px 8px;border-radius:7px;background:var(--soft);border:1px solid var(--line);cursor:pointer;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.crumb:hover{border-color:var(--accent);color:var(--accent)} .crumbs .sep{color:var(--dim);font-size:11px}
+/* path from root: vertical top-to-bottom flow with arrows */
+.pt-hint{font-size:11.5px;color:var(--muted);margin:-2px 0 10px;line-height:1.45}
+.ptree{display:flex;flex-direction:column}
+.pt-step{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:10px;position:relative}
+.pt-rail{position:relative;display:flex;justify-content:center}
+.pt-step:not(:last-child) .pt-rail::before{content:"";position:absolute;top:30px;bottom:-2px;left:50%;width:2px;margin-left:-1px;background:linear-gradient(var(--accent),color-mix(in srgb,var(--accent) 45%,transparent));border-radius:2px}
+.pt-step:not(:last-child) .pt-rail::after{content:"";position:absolute;bottom:-2px;left:50%;margin-left:-6px;border:6px solid transparent;border-top:8px solid var(--accent);border-bottom:0}
+.pt-dot{position:relative;z-index:1;width:26px;height:26px;margin-top:4px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;background:var(--panel);color:var(--accent);border:2px solid var(--accent)}
+.pt-step.root .pt-dot{background:var(--accent);color:#fff}
+.pt-step.here .pt-dot{background:#f59e0b;border-color:#f59e0b;color:#fff;font-size:13px;box-shadow:0 0 0 4px color-mix(in srgb,#f59e0b 22%,transparent)}
+.pt-card{margin-bottom:14px;padding:8px 11px 9px;border:1px solid var(--line);border-radius:11px;background:var(--soft);transition:border-color .15s,box-shadow .15s,transform .15s}
+.pt-card.crumb{cursor:pointer}
+.pt-card.crumb:hover{box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 16%,transparent);transform:translateX(2px)}
+.pt-step.here .pt-card{margin-bottom:0;background:color-mix(in srgb,#f59e0b 10%,var(--panel));border:1.5px solid color-mix(in srgb,#f59e0b 60%,var(--line))}
+.pt-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:4px}
+.pt-tag{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.pt-step.here .pt-tag{color:#b45309}
+.pt-lv{font-size:10.5px;color:var(--muted)}
+.pt-txt{font-size:12.5px;line-height:1.45;color:var(--text);overflow-wrap:anywhere}
+.fulltext{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.2px;line-height:1.62;white-space:pre-wrap}
+table.sc{width:100%;border-collapse:collapse;font-size:12.5px}
+table.sc td{padding:5px 4px;border-bottom:1px solid var(--line)} table.sc td:last-child{text-align:right;font-family:var(--mono);font-weight:600}
+table.sc tr.on td{color:var(--accent);font-weight:700}
+.kid{display:flex;gap:9px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:12.5px}
+.kid:hover{background:var(--soft2)} .kid i{width:10px;height:10px;border-radius:50%;flex:none} .kid span{white-space:normal;overflow-wrap:anywhere;line-height:1.4} .kid{align-items:flex-start} .kid i{margin-top:5px}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:100;color:var(--muted);font-size:14px;transition:opacity .4s}
+#loading .sp{width:38px;height:38px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:sp 1s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:9px;border:2px solid var(--panel)}
+@media (max-width:1100px){.field span{display:none}.brand small{display:none}}
+
+/* ---------------- added: resource bar, guide dialog, paper links ---------------- */
+@supports (height:100dvh){#app{height:100dvh}}
+#app{grid-template-rows:var(--hh) auto minmax(0,1fr)}
+#cv{touch-action:none}
+#resbar{display:flex;align-items:center;gap:8px;padding:6px 16px;background:var(--soft);border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;min-width:0;z-index:25;scrollbar-width:thin}
+.rb{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--text);font-size:12.5px;font-weight:650;text-decoration:none;cursor:pointer;white-space:nowrap;flex:none;transition:all .15s}
+.rb:hover{border-color:var(--accent);color:var(--accent)}
+.rb svg{width:14px;height:14px;flex:none}
+.rb.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.rb.primary:hover{background:var(--accent-2);border-color:var(--accent-2);color:#fff}
+.rgroup{display:flex;align-items:center;gap:6px;flex:none;padding-left:10px;margin-left:2px;border-left:1px solid var(--line2)}
+.rgroup .arr{color:var(--dim);font-weight:700}
+.rnote{font-size:11.5px;color:var(--muted);white-space:nowrap;flex:none}
+#guide{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.55);padding:16px}
+#guide.on{display:flex}
+.gbox{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);width:100%;max-width:680px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;min-height:0}
+.ghead{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.ghead h2{margin:0;font-size:16.5px;font-weight:750;letter-spacing:-.2px;flex:1}
+.gbody{overflow:auto;padding:6px 18px 18px;min-height:0;overflow-wrap:anywhere}
+.gbody h3{margin:16px 0 6px;font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.6px;color:var(--accent)}
+.gbody p{margin:0 0 6px;color:var(--text)}
+.gbody ul{margin:0;padding-left:18px} .gbody li{margin:3px 0}
+.gbody kbd{font:600 11px var(--mono);background:var(--soft2);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+.glinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.gstudy{margin-top:8px;padding:12px;border:1px solid var(--line);background:var(--soft);border-radius:12px}
+.gstudy .step{font-weight:650;margin-bottom:6px}
+.gstudy .fine{font-size:12px;color:var(--muted);margin-top:8px}
+.resblock{margin-top:18px;padding-top:4px;border-top:1px solid var(--line);text-align:left}
+.resblock .rhd{margin:12px 0 6px;font-size:11.5px;font-weight:750;text-transform:uppercase;letter-spacing:.7px}
+.resblock .rn{font-size:12px;color:var(--muted);margin-top:8px}
+.resblock .rbtns{display:flex;flex-wrap:wrap;gap:6px}
+a.plink{color:inherit;text-decoration:none;border-bottom:1px dashed var(--line2)}
+a.plink:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.plinks{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px;font-size:12px}
+.plinks a{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;text-decoration:none;font-weight:650} .plinks a+a{background:var(--panel);color:var(--accent)} .plinks a:hover{filter:brightness(1.1)}
+.pbtn{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:650;font-size:12px;cursor:pointer} .pbtn:hover{filter:brightness(1.1)}
+.plinks.mini{margin:6px 0 2px;gap:6px} .plinks.mini a{padding:3px 9px;font-size:11.5px}
+.rn2{font-size:12px;color:var(--muted);margin:2px 0 8px}
+.kid .plink2{flex:none;margin-left:auto}
+a.plink2{color:var(--accent);text-decoration:none;font-weight:700;padding:0 4px}
+/* ================= responsive: one consistent layout, tree always visible ================= */
+@media (min-width:861px) and (max-width:1100px){:root{--pw:clamp(300px,32vw,360px)}}
+#grip{display:none}
+.mbtn{display:none!important}
+@media (hover:none){.open{opacity:1}}
+
+/* compact single-row header for tablets / landscape phones */
+@media (max-width:980px){
+  header{gap:8px;padding:0 10px}
+  .brand h1{font-size:14px}
+  .search{flex:1 1 160px;max-width:340px;min-width:110px;margin:0}
+  .search kbd{display:none}
+  .search input{padding-right:10px}
+  .tools{flex:0 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;gap:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tools::-webkit-scrollbar{display:none}
+  .tools>*{flex:none}
+  .field span{display:none}
+  .resetbtn{padding:0 10px}
+  #resbar{padding:5px 10px;scrollbar-width:none}
+  #resbar::-webkit-scrollbar{display:none}
+  .rnote{display:none}
+}
+@media (max-width:760px){ .brand>div:last-child{display:none} }
+@media (max-width:760px){ header{flex-wrap:wrap;height:auto;padding:8px 10px;row-gap:8px} .search{flex:1 1 100%;max-width:none;order:-1} #resbar{flex-wrap:nowrap} }
+
+/* touch devices: bigger targets, extra map buttons */
+@media (hover:none),(max-width:860px){
+  .mbtn{display:grid!important}
+  #zoom button{width:38px;height:38px}
+  #tip{display:none}
+}
+
+/* -------- LANDSCAPE phone (short screen): exactly the laptop layout, just compact -------- */
+@media (max-height:520px){
+  :root{--hh:46px;--pw:clamp(270px,40vw,370px)}
+  header{gap:8px;padding:0 10px}
+  .logo{width:28px;height:28px;border-radius:8px}
+  .search input{height:32px;font-size:13px}
+  .search svg{top:8px}
+  #hits{top:38px;max-height:calc(100dvh - 60px)}
+  select{height:30px;font-size:12px}
+  .seg button{padding:4px 9px;font-size:12px}
+  .iconbtn,.resetbtn{height:30px}.iconbtn{width:30px}
+  #resbar{padding:3px 10px;gap:6px}
+  .rb{height:26px;font-size:11.5px;padding:0 9px}
+  #legend{left:8px;top:8px;width:180px;padding:6px 9px 5px;font-size:10.5px}
+  #legend .rows{max-height:calc(100% - 30px);overflow:auto}
+  #mini{right:56px;top:8px;width:150px;height:84px}
+  #zoom{right:8px;top:8px;padding:2px}
+  #zoom button{width:34px;height:34px}
+  #hint{top:auto;bottom:8px;font-size:11px;padding:4px 12px}
+  #toast{bottom:44px}
+  .ph{padding:8px 12px 0}
+  .ptitle{font-size:13.5px;margin:6px 0 6px}
+  .plinks{margin:0 0 6px}
+  .tabs button{padding:6px 10px 7px;font-size:12.5px}
+  .pb{padding:10px 12px 16px}
+  .pf{padding:5px 12px;font-size:11.5px;gap:4px 12px}
+  .chip{font-size:11px}
+  .ph-top .iconbtn{width:30px;height:30px}
+  .stat .v{font-size:16px}
+}
+
+/* -------- PORTRAIT phone: tree on top, panel below (split, resizable), never on top of the tree -------- */
+@media (orientation:portrait) and (max-width:1024px){
+  :root{--sheet:46%}
+  #app{grid-template-rows:auto auto minmax(0,1fr)}
+  header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 8px;padding:7px 10px;padding-top:max(7px,env(safe-area-inset-top))}
+  .brand>div:last-child{display:none}
+  .logo{width:30px;height:30px;border-radius:9px}
+  .search{grid-column:2;max-width:none;min-width:0}
+  .search input{height:38px;font-size:13.5px}
+  .tools{grid-column:1/-1;overflow-x:auto;gap:6px;padding-bottom:1px}
+  .field span{display:inline;font-size:10px}
+  select{height:34px;max-width:128px}
+  .seg button{padding:5px 9px}
+  .iconbtn,.resetbtn{height:34px}.iconbtn{width:34px}
+  #resbar{padding:5px 10px}
+  .rb{height:30px;font-size:12px}
+  main,html.panel-open main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 0;transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1)}
+  html.panel-open main{grid-template-rows:minmax(0,1fr) var(--sheet)}
+  html.gripping main{transition:none}
+  #panel{position:relative;border-left:0;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(15,23,42,.10);border-radius:16px 16px 0 0}
+  #panel>.inner{width:100%;padding-bottom:env(safe-area-inset-bottom)}
+  #grip{display:flex;justify-content:center;align-items:center;height:20px;flex:none;cursor:ns-resize;touch-action:none}
+  #grip::before{content:"";width:44px;height:5px;border-radius:9px;background:var(--line2)}
+  #panel{flex-direction:column}
+  #panel>.inner{height:auto;flex:1;min-height:0}
+  .ph{padding:2px 14px 0}
+  .ptitle{font-size:14.5px;margin:6px 0 8px}
+  .tabs button{min-height:40px}
+  .pb{padding:10px 14px 18px;overscroll-behavior:contain}
+  .pf{padding:6px 14px}
+  #legend{left:8px;top:8px;width:min(170px,calc(100% - 70px));padding:6px 9px 5px;font-size:10.5px}
+  #legend .rows{max-height:40vh;overflow:auto}
+  #mini{display:none}
+  #zoom{right:8px;top:8px;padding:2px}
+  #hint{top:auto;bottom:8px;width:calc(100% - 16px);white-space:normal;text-align:center;border-radius:12px;font-size:11px;padding:5px 10px}
+  #toast{bottom:50px}
+}
+/* full-view: hide the top bars for maximum tree space */
+@media (max-height:520px){
+  .brand>div:last-child{display:none}
+  .search{flex:1 1 120px;min-width:90px}
+  .pf{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}
+}
+@media (orientation:portrait) and (max-width:1024px){
+  #zoom{top:auto!important;bottom:8px;right:8px;flex-direction:row}
+  #hint{bottom:56px!important}
+  #toast{bottom:60px!important}
+  #zoom button{width:38px;height:38px}
+  #zoom{background:color-mix(in srgb,var(--panel) 88%,transparent)}
+}
+html.panel-open #hint{opacity:0!important;pointer-events:none}
+/* phones (portrait & landscape): the whole panel scrolls as one, so long titles never hide the tabs */
+@media (max-height:520px),(orientation:portrait) and (max-width:1024px){
+  #panel>.inner{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  #panel .pb{flex:none;overflow:visible;min-height:auto}
+  #panel .ph{background:var(--panel)}
+  #panel .tabs{position:sticky;top:0;background:var(--panel);z-index:2}
+  #panel .pf{position:sticky;bottom:0;background:var(--panel);z-index:2;margin-top:auto;flex:none}
+}
+/* side panel: one smooth scroll for everything, clearly visible scrollbar, "more below" cue (all devices) */
+#panel>.inner{overflow-y:scroll;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:auto;scrollbar-color:#8b8f97 #e9ebef;position:relative}
+#panel .pb{flex:none;overflow:visible;min-height:auto}
+#panel .pf{position:sticky;bottom:0;background:var(--panel);z-index:3;margin-top:auto;flex:none}
+#sprog{position:sticky;top:0;height:3px;margin-bottom:-3px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:6;transition:transform .12s linear}
+#panel>.inner{scroll-behavior:smooth}
+#panel>.inner::-webkit-scrollbar{width:12px;display:block;-webkit-appearance:none}
+#panel>.inner::-webkit-scrollbar-track{background:#e9ebef;border-left:1px solid var(--line)}
+#panel>.inner::-webkit-scrollbar-thumb{background:#8b8f97;border-radius:10px;border:3px solid #e9ebef;min-height:48px}
+#panel>.inner::-webkit-scrollbar-thumb:hover{background:#6b7079}
+#panel>.inner::-webkit-scrollbar-thumb:active{background:#555a63}
+html.dark #panel>.inner,[data-theme="dark"] #panel>.inner{scrollbar-color:#6b7280 #1f2430}
+html.dark #panel>.inner::-webkit-scrollbar-track,[data-theme="dark"] #panel>.inner::-webkit-scrollbar-track{background:#1f2430}
+html.dark #panel>.inner::-webkit-scrollbar-thumb,[data-theme="dark"] #panel>.inner::-webkit-scrollbar-thumb{background:#6b7280;border-color:#1f2430}
+html.nobars header,html.nobars #resbar{display:none!important}
+html.nobars #app{grid-template-rows:minmax(0,1fr)!important}
+html.nobars main{grid-row:1}
+/* Insights tab */
+.sc small{display:block;color:var(--dim);font-size:11px;font-weight:500;margin-top:2px;line-height:1.3}
+.sc .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sc .dim{color:var(--dim)}
+.irow{margin:10px 0 12px}
+.ilab{font-size:12.5px;line-height:1.4;color:var(--text);margin-bottom:6px}
+.ilab b{font-variant-numeric:tabular-nums;margin-left:4px;padding:1px 6px;border-radius:6px;background:var(--soft2);font-size:11.5px}
+.ilab b.up{color:var(--up)}.ilab b.down{color:var(--down)}
+.ibar{position:relative;height:8px;border-radius:8px;background:var(--soft2)}
+.ibar i{display:block;height:100%;border-radius:8px;background:var(--accent);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.ibar em{position:absolute;top:-4px;bottom:-4px;width:2px;border-radius:2px;background:var(--text);opacity:.75}
+/* topic number pills in the lists */
+.tag{font-variant-numeric:tabular-nums}
+.rb.paper{white-space:nowrap}
+/* ---------- Insights tab: headed sections, one column, theme-aware palette ---------- */
+:root{--c1:#2563eb;--c2:#16a34a;--c3:#dc2626;--c4:#ea580c;--c5:#7c3aed;--c6:#8a4b1f}
+[data-theme="dark"]{--c1:#60a5fa;--c2:#4ade80;--c3:#f87171;--c4:#fb923c;--c5:#a78bfa;--c6:#d2a06c}
+.ins-intro{font-size:12.5px;color:var(--muted);line-height:1.5;margin:4px 0 10px}
+.ins-hl{border-radius:16px;padding:14px 16px;margin:8px 0 6px;background:color-mix(in srgb,var(--c1) 9%,var(--panel));border:1px solid color-mix(in srgb,var(--c1) 30%,var(--line))}
+.hl-h{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--c1);margin-bottom:6px}
+.ins-hl p{margin:5px 0;font-size:13px;line-height:1.5;color:var(--text)}
+.ins-hl b{font-variant-numeric:tabular-nums}
+.ins-sec{display:flex;align-items:center;gap:10px;margin:24px 0 10px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+.ins-sec .n{flex:none;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;background:var(--c1);box-shadow:0 4px 12px color-mix(in srgb,var(--c1) 35%,transparent)}
+.ins-sec:nth-of-type(4n+2) .n{background:var(--c2);box-shadow:0 4px 12px color-mix(in srgb,var(--c2) 35%,transparent)}
+.ins-sec:nth-of-type(4n+3) .n{background:var(--c4);box-shadow:0 4px 12px color-mix(in srgb,var(--c4) 35%,transparent)}
+.ins-sec:nth-of-type(4n+4) .n{background:var(--c5);box-shadow:0 4px 12px color-mix(in srgb,var(--c5) 35%,transparent)}
+.ins-sec .t{font-size:13.5px;font-weight:800;letter-spacing:.02em;color:var(--text)}
+.ins-note{font-size:11.5px;color:var(--muted);line-height:1.45;margin:6px 0 2px}
+.chart{margin:8px 0}
+.hrow{margin:0 0 12px;animation:fadeUp .4s ease both;animation-delay:calc(var(--d,0) * 60ms)}
+.hlab{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;line-height:1.35;color:var(--text);margin-bottom:5px}
+.hlab b{flex:none;font-variant-numeric:tabular-nums;font-size:12px;color:var(--c1)}
+.hsub{font-size:11px;color:var(--muted);margin-top:3px}
+.hbar{display:block;width:100%;height:12px;overflow:visible}
+.hbar .trk{fill:var(--soft2)}
+.hbar .val{fill:var(--c1);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.hrow.up .hbar .val{fill:var(--c2)}
+.hrow.down .hbar .val{fill:var(--c3)}
+.hbar .mk{stroke:var(--text);stroke-width:.7;vector-effect:non-scaling-stroke;stroke-dasharray:2 2}
+.rs .rhead{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text);margin-bottom:6px}
+.rs .rhead b{font-variant-numeric:tabular-nums;color:var(--c1)}
+.rbar{display:block;width:100%;height:20px;overflow:visible}
+.rbar .trk{fill:var(--soft2)}
+.rbar .mdot{fill:var(--c5);stroke:var(--panel);stroke-width:.6;vector-effect:non-scaling-stroke}
+.rbar .vdot{fill:var(--c1);stroke:var(--panel);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.rends{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.svgc{width:100%;height:auto;display:block;overflow:visible}
+.svgc .ax{stroke:var(--line2);stroke-width:1}
+.svgc .par{stroke:var(--c4);stroke-width:1.4;stroke-dasharray:4 4}
+.svgc .ptx{font-size:10.5px;fill:var(--muted);font-family:inherit}
+.svgc .pu{fill:var(--c2);fill-opacity:.85;stroke:var(--panel);stroke-width:1.2;transition:r .15s}
+.svgc .pd{fill:var(--c3);fill-opacity:.85;stroke:var(--panel);stroke-width:1.2}
+.svgc circle:hover{r:6.5}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-top:4px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.legend i.pu{background:var(--c2)}.legend i.pd{background:var(--c3)}
+.kvs{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.kv{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--line);font-size:12px;color:var(--text)}
+.kv b{font-variant-numeric:tabular-nums;color:var(--c1);font-size:12.5px}
+.kv em{grid-column:1/-1;font-style:normal;font-size:10.5px;color:var(--muted)}
+.kv span{grid-column:1}
+@media (max-width:420px){ header .btn span, header button span.lbl{display:none} .brand small{display:none} }
+
+/* ---- Insights charts v4: clean gradient bars, range strips, donuts ---- */
+.bars{display:flex;flex-direction:column;gap:14px;margin:10px 0 4px}
+.brow{position:relative}
+.btop{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.bname{font-size:12.5px;font-weight:600;color:var(--text);line-height:1.35;min-width:0}
+.bval{font-family:var(--mono);font-size:12.5px;font-weight:800;color:var(--text);flex:none}
+.btrack{position:relative;height:10px;border-radius:999px;background:var(--soft2);margin:7px 0 3px;box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+.bfill{height:100%;border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--c1) 55%,transparent),var(--c1));box-shadow:0 3px 12px color-mix(in srgb,var(--c1) 38%,transparent);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.brow.up .bfill{background:linear-gradient(90deg,color-mix(in srgb,var(--c2) 55%,transparent),var(--c2));box-shadow:0 3px 12px color-mix(in srgb,var(--c2) 38%,transparent)}
+.brow.down .bfill{background:linear-gradient(90deg,color-mix(in srgb,var(--c3) 55%,transparent),var(--c3));box-shadow:0 3px 12px color-mix(in srgb,var(--c3) 38%,transparent)}
+.bmed{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:var(--text);opacity:.7}
+.bsub{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.range{margin:12px 0 6px}
+.rtrack{position:relative;height:12px;border-radius:999px;margin:10px 0 2px;background:linear-gradient(90deg,var(--c3),var(--c4) 35%,var(--c2) 70%,var(--c1));opacity:.92;box-shadow:inset 0 1px 2px rgba(0,0,0,.15)}
+.rnode{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--panel);border:3.5px solid var(--text);box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.rmid{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--text);opacity:.8}
+.rends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px;font-family:var(--mono)}
+.donuts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 4px}
+.dn{text-align:center}
+.dsvg{width:86px;height:86px;display:block;margin:0 auto}
+.dtrk{fill:none;stroke:var(--soft2);stroke-width:9}
+.dval{fill:none;stroke-width:9;stroke-linecap:round;transform:rotate(-90deg);transform-origin:42px 42px;transition:stroke-dasharray .7s ease}
+.dtxt{font-size:15px;font-weight:800;fill:var(--text);font-family:var(--mono)}
+.dlab{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.3}
+
+/* ---- sub-topic scatter v5 ---- */
+.sgrid{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+.sc .ptx{font-size:10.5px;fill:var(--muted);font-family:var(--mono)}
+.sc .ax-t{font-family:inherit;font-size:10.5px;letter-spacing:.02em}
+.sc .par{stroke:var(--c4);stroke-width:1.8;stroke-dasharray:6 5}
+.sc .ptag{fill:var(--panel);stroke:var(--c4);stroke-width:1.2}
+.sc .tag{fill:var(--c4);font-weight:800;font-size:11px}
+.sc .sglow{stroke:none;opacity:.22}
+.sc .sglow.gu{fill:var(--c2)}
+.sc .sglow.gd{fill:var(--c3)}
+.sc .sdot{stroke:var(--panel);stroke-width:2;transition:r .18s ease;cursor:pointer}
+.sc .sdot:hover{r:12}
+.sc .legend i.lg-up{background:var(--c2)}
+.sc .legend i.lg-dn{background:var(--c3)}
+/* ---- sub-topics v7 ---- */
+.subs{margin-top:4px}
+.sc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 10px}
+.sc-stats>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
+.sc-stats b{display:block;font-family:var(--mono);font-size:15px;font-weight:800;color:var(--text)}
+.sc-stats span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.2}
+.sc-wrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 4px 2px}
+.subs .band-up{fill:var(--c2);fill-opacity:.07}
+.subs .band-dn{fill:var(--c3);fill-opacity:.07}
+.subs .sgrid{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+.subs .ptx{font-size:10.5px;fill:var(--muted);font-family:var(--mono)}
+.subs .ax-t{font-family:inherit;font-size:10.5px;letter-spacing:.02em}
+.subs .ax{stroke:var(--line2);stroke-width:1}
+.subs .par{stroke:var(--c4);stroke-width:1.8;stroke-dasharray:6 5}
+.subs .ptag{fill:var(--panel);stroke:var(--c4);stroke-width:1.2}
+.subs .tag{fill:var(--c4);font-weight:800;font-size:11px}
+.subs .sdot{cursor:pointer;transition:transform .18s ease;transform-box:fill-box;transform-origin:center}
+.subs .sdot:hover,.subs .sdot:focus{transform:scale(1.25);outline:none}
+.subs .sglow{opacity:.2}
+.subs .gu .sglow{fill:var(--c2)} .subs .gd .sglow{fill:var(--c3)}
+.subs .sdot-c{stroke:var(--panel);stroke-width:2}
+.sc-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--muted);margin:8px 2px 0}
+.sc-legend span{display:flex;align-items:center;gap:6px}
+.sc-legend i{display:inline-block;width:9px;height:9px;border-radius:50%}
+.sc-legend i.lg-up{background:var(--c2)} .sc-legend i.lg-dn{background:var(--c3)}
+.sc-legend .sz{margin-left:auto;font-family:var(--mono)}
+.cu{color:var(--c2)} .cd{color:var(--c3)}
+.sc-list-h{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 2px 6px}
+.sc-list{display:flex;flex-direction:column;gap:6px}
+.srow{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease;animation:fadeUp .4s ease both;animation-delay:calc(var(--d) * 35ms)}
+.srow:hover,.srow:focus{transform:translateX(3px);border-color:var(--c1);box-shadow:0 6px 18px rgba(0,0,0,.12);outline:none}
+.srow .srk{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:11.5px;font-weight:800;color:#fff;background:var(--c1)}
+.srow.gu .srk{background:var(--c2)} .srow.gd .srk{background:var(--c3)}
+.stop{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.stt{font-size:12.5px;font-weight:600;color:var(--text);line-height:1.35}
+.stop b{font-family:var(--mono);font-size:12.5px;flex:none}
+.sbar{height:7px;border-radius:999px;background:var(--soft2);margin:7px 0 4px;overflow:hidden}
+.sbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--c1),var(--c5))}
+.srow.gu .sbar i{background:linear-gradient(90deg,color-mix(in srgb,var(--c2) 55%,transparent),var(--c2))}
+.srow.gd .sbar i{background:linear-gradient(90deg,color-mix(in srgb,var(--c3) 55%,transparent),var(--c3))}
+.ssub{font-size:11px;color:var(--muted);font-family:var(--mono)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---- sub-topics v8 ---- */
+.dv{display:grid;grid-template-columns:118px 1fr 58px;gap:8px;align-items:center;padding:5px 6px;border-radius:9px;cursor:pointer;transition:background .15s ease;animation:fadeUp .4s ease both;animation-delay:calc(var(--d) * 30ms)}
+.dv:hover,.dv:focus{background:var(--soft2);outline:none}
+.dvl{font-size:11.5px;color:var(--text);line-height:1.25;overflow:hidden}
+.dvt{position:relative;height:12px;border-radius:999px;background:var(--soft2)}
+.dvc{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--c4);border-radius:2px}
+.dvb{position:absolute;top:0;bottom:0;border-radius:999px}
+.dv.gu .dvb{background:linear-gradient(90deg,color-mix(in srgb,var(--c2) 50%,transparent),var(--c2))}
+.dv.gd .dvb{background:linear-gradient(270deg,color-mix(in srgb,var(--c3) 50%,transparent),var(--c3))}
+.dvv{font-family:var(--mono);font-size:11px;font-weight:800;text-align:right}
+.dv.gu .dvv{color:var(--c2)} .dv.gd .dvv{color:var(--c3)}
+.diverge{display:flex;flex-direction:column;gap:2px}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.colh{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:9px;margin-bottom:6px;background:var(--soft2)}
+.colh b{font-family:var(--mono);font-size:11px}
+.colh.cu{color:var(--c2)} .colh.cd{color:var(--c3)}
+.cl{display:flex;flex-direction:column;gap:3px;padding:7px 8px;border-radius:10px;border:1px solid var(--line);margin-bottom:6px;background:var(--panel);cursor:pointer;transition:transform .15s ease,border-color .15s ease;animation:fadeUp .4s ease both;animation-delay:calc(var(--d) * 30ms)}
+.cl:hover,.cl:focus{transform:translateX(2px);outline:none}
+.cl.cu:hover{border-color:var(--c2)} .cl.cd:hover{border-color:var(--c3)}
+.cl-t{font-size:11.5px;font-weight:600;color:var(--text);line-height:1.3}
+.cl-m{display:flex;justify-content:space-between;align-items:baseline}
+.cl-m b{font-family:var(--mono);font-size:11.5px}
+.cl-m em{font-style:normal;font-size:10.5px;color:var(--muted);font-family:var(--mono)}
+/* search box and colour select: same width */
+@media (min-width:861px){
+.search{flex:0 1 clamp(260px,22vw,320px);max-width:320px;min-width:240px}
+#metric{width:clamp(260px,22vw,320px);max-width:320px}
+#bins{width:auto;max-width:none}
+}
+
+/* ================= new viewer: run switcher, compare tab, dashboards ================= */
+.runsel{position:relative;display:flex;align-items:center;flex:none}
+.runsel i{position:absolute;left:10px;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px rgba(0,0,0,.25);pointer-events:none}
+.runsel select{height:34px;padding:0 10px 0 28px;font-weight:700;border:1.5px solid var(--line2);background:var(--panel);max-width:210px}
+.rb.hot{border-color:var(--accent);color:var(--accent)}
+.cmpgrid{display:grid;gap:10px}
+.cmpcard{border:1px solid var(--line);border-left:5px solid var(--rc);border-radius:14px;padding:10px 12px;background:var(--panel)}
+.cmpcard.here{background:var(--soft)}
+.cmph{display:flex;align-items:center;gap:8px;font-weight:750;font-size:12.5px;margin-bottom:6px}
+.cmph i{width:10px;height:10px;border-radius:50%;background:var(--rc)}
+.youare{margin-left:auto;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);border:1px solid var(--line2);border-radius:99px;padding:1px 8px}
+.cmpt{font-size:13px;line-height:1.5;margin:4px 0 8px;overflow-wrap:anywhere}
+.cmpm{font-size:12px;color:var(--muted);margin-bottom:4px}
+.cmpp{font-size:12.3px;line-height:1.45;border-left:3px solid var(--rc);padding:3px 8px;margin:5px 0;background:var(--soft);border-radius:0 8px 8px 0}
+table.cmptab{width:100%;border-collapse:collapse;font-size:12.3px;margin:2px 0 8px}
+table.cmptab td{padding:4px 2px;border-bottom:1px solid var(--line)} table.cmptab td:last-child{text-align:right;font-family:var(--mono);font-weight:700}
+.cmpgo{margin-top:2px}
+.cmpwait{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px;padding:6px 0}
+.cmpwait .sp{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--rc);animation:sp 1s linear infinite}
+table.cmpall{width:100%;border-collapse:collapse;font-size:12.3px}
+table.cmpall th{font-size:11px;text-align:right;padding:4px 3px;font-weight:750}
+table.cmpall td{padding:5px 3px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono)}
+table.cmpall td:first-child{text-align:left;font-family:inherit}
+table.cmpall td.best{color:var(--up);font-weight:800;background:var(--up-soft)}
+#dash{position:fixed;inset:0;z-index:210;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.58);padding:14px;backdrop-filter:blur(3px)}
+#dash.on{display:flex}
+.dbox{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);width:100%;max-width:1180px;height:min(900px,calc(100dvh - 28px));display:flex;flex-direction:column;min-height:0;overflow:hidden;animation:fadeUp .25s ease both}
+.dhead{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,var(--accent-soft),transparent)}
+.dlogo{width:26px;height:26px;border-radius:8px;background:conic-gradient(from 200deg,#1f5fbf,#e89a1c,#0f6b38,#1f5fbf)}
+.dhead h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.2px;flex:1}
+.dtabs{display:flex;gap:4px;padding:6px 14px 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;flex:none}
+.dtabs::-webkit-scrollbar{display:none}
+.dtabs button{border:0;background:none;padding:9px 13px 10px;font-weight:650;font-size:13px;color:var(--muted);cursor:pointer;border-bottom:2.5px solid transparent;white-space:nowrap}
+.dtabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.dbody{overflow:auto;padding:16px 18px 26px;min-height:0;flex:1}
+.dbody>*{animation:fadeUp .3s ease both}
+.dlead{font-size:13.5px;color:var(--muted);margin:0 0 14px;line-height:1.55;max-width:900px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:16px}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft);position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--kc,var(--accent))}
+.kpi .k{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.kpi .v{font:800 24px var(--mono);letter-spacing:-.5px;margin:4px 0 2px}
+.kpi .s{font-size:12px;color:var(--muted);line-height:1.4}
+.runcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:16px}
+.runcard{border:1px solid var(--line);border-top:5px solid var(--rc);border-radius:14px;padding:12px 14px;background:var(--panel)}
+.runcard h4{margin:0 0 4px;font-size:14px;display:flex;align-items:center;gap:8px}
+.runcard h4 i{width:11px;height:11px;border-radius:50%;background:var(--rc)}
+.runcard p{margin:4px 0;font-size:12.6px;color:var(--muted);line-height:1.5}
+.runcard .st{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;margin-top:4px;background:var(--soft2)}
+.verdict{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 14px;background:var(--soft)}
+.verdict h4{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.verdict p{margin:5px 0;font-size:13.3px;line-height:1.55}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:14px}
+.dcard{border:1px solid var(--line);border-radius:14px;padding:12px 14px 10px;background:var(--panel);min-width:0}
+.dcard h4{margin:0 0 2px;font-size:13.5px;font-weight:750}
+.dcard .sub{font-size:12px;color:var(--muted);margin-bottom:6px;line-height:1.45}
+.dcard svg{width:100%;height:auto;display:block}
+.dleg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin:4px 0 0}
+.dleg span{display:flex;align-items:center;gap:6px}
+.dleg i{width:12px;height:12px;border-radius:3px;border:1.5px solid #000}
+.tblwrap{overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:62vh}
+table.dt{border-collapse:collapse;width:100%;font-size:12.8px;min-width:720px}
+table.dt th{position:sticky;top:0;background:var(--soft2);text-align:left;padding:8px 10px;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);z-index:1;border-bottom:1px solid var(--line2)}
+table.dt td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.dt td.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+table.dt td.best{background:var(--up-soft);color:var(--up);font-weight:800}
+table.dt td.bad{color:var(--down);font-weight:700}
+table.dt tr.grp td{background:var(--soft);font-weight:800;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--accent)}
+.tsrc{font-size:11px;color:var(--dim);font-family:var(--mono)}
+.fbox{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.fbox input{flex:1 1 240px;height:36px;border-radius:10px;border:1.5px solid var(--line2);background:var(--panel);padding:0 12px;outline:none}
+.fbox input:focus{border-color:var(--accent)}
+.note{border-left:4px solid var(--base);background:var(--base-soft);border-radius:0 12px 12px 0;padding:10px 14px;margin:10px 0;font-size:13px;line-height:1.55}
+.note.bad{border-left-color:var(--down);background:var(--down-soft)}
+.note.good{border-left-color:var(--up);background:var(--up-soft)}
+.note b{font-variant-numeric:tabular-nums}
+.hm{overflow:auto}
+.hm table{border-collapse:separate;border-spacing:2px;font-size:11.5px}
+.hm td.c{width:30px;height:24px;border-radius:4px;text-align:center;font-weight:800;cursor:default;font-size:10px}
+.hm td.l{white-space:nowrap;padding-right:8px;font-weight:600;cursor:pointer;color:var(--text)}
+.hm td.l:hover{color:var(--accent);text-decoration:underline}
+.hm th{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:650;font-size:11px;padding:4px 0;color:var(--muted);height:110px;text-align:left}
+.hm th.sep,.hm td.sep{border-left:3px solid var(--text)}
+#dtip{position:fixed;z-index:400;pointer-events:none;background:#0f172a;color:#fff;font-size:12px;line-height:1.5;padding:8px 10px;border-radius:9px;opacity:0;transition:opacity .12s;max-width:340px;box-shadow:var(--shadow)}
+.pill2{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;background:var(--soft2);color:var(--muted)}
+@media (max-width:760px){
+  .dbox{height:calc(100dvh - 10px);border-radius:14px}
+  #dash{padding:5px}
+  .dbody{padding:12px 12px 22px}
+  .kpi .v{font-size:20px}
+  .runsel select{max-width:150px;font-size:12px}
+}
+/* phones: header in three rows: logo + run, search, tools */
+@media (orientation:portrait) and (max-width:1024px){
+  header{grid-template-columns:auto minmax(0,1fr)}
+  .runsel{grid-column:2;justify-self:start}
+  .runsel select{max-width:min(240px,62vw)}
+  .search{grid-column:1/-1;order:0}
+}
+@media (max-width:760px) and (orientation:landscape){ #app{grid-template-rows:auto auto minmax(0,1fr)} }
+</style>
+</head>
+<body>
+<div id="loading"><div><div class="sp"></div>Loading ROOTS: 81,535 nodes ...</div></div>
+<div id="app">
+<header>
+  <div class="brand"><div class="logo"><i></i></div><div><h1>ROOTS</h1><small id="sub">ICLR 2027 Research Atlas</small></div></div>
+  <label class="runsel" title="Choose which run of the tree you are looking at"><i id="runDot"></i><select id="runSel"></select></label>
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search papers, topics, #id" autocomplete="off" spellcheck="false">
+    <kbd id="kbd">/</kbd>
+    <div id="hits"></div>
+  </div>
+  <div class="tools">
+    <label class="field"><span>Color</span><select id="metric"></select></label>
+    <label class="field"><span>Bins</span><select id="bins"><option>5</option><option selected>7</option><option>9</option></select></label>
+    <div class="seg" id="layout"><button data-l="tree" class="on">Top-down</button><button data-l="radial">Radial</button></div>
+    <button class="resetbtn" id="resetBtn" title="Reset everything: close the panel, clear the selection and search, top-down layout, whole tree centred (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
+    <button class="iconbtn" id="focusBtn" title="Focus mode: fade everything except the suggestions (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></svg></button>
+    <button class="iconbtn" id="themeBtn" title="Light / dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    <button class="iconbtn" id="panelBtn" title="Show / hide the side panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
+  </div>
+</header>
+<nav id="resbar" aria-label="Guide, dashboards and report">
+  <button type="button" class="rb primary" id="guideBtn" data-guide title="How to use this tool (?)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>How to use</button>
+  <button type="button" class="rb hot" data-dash="exp" title="Baseline vs w_sem 0.5 vs level-aware: every number, chart and test"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Experiments</button>
+  <button type="button" class="rb" data-dash="conf" title="What the whole conference looks like: data, criticism, ratings, run times"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Conference insights</button>
+  <span class="rnote" id="runNote"></span>
+  <a class="rb paper" href="https://github.com/waqi786/roots/blob/main/report/ROOTS_progress_report.pdf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Progress report</a>
+  <a class="rb" href="https://github.com/waqi786/roots" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 3 .8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>GitHub</a>
+  </nav>
+<main>
+  <section id="stage">
+    <canvas id="cv"></canvas>
+    <div id="hint" class="float"><b>Click</b> a topic to zoom into its branch &nbsp;·&nbsp; <b>scroll</b> to zoom &nbsp;·&nbsp; <b>drag</b> to move &nbsp;·&nbsp; <b>0</b> / <b>Reset</b> whole tree &nbsp;·&nbsp; <b>/</b> search</div>
+    <div id="legend" class="float min"></div>
+    <div id="zoom" class="float">
+      <button id="zin" title="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button id="zout" title="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/></svg></button>
+      <button id="zfit" title="Show the whole tree at once (0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button id="zbars" class="mbtn" title="Hide / show the top bars (more room for the tree)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg></button>
+      <button id="zfs" class="mbtn" title="Full screen + landscape"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M7 12h10M14 9l3 3-3 3"/></svg></button>
+      <button id="zsel" title="Frame the selected node and its suggestions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+    </div>
+    <div id="mini" class="float"><canvas id="mc"></canvas></div>
+    <div id="tip"></div>
+    <div id="toast"></div>
+  </section>
+  <aside id="panel"><div id="grip" title="Drag to resize"></div><div class="inner"><div id="sprog"></div>
+    <div class="ph" id="ph"></div>
+    <div class="pb" id="pb"></div>
+    <div class="pf">
+      <label class="sw"><input type="checkbox" id="optRings" checked><i></i>Rings on tree</label>
+      <label class="sw"><input type="checkbox" id="optLinks" checked><i></i>Suggestion links</label>
+      <label class="sw"><input type="checkbox" id="optFocus"><i></i>Focus mode</label>
+    </div>
+  </div></aside>
+</main>
+</div>
+
+<div id="guide" role="dialog" aria-modal="true" aria-labelledby="gtitle" aria-hidden="true">
+  <div class="gbox">
+    <div class="ghead"><h2 id="gtitle">How to use ROOTS, the ICLR 2027 Research Atlas</h2><button type="button" class="iconbtn" data-close title="Close (Esc)" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="gbody">
+      <h3>What is this?</h3>
+      <p>A map of every reviewed ICLR 2027 submission (40,768 papers). Papers are paired step by step into a tree of research topics: broad areas at the top, narrower subtopics below, single papers at the bottom. Every topic has a description that was checked to be true for both of its parts. Colours show the measure chosen in <b>Color</b>: review scores, withdrawals, rebuttal activity, description quality, or how often reviewers raise each kind of criticism or praise.</p>
+      <h3>Move around</h3>
+      <ul>
+        <li><b>Drag</b> to move the map. <b>Scroll</b> or use the <b>+ / &minus;</b> buttons to zoom. On a phone or tablet, drag with one finger and use the zoom buttons.</li>
+        <li>Use <b>Reset</b> (or <kbd>R</kbd>) to see the whole tree again.</li>
+        <li>Switch between <b>Top-down</b> and <b>Radial</b> layouts, and change the colour measure with <b>Color</b> and <b>Bins</b>.</li>
+      </ul>
+      <h3>Explore topics, subtopics and papers</h3>
+      <ul>
+        <li><b>Topics:</b> click a topic circle to zoom into its branch. The side panel shows its description, the path from the root and its children.</li>
+        <li><b>Papers:</b> the small nodes at the bottom (outer ring in the radial layout) are single papers. Click one, then press <b>Open original paper</b> to read it on OpenReview.</li>
+        <li><b>Search:</b> type a title, keyword or <kbd>#id</kbd> in the search box (press <kbd>/</kbd>).</li>
+      </ul>
+      <h3>Three runs, one viewer</h3>
+      <ul>
+        <li>Use the <b>run switcher</b> next to the logo: <b>Baseline</b> (w_sem 0.75), <b>w_sem 0.5</b> (a new tree with equal meaning and keyword weight) or the <b>Level-aware</b> prompt (same tree as the baseline, more general text higher up). The selected paper or topic follows you to the new run.</li>
+        <li>The <b>Compare</b> tab in the side panel shows the matching topic in the other runs: same node when the tree is shared, otherwise the topic at the same level that shares the most papers (with its overlap).</li>
+        <li><b>Experiments</b> opens every comparison number, per-level chart and significance test. <b>Conference insights</b> shows the data, what costs review points, fixable vs fatal criticism, a critique heatmap and the run times. All numbers come from the files in the GitHub repository.</li>
+      </ul>
+      <h3>Suggestions</h3>
+      <ul>
+        <li>The <b>Suggestions</b> tab lists nearby topics (3 to 9 steps away on the tree) whose description is very similar to the selected paper or topic, and whose papers received higher or lower mean ratings, plus the most similar papers.</li>
+        <li>Colour the tree by a criticism (for example limited novelty or missing baselines) to see where reviewers raise it most often.</li>
+      </ul>
+      <div class="glinks"><a class="rb primary paper" href="https://github.com/waqi786/roots/blob/main/report/ROOTS_progress_report.pdf" target="_blank" rel="noopener noreferrer">Read the progress report (PDF)</a></div>
+    </div>
+  </div>
+</div>
+
+<div id="dash" role="dialog" aria-modal="true" aria-labelledby="dtitle" aria-hidden="true">
+  <div class="dbox">
+    <div class="dhead"><div class="dlogo"></div><h2 id="dtitle">Experiments</h2>
+      <button type="button" class="iconbtn" data-dclose title="Close (Esc)" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="dtabs" id="dtabs"></div>
+    <div class="dbody" id="dbody"></div>
+  </div>
+</div>
+<div id="dtip"></div>
+__BLOBS__
+<script>
+let DATA = null;
+const RUN_IDS = ["baseline", "w_sem_0.5", "level_aware"];
+const RUN_NAME = {"baseline": "Baseline (w_sem 0.75)", "w_sem_0.5": "w_sem 0.5", "level_aware": "Level-aware prompt"};
+const RUN_COL = {"baseline": "#1f5fbf", "w_sem_0.5": "#e89a1c", "level_aware": "#0f6b38"};
+let RUN = "baseline";
+try { const u = new URLSearchParams(location.search).get("run"); if (RUN_IDS.includes(u)) RUN = u; else { const s = localStorage.getItem("roots-run"); if (RUN_IDS.includes(s)) RUN = s; } } catch (e) {}
+async function unblob(id) {
+  const el = document.getElementById(id); const b64 = el.textContent.trim();
+  let blob;
+  try { blob = await (await fetch("data:application/octet-stream;base64," + b64)).blob(); }
+  catch (_) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); blob = new Blob([u]); }
+  return JSON.parse(await new Response(blob.stream().pipeThrough(new DecompressionStream("gzip"))).text());
+}
+window.ROOTS_OTHER = {};                    // other runs, decoded only when the Compare tab needs them
+window.ROOTS_RUN = async function (r) {
+  if (r === RUN) return null;
+  if (!window.ROOTS_OTHER[r]) window.ROOTS_OTHER[r] = unblob("blob-" + r).then(x => ({par: x.par, label: x.label, np: x.np,
+    sc: {avg_rating: x.sc.avg_rating, entail_min: x.sc.entail_min, faithfulness: x.sc.faithfulness, outsider_fit: x.sc.outsider_fit, specificity_gap: x.sc.specificity_gap}}));
+  return window.ROOTS_OTHER[r];
+};
+(async function () {
+  try {
+    document.querySelector("#loading>div").lastChild.textContent = "Loading ROOTS (" + RUN_NAME[RUN] + "): 81,535 nodes ...";
+    const [sh, ru, ex] = await Promise.all([unblob("blob-shared"), unblob("blob-" + RUN), unblob("blob-extra")]);
+    const n = sh.leaf_label.length, M = ru.par.length;
+    const sc = {};
+    for (const k of Object.keys(ru.sc)) sc[k] = (ru.sc_full && ru.sc_full.includes(k)) ? ru.sc[k] : sh.leaf_sc[k].concat(ru.sc[k]);
+    const id = new Array(M); for (let i = 0; i < M; i++) id[i] = i;
+    DATA = {meta: ru.meta, id, par: ru.par, lev: ru.lev, np: ru.np, label: sh.leaf_label.concat(ru.label), text: sh.leaf_text.concat(ru.text), sc, sug: ru.sug};
+    window.CMP = sh.cmp || {}; window.EXTRA = ex; window.ROOTS_N = n;
+    START();
+  } catch (e) {
+    document.getElementById("loading").innerHTML = "<div style='max-width:520px;text-align:center'>Could not load the viewer (" + String(e) + ").<br>Please open this file in a recent Chrome, Edge, Safari or Firefox.</div>";
+  }
+})();
+function START() {
+(function () {
+"use strict";
+const $ = id => document.getElementById(id);
+const D = DATA, M = D.meta, N = D.id.length;
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f3 = x => (typeof x === "number" && isFinite(x)) ? x.toFixed(3) : "n/a";
+const sgn = x => (x > 0 ? "+" : "") + x.toFixed(3);
+const cut = (s, n) => { s = String(s || ""); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+// original-paper links: leaf nodes only, ids come from the OpenReview metadata supplied with the project
+const CMP = window.CMP || {};
+const paperId = i => (CMP.ids && i >= 0 && i < CMP.ids.length && kids[i] && kids[i].length === 0) ? CMP.ids[i] : "";
+const paperUrl = i => { const id = paperId(i); return id ? CMP.openreview + encodeURIComponent(id) : ""; };
+const paperPdf = i => { const id = paperId(i); return id ? CMP.openreviewPdf + encodeURIComponent(id) : ""; };
+const titleHTML = (i, n) => { const t = esc(n ? cut(D.label[i], n) : D.label[i]), u = paperUrl(i);
+  return u ? `<a class="plink" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="Open the original paper (OpenReview)">${t}</a>` : t; };
+const topicPapers = (i, max) => { const out = [], st = [i];
+  while (st.length && out.length < max) { const v = st.pop(), k = kids[v]; if (!k.length) { out.push(v); continue; } for (let j = k.length - 1; j >= 0; j--) st.push(k[j]); }
+  return out; };
+const papersListHTML = i => { const MAX = 40, list = topicPapers(i, MAX), n = D.np[i];
+  return `<div class="sec n" id="papersList">Papers in this topic (${n})</div>`
+    + `<div class="rn2">Click a paper title to open the original paper. Click the rest of a row to select that paper on the tree.</div>`
+    + list.map(c => `<div class="kid" data-i="${c}" data-open="${c}"><i style="background:${nodeColor[c] || cssv("--missing")}"></i><span>${titleHTML(c)}</span>`
+      + (paperUrl(c) ? `<a class="plink2" href="${esc(paperUrl(c))}" target="_blank" rel="noopener noreferrer" title="Open the original paper (OpenReview)">&#8599;</a>` : "") + `</div>`).join("")
+    + (n > list.length ? `<div class="rn2">Showing ${list.length} of ${n} papers. Click a subtopic on the tree (or in Children below) to narrow down.</div>` : ""); };
+const resBlock = () => `<div class="resblock"><div class="rhd">Guide</div><div class="rbtns"><button type="button" class="rb" data-guide>How to use this tool</button>`
+    + `<button type="button" class="rb" data-dash="exp">Experiments dashboard</button><button type="button" class="rb" data-dash="conf">Conference insights</button><a class="rb paper" href="https://github.com/waqi786/roots/blob/main/report/ROOTS_progress_report.pdf" target="_blank" rel="noopener noreferrer">Progress report</a></div></div>`;
+/* ======================= tree structure ======================= */
+const par = Int32Array.from(D.par), kids = Array.from({length: N}, () => []);
+let root = 0; for (let i = 0; i < N; i++) par[i] < 0 ? (root = i) : kids[par[i]].push(i);
+const depth = new Int32Array(N), order = [];
+{ const st = [root]; while (st.length) { const v = st.pop(); order.push(v); const ch = kids[v]; for (let k = ch.length - 1; k >= 0; k--) { depth[ch[k]] = depth[v] + 1; st.push(ch[k]); } } }
+const subtree = new Int32Array(N).fill(1);
+for (let k = order.length - 1; k >= 0; k--) { const v = order[k]; if (par[v] >= 0) subtree[par[v]] += subtree[v]; }
+if (D.lev) { let Lm = 0; for (let i = 0; i < N; i++) if (D.lev[i] > Lm) Lm = D.lev[i]; for (let i = 0; i < N; i++) depth[i] = Lm - D.lev[i]; }  // rows = merge levels: every paper on the bottom row
+let leaves = 0, maxDepth = 0; for (let i = 0; i < N; i++) { if (!kids[i].length) leaves++; if (depth[i] > maxDepth) maxDepth = depth[i]; }
+const isPaper = i => kids[i].length === 0;
+const idIndex = new Map(); for (let i = 0; i < N; i++) idIndex.set(String(D.id[i]), i);
+
+/* ======================= layouts (world coordinates) ======================= */
+const LEAF_GAP = 22;            // px between neighbouring papers at the normal (home) zoom
+const LABEL_ROOM = 40;          // small bottom margin under the leaves
+const SHOW_LEAF_TITLES = false; // paper titles appear on hover and in the side panel
+const LAY = { radial: {x: new Float32Array(N), y: new Float32Array(N)}, tree: {x: new Float32Array(N), y: new Float32Array(N)} };
+{
+  const slot = new Float64Array(N); let c = 0;
+  for (const v of order) if (!kids[v].length) slot[v] = c++;
+  for (let k = order.length - 1; k >= 0; k--) { const v = order[k], ch = kids[v]; if (ch.length) slot[v] = (slot[ch[0]] + slot[ch[ch.length - 1]]) / 2; }
+  const GAP = 9, outerR = Math.max(300, leaves * GAP / (2 * Math.PI));
+  // Top-down: every paper (leaf) gets LEAF_GAP px at the normal zoom, so leaves are easy to click.
+  // The tree is wider than the screen on purpose; move sideways by dragging, Shift+scroll or the arrow keys.
+  for (let i = 0; i < N; i++) {
+    const t = depth[i] / maxDepth, r = outerR * Math.pow(t, 0.85);        // outer rings get more room
+    const a = 2 * Math.PI * (slot[i] + 0.5) / leaves - Math.PI / 2;
+    LAY.radial.x[i] = Math.cos(a) * r; LAY.radial.y[i] = Math.sin(a) * r;
+    LAY.tree.x[i] = (slot[i] + 0.5) * LEAF_GAP;
+  }
+}
+let TREE_TOP = 60, TREE_BOTTOM = 600;
+function layoutTreeY(h) {           // top-down: the whole tree fits the page with a laptop-like (wide) shape
+  let w = window.innerWidth; try { if (W > 0) w = W; } catch (_) {}
+  const lp = w < 600 ? 18 : 40;
+  const tall = h > w * 0.8;                               // portrait phone / tablet: keep the laptop proportions
+  if (tall) {
+    const avail = h - 56, treeH = Math.max(8 * maxDepth, Math.min(avail - 60, (w - 2 * lp) * 0.62));
+    const lg = Math.max(8, treeH / Math.max(1, maxDepth));
+    for (let i = 0; i < N; i++) LAY.tree.y[i] = depth[i] * lg;
+    TREE_TOP = Math.max(50, (avail - maxDepth * lg) / 2 + 12); TREE_BOTTOM = TREE_TOP + maxDepth * lg; return;
+  }
+  const zb = window.matchMedia("(orientation: portrait) and (max-width: 1024px)").matches;   // zoom bar sits at the bottom
+  const hh = zb ? h - 68 : h;
+  const pad = hh < 520 ? 44 : 120, lg = Math.max(8, Math.min(64, (hh - pad) / Math.max(1, maxDepth)));
+  for (let i = 0; i < N; i++) LAY.tree.y[i] = depth[i] * lg;
+  TREE_TOP = Math.max(zb ? 46 : hh < 520 ? 22 : 30, (hh - maxDepth * lg) / 2); TREE_BOTTOM = TREE_TOP + maxDepth * lg;
+}
+
+layoutTreeY(window.innerHeight ? window.innerHeight - 60 : 800);
+const X = Float32Array.from(LAY.tree.x), Y = Float32Array.from(LAY.tree.y);
+const worldR = new Float32Array(N); for (let i = 0; i < N; i++) worldR[i] = isPaper(i) ? 6.5 : 6 + Math.log2(subtree[i]) * 1.1;
+
+/* ======================= state ======================= */
+const SCORE_LABELS = (M.labels || {});
+const KEYS = Object.keys(D.sc);
+const S = { layout: "tree", metric: M.score_field in D.sc ? M.score_field : KEYS[0], bins: 7, off: new Set(),
+  sel: -1, hover: -1, hot: -1, rings: [], flashes: new Map(), focus: false, showRings: true, showLinks: true, tab: "sug",
+  lc: 0, lm: 1, lz: 1, pin: false, mx: null, my: null };   // magnifier: centre (world x), current magnification, strength, pinned
+const view = { k: 1, x: 0, y: 0 };
+let W = 0, H = 0, dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+let sceneDirty = true, overlayDirty = true, miniDirty = true;
+const cv = $("cv"), ctx = cv.getContext("2d");
+const scene = document.createElement("canvas"), sctx = scene.getContext("2d");
+let css = {}; const cssv = n => css[n] || (css[n] = getComputedStyle(document.documentElement).getPropertyValue(n).trim());
+
+/* ======================= colours (quantile bins) ======================= */
+const RAMP9 = ["#c2262f","#e4572e","#f3913d","#f8c55a","#e6e06b","#b4d66a","#74c46b","#3aa660","#13804e"];
+let bin = new Int8Array(N), binInfo = [], binColor = [], nodeColor = new Array(N);
+function valOf(i, k) { const v = D.sc[k][i]; return (typeof v === "number" && isFinite(v)) ? v : null; }
+function computeBins() {
+  const k = S.metric, vals = [];
+  for (let i = 0; i < N; i++) { const v = valOf(i, k); if (v !== null) vals.push(v); }
+  vals.sort((a, b) => a - b);
+  const th = [];
+  for (let j = 1; j < S.bins; j++) { const t = vals[Math.floor(j * vals.length / S.bins)]; if (t !== undefined && t > vals[0] && (!th.length || t > th[th.length - 1])) th.push(t); }
+  const nb = vals.length ? th.length + 1 : 0, rev = k.startsWith("var_") || (M.reverse || []).includes(k);
+  binColor = Array.from({length: nb}, (_, b) => { const p = nb === 1 ? 4 : Math.round(b * 8 / (nb - 1)); return RAMP9[rev ? 8 - p : p]; });
+  binInfo = Array.from({length: nb}, () => ({min: Infinity, max: -Infinity, n: 0})); let missing = 0;
+  for (let i = 0; i < N; i++) {
+    const v = valOf(i, k); if (v === null) { bin[i] = -1; missing++; continue; }
+    let lo = 0, hi = th.length; while (lo < hi) { const m = (lo + hi) >> 1; if (th[m] <= v) lo = m + 1; else hi = m; }
+    bin[i] = lo; const b = binInfo[lo]; b.n++; if (v < b.min) b.min = v; if (v > b.max) b.max = v;
+  }
+  binInfo.missing = missing; S.off.clear();
+  for (let i = 0; i < N; i++) nodeColor[i] = bin[i] < 0 ? null : binColor[bin[i]];
+  renderLegend(); sceneDirty = miniDirty = true;
+}
+function renderLegend() {
+  const lab = SCORE_LABELS[S.metric] || S.metric, el = $("legend"), min = el.classList.contains("min");
+  let h = `<h4 id="lgT">${esc(lab)} <span>${min ? "show" : "hide"}</span></h4><div class="sub">Quantile bins · click a bin to isolate it</div><div class="rows">`;
+  binInfo.forEach((b, j) => { h += `<div class="lrow ${S.off.size && !S.off.has(j) ? "off" : ""}" data-b="${j}"><i style="background:${binColor[j]}"></i><span>${b.min.toFixed(2)} – ${b.max.toFixed(2)}</span><b>${b.n.toLocaleString()}</b></div>`; });
+  if (binInfo.missing) h += `<div class="lrow" style="cursor:default"><i style="background:${cssv("--missing")}"></i><span>no score</span><b>${binInfo.missing.toLocaleString()}</b></div>`;
+  el.innerHTML = h + "</div>";
+  $("lgT").onclick = () => { el.classList.toggle("min"); renderLegend(); };
+  el.querySelectorAll("[data-b]").forEach(n => n.onclick = () => { const b = +n.dataset.b; S.off.has(b) ? S.off.delete(b) : S.off.add(b); renderLegend(); sceneDirty = miniDirty = true; });
+}
+
+/* ======================= view helpers ======================= */
+const KY = () => S.layout === "tree" ? 1 : view.k;     // top-down: zoom is horizontal only, every level stays visible
+const TOP = 70;                                        // (radial mode only)
+/* top-down magnifier lens: the whole tree stays on screen; inside the lens leaves are LEAF_GAP px apart */
+const LENS_FRAC = 0.17; let LPAD = 40;
+let TX0 = Infinity, TX1 = -Infinity; for (let i = 0; i < N; i++) { const x = LAY.tree.x[i]; if (x < TX0) TX0 = x; if (x > TX1) TX1 = x; }
+let LP = null, LPkey = "";
+function lens() {
+  const key = S.lc + "," + S.lm + "," + W;
+  if (LP && key === LPkey) return LP;
+  const b = (W - 2 * LPAD) / Math.max(1, TX1 - TX0), M = Math.max(1, S.lm);
+  const c = S.lc;
+  const p = Math.max(LPAD, Math.min(W - LPAD, LPAD + (c - TX0) * b));
+  const hi = LENS_FRAC * W / M;
+  const lIn = Math.max(LPAD, p - hi), rIn = Math.min(W - LPAD, p + hi);
+  const q = Math.max(LPAD + (p - lIn) * M, Math.min(W - LPAD - (rIn - p) * M, p));
+  const lOut = q - (p - lIn) * M, rOut = q + (rIn - p) * M;
+  const sl = lIn - LPAD > 1e-6 ? (lOut - LPAD) / (lIn - LPAD) : 1;
+  const sr = W - LPAD - rIn > 1e-6 ? (W - LPAD - rOut) / (W - LPAD - rIn) : 1;
+  LPkey = key; LP = {b, M, p, q, lIn, rIn, lOut, rOut, sl, sr};
+  return LP;
+}
+function lensMap(x) {
+  const L = lens(), u = LPAD + (x - TX0) * L.b;
+  if (u < L.lIn) return LPAD + (u - LPAD) * L.sl;
+  if (u > L.rIn) return L.rOut + (u - L.rIn) * L.sr;
+  return L.q + (u - L.p) * L.M;
+}
+function lensScale(x) {
+  const L = lens(), u = LPAD + (x - TX0) * L.b;
+  return L.b * (u < L.lIn ? L.sl : u > L.rIn ? L.sr : L.M);
+}
+function lensInverse(px) {
+  const L = lens(); let u;
+  if (px < L.lOut) u = LPAD + (px - LPAD) / Math.max(1e-9, L.sl);
+  else if (px > L.rOut) u = L.rIn + (px - L.rOut) / Math.max(1e-9, L.sr);
+  else u = L.p + (px - L.q) / L.M;
+  return TX0 + (u - LPAD) / L.b;
+}
+const LENS = () => false;                           // magnifier removed
+const SC = i => LENS() ? lensScale(X[i]) : view.k;
+const sx = i => LENS() ? lensMap(X[i]) : X[i] * view.k + view.x, sy = i => S.layout === "tree" ? Y[i] + TREE_TOP : Y[i] * view.k + view.y;
+const rScreen = i => Math.max(isPaper(i) ? 2.6 : 4.6, Math.min(isPaper(i) ? 12 : 14, worldR[i] * SC(i)));
+function fitView(pad) {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (let i = 0; i < N; i++) { if (X[i] < x0) x0 = X[i]; if (X[i] > x1) x1 = X[i]; if (Y[i] < y0) y0 = Y[i]; if (Y[i] > y1) y1 = Y[i]; }
+  pad = pad == null ? 50 : pad;
+  if (S.layout === "tree") { const k = (W - 2 * LPAD) / Math.max(1, TX1 - TX0); return { k, x: W / 2 - (TX0 + TX1) / 2 * k, y: TOP - Y[root] }; }
+  const k = Math.min((W - 2 * pad) / Math.max(1, x1 - x0), (H - 2 * pad) / Math.max(1, y1 - y0));
+  return { k, x: W / 2 - (x0 + x1) / 2 * k, y: H / 2 - (y0 + y1) / 2 * k };
+}
+function homeView() {
+  return fitView();
+}              // whole tree on desktop; readable root view on phones
+/* subtree extent (leaves are contiguous) -> zoom a branch to fill the page */
+const XMIN = new Float32Array(N), XMAX = new Float32Array(N);
+for (let k = order.length - 1; k >= 0; k--) {
+  const v = order[k];
+  if (!kids[v].length) { XMIN[v] = XMAX[v] = LAY.tree.x[v]; continue; }
+  XMIN[v] = Infinity; XMAX[v] = -Infinity;
+  for (const c of kids[v]) { if (XMIN[c] < XMIN[v]) XMIN[v] = XMIN[c]; if (XMAX[c] > XMAX[v]) XMAX[v] = XMAX[c]; }
+}
+const fitK = () => (W - 2 * LPAD) / Math.max(1, TX1 - TX0);
+function zoomToNode(i) {
+  if (S.layout !== "tree" || i < 0) return;
+  // On phones, keep the tree at its current scale when a node is tapped.
+  // Centre the chosen branch without zooming so the surrounding tree remains legible.
+  let k, cx;
+  if (isPaper(i)) { k = Math.max(view.k, 1.4); cx = X[i]; }                       // papers ~30 px apart
+  else { const w = XMAX[i] - XMIN[i] + LEAF_GAP, pd = Math.min(90, W * 0.08); k = Math.min(3, (W - 2 * pd) / w); cx = (XMIN[i] + XMAX[i]) / 2; }
+  k = Math.max(k, fitK());
+  animateView({k, x: W / 2 - cx * k, y: view.y}, 750);
+}
+let anim = 0;
+function animateView(t, ms) {
+  ms = ms || 700; const s = {...view}, t0 = performance.now(); cancelAnimationFrame(anim);
+  const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+  const step = now => {
+    const u = Math.min(1, (now - t0) / ms), e = ease(u);
+    const lk = Math.exp(Math.log(s.k) + (Math.log(t.k) - Math.log(s.k)) * e);
+    const cs = {x: (W / 2 - s.x) / s.k, y: (H / 2 - s.y) / s.k}, ct = {x: (W / 2 - t.x) / t.k, y: (H / 2 - t.y) / t.k};
+    view.k = lk; view.x = W / 2 - (cs.x + (ct.x - cs.x) * e) * lk;
+    view.y = S.layout === "tree" ? s.y + (t.y - s.y) * e : H / 2 - (cs.y + (ct.y - cs.y) * e) * lk;
+    sceneDirty = true; if (u < 1) anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+}
+function flyTo(i, zoom) {
+  if (LENS()) { S.lc = X[i]; S.pin = true; return; }     // tree stays put; the magnifier goes to the node
+  const k = zoom ? Math.max(view.k, Math.min(4, 14 / worldR[i])) : view.k;
+  animateView({k, x: W / 2 - X[i] * k, y: S.layout === "tree" ? TOP - Y[root] : H / 2 - Y[i] * k});
+}
+function fitRings() {                                      // frame the selection and all its suggestions
+  if (S.sel < 0) return;
+  if (S.layout === "tree") { zoomToNode(S.sel); return; }
+  const ids = S.rings.length ? S.rings.map(r => r.i) : [S.sel];
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const i of ids) { x0 = Math.min(x0, X[i]); x1 = Math.max(x1, X[i]); y0 = Math.min(y0, Y[i]); y1 = Math.max(y1, Y[i]); }
+  const padX = Math.min(260, W * 0.15), padY = Math.min(130, H * 0.15);                          // keep clear of the legend and minimap
+  const tree = S.layout === "tree";
+  const fitK = Math.min(1.6, (W - 2 * padX) / Math.max(1e-6, x1 - x0), tree ? Infinity : (H - 2 * padY) / Math.max(1e-6, y1 - y0));
+  const minK = tree ? 0.55 : 0;                          // keep leaves clickable; far suggestions get edge arrows
+  const k = tree ? Math.max(view.k, 1) : Math.max(fitK, minK), cx = tree ? X[S.sel] : (fitK >= minK ? (x0 + x1) / 2 : X[S.sel]);
+  animateView({k, x: W / 2 - cx * k, y: tree ? TOP - Y[root] : H / 2 - (fitK >= minK ? (y0 + y1) / 2 : Y[S.sel]) * k}, 800);
+}
+function zoomBy(f, cx, cy) {
+  if (LENS()) { S.lz = Math.max(0.3, Math.min(3, S.lz * f)); return; }   // stronger / weaker magnifier
+  cx = cx == null ? W / 2 : cx; cy = cy == null ? H / 2 : cy;
+  const k = Math.max(1e-4, Math.min(40, view.k * f));
+  animateView({k, x: cx - (cx - view.x) * (k / view.k), y: S.layout === "tree" ? view.y : cy - (cy - view.y) * (k / view.k)}, 260);
+}
+function underFloat(x, y) {
+  const st = cv.getBoundingClientRect();
+  for (const id of ["legend", "mini", "zoom", "hint"]) {
+    const el = $(id); if (!el || el.offsetParent === null || (id === "hint" && el.style.opacity === "0")) continue;
+    const r = el.getBoundingClientRect(), L = r.left - st.left - 18, T = r.top - st.top - 18;
+    if (x > L && x < L + r.width + 36 && y > T && y < T + r.height + 36) return true;
+  }
+  return false;
+}
+function hidden(i) { if (LENS()) return false; const x = sx(i), y = sy(i), m = 60; return x < m || y < m || x > W - m || y > H - m || underFloat(x, y); }
+
+/* ======================= scene (cached; redrawn only when the view changes) ======================= */
+function linkPath(c, p, q) {
+  const x0 = sx(p), y0 = sy(p), x1 = sx(q), y1 = sy(q);
+  c.moveTo(x0, y0);
+  if (S.layout === "tree") { const my = (y0 + y1) / 2; c.bezierCurveTo(x0, my, x1, my, x1, y1); }
+  else {
+    const r0 = Math.hypot(X[p], Y[p]), r1 = Math.hypot(X[q], Y[q]), rm = (r0 + r1) / 2;
+    const a1 = Math.atan2(Y[q], X[q]), a0 = r0 < 1e-6 ? a1 : Math.atan2(Y[p], X[p]);
+    c.bezierCurveTo(Math.cos(a0) * rm * view.k + view.x, Math.sin(a0) * rm * view.k + view.y, Math.cos(a1) * rm * view.k + view.x, Math.sin(a1) * rm * view.k + view.y, x1, y1);
+  }
+}
+const ringSet = new Set();
+function isActive(i) { return (!S.off.size || S.off.has(bin[i])) && (!S.focus || S.sel < 0 || ringSet.has(i)); }
+function renderScene() {
+  if (scene.width !== cv.width || scene.height !== cv.height) { scene.width = cv.width; scene.height = cv.height; }
+  const c = sctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const pad = 30, filtering = S.off.size > 0 || (S.focus && S.sel >= 0);
+  const vis = i => { const x = sx(i), y = sy(i); return x > -pad && x < W + pad && y > -pad && y < H + pad; };
+  // links
+  c.lineWidth = Math.max(1.1, Math.min(2.6, view.k * 1.4)); c.strokeStyle = filtering ? cssv("--link-faint") : cssv("--link"); c.beginPath();
+  for (let i = 0; i < N; i++) {
+    const p = par[i]; if (p < 0) continue;
+    const x0 = sx(p), x1 = sx(i), y0 = sy(p), y1 = sy(i);
+    if (Math.max(x0, x1) < -pad || Math.min(x0, x1) > W + pad || Math.max(y0, y1) < -pad || Math.min(y0, y1) > H + pad) continue;
+    linkPath(c, p, i);
+  }
+  c.stroke();
+  // nodes grouped by colour (one path per colour = fast)
+  const groups = new Map(), dim = [];
+  for (let i = 0; i < N; i++) {
+    if (!vis(i)) continue;
+    if (filtering && !isActive(i)) { dim.push(i); continue; }
+    const col = nodeColor[i] || cssv("--missing"); let g = groups.get(col); if (!g) groups.set(col, g = []); g.push(i);
+  }
+  if (dim.length) { c.globalAlpha = .16; c.fillStyle = cssv("--missing"); c.beginPath(); for (const i of dim) { const r = rScreen(i); c.moveTo(sx(i) + r, sy(i)); c.arc(sx(i), sy(i), r, 0, 7); } c.fill(); c.globalAlpha = 1; }
+  const halo = !LENS() && view.k > 0.6;             // outline only when nodes do not overlap
+  if (LENS() && lens().M > 1.5) {                    // soft band that shows where the magnifier is
+    const L = lens(); c.fillStyle = hexA(cssv("--accent"), .05); c.fillRect(L.lOut, 0, L.rOut - L.lOut, H);
+    c.strokeStyle = hexA(cssv("--accent"), .3); c.setLineDash([4, 6]); c.lineWidth = 1; c.beginPath();
+    c.moveTo(L.lOut, 0); c.lineTo(L.lOut, H); c.moveTo(L.rOut, 0); c.lineTo(L.rOut, H); c.stroke(); c.setLineDash([]);
+  }
+  for (const [col, list] of groups) {
+    c.fillStyle = col; c.beginPath();
+    for (const i of list) { const r = rScreen(i); c.moveTo(sx(i) + r, sy(i)); c.arc(sx(i), sy(i), r, 0, 7); }
+    c.fill(); if (halo) { c.strokeStyle = cssv("--stage"); c.lineWidth = 1; c.stroke(); }
+  }
+  // labels (largest branches first, no overlaps)
+  c.font = "500 12px Inter, Segoe UI, system-ui, sans-serif"; c.textBaseline = "middle"; c.lineJoin = "round";
+  const cand = [];
+  for (let i = 0; i < N; i++) if (vis(i) && (!filtering || isActive(i)) && !(S.layout === "tree" && isPaper(i)) && rScreen(i) * (isPaper(i) ? 2.2 : 1) >= 7 && (S.layout !== "tree" || LEAF_GAP * SC(i) * (subtree[i] + 1) / 2 >= 300)) cand.push(i);
+  cand.sort((a, b) => subtree[b] - subtree[a]);
+  const placed = [];
+  for (const i of cand.slice(0, 600)) {
+    if (placed.length > 160) break;
+    const t = cut(D.label[i], 48), x = sx(i) + rScreen(i) + 6, y = sy(i), w = c.measureText(t).width;
+    if (placed.some(b => x < b.x + b.w + 8 && x + w + 8 > b.x && Math.abs(y - b.y) < 16)) continue;
+    placed.push({x, y, w}); c.strokeStyle = cssv("--halo"); c.lineWidth = 4; c.strokeText(t, x, y);
+    c.fillStyle = cssv("--text"); c.fillText(t, x, y);
+  }
+  if (SHOW_LEAF_TITLES && S.layout === "tree" && view.k * LEAF_GAP >= 13) {        // one vertical title per paper, no overlaps
+    c.font = "500 11px Inter, Segoe UI, system-ui, sans-serif"; c.textBaseline = "middle";
+    for (let i = 0; i < N; i++) {
+      if (!isPaper(i) || !vis(i) || (filtering && !isActive(i))) continue;
+      const t = cut(D.label[i], 36);
+      c.save(); c.translate(sx(i), sy(i) + rScreen(i) + 6); c.rotate(Math.PI / 2);
+      c.strokeStyle = cssv("--halo"); c.lineWidth = 3; c.strokeText(t, 0, 0);
+      c.fillStyle = cssv("--muted"); c.fillText(t, 0, 0); c.restore();
+    }
+  }
+}
+
+/* ======================= overlay: path, suggestion links, rings ======================= */
+const RSTYLE = {
+  sel:  {c: "--accent", w: 5,   pad: 8,  min: 15},
+  up:   {c: "--up",     w: 5,   pad: 9,  min: 14, pulse: true, badge: true},
+  down: {c: "--down",   w: 5,   pad: 9,  min: 14, pulse: true, badge: true},
+  rel:  {c: "--rel",    w: 3.6, pad: 6,  min: 11, dash: [7, 5]}
+};
+const ORDER = {rel: 0, down: 1, up: 2, sel: 3};
+let arrowHits = [];
+function circle(c, x, y, r) { c.beginPath(); c.arc(x, y, Math.max(1, r), 0, Math.PI * 2); }
+function hexA(hex, a) { if (hex.startsWith("#")) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; } return hex; }
+function drawOverlay(t) {
+  const c = ctx; arrowHits = [];
+  if (S.sel >= 0) {
+    // path from root to the selection
+    c.strokeStyle = cssv("--accent"); c.lineWidth = 2.6; c.globalAlpha = .9; c.beginPath();
+    for (let v = S.sel; par[v] >= 0; v = par[v]) linkPath(c, par[v], v);
+    c.stroke(); c.globalAlpha = 1;
+    // curved suggestion links from the selection to every ring
+    if (S.showLinks && S.showRings) {
+      const x0 = sx(S.sel), y0 = sy(S.sel);
+      for (const rg of S.rings) {
+        if (rg.cls === "sel") continue;
+        const x1 = sx(rg.i), y1 = sy(rg.i), mx = (x0 + x1) / 2, my = (y0 + y1) / 2, dx = x1 - x0, dy = y1 - y0;
+        const col = cssv(RSTYLE[rg.cls].c);
+        c.strokeStyle = hexA(col, rg.cls === "rel" ? .45 : .7); c.lineWidth = rg.cls === "rel" ? 1.6 : 2.2;
+        c.setLineDash([6, 6]); c.lineDashOffset = -t / 40;
+        c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx - dy * .18, my + dx * .18, x1, y1); c.stroke();
+      }
+      c.setLineDash([]);
+    }
+  }
+  if (S.showRings) {
+    const list = S.rings.slice().sort((a, b) => ORDER[a.cls] - ORDER[b.cls]);
+    list.forEach((rg, n) => drawRing(c, rg, n, t));
+  }
+  // hover ring
+  if (LENS() && S.mx != null && S.lx != null && !(drag && drag.moved)) drawLoupe(c);
+  for (const [i, w] of [[S.hover, 2], [S.hot, 0]]) {
+    if (i < 0) continue;
+    const r = Math.max(rScreen(i) + 5, 10);
+    if (w) { const R = Math.max(rScreen(i) * 1.9, 9); circle(c, sx(i), sy(i), R + 2.5); c.fillStyle = cssv("--stage"); c.fill();
+      circle(c, sx(i), sy(i), R); c.fillStyle = nodeColor[i] || cssv("--missing"); c.fill(); c.strokeStyle = cssv("--text"); c.lineWidth = 2.5; c.stroke(); }
+    else tagLabel(c, i);
+  }
+}
+/* ---------- round magnifying glass that follows the mouse (top-down view) ---------- */
+const LOUPE_R = 100, LOUPE_ZY = 1.25, LOUPE_GAP = 14;   // glass radius, vertical zoom, px between neighbours in the glass
+const LEVEL_COUNT = new Int32Array(maxDepth + 1); for (let i = 0; i < N; i++) LEVEL_COUNT[depth[i]]++;
+function loupeZoom() {                                  // horizontal zoom so neighbours are ~24 px apart in the glass
+  const d = Math.max(0, Math.min(maxDepth, Math.round((S.ly - TREE_TOP) / Math.max(1, (TREE_BOTTOM - TREE_TOP) / maxDepth))));
+  const gap = (W - 2 * LPAD) / Math.max(1, LEVEL_COUNT[d]);
+  return Math.max(1.3, LOUPE_GAP / gap);
+}
+function glassCentre() {                                // the glass floats above the mouse (below it near the top)
+  const off = LOUPE_R + 34;
+  const gy = S.my - off < LOUPE_R + 8 ? S.my + off : S.my - off;
+  return [Math.max(LOUPE_R + 8, Math.min(W - LOUPE_R - 8, S.mx)), gy];
+}
+function loupePos(i, zx) { const [gx, gy] = glassCentre(); return [gx + (sx(i) - S.lx) * zx, gy + (sy(i) - S.ly) * LOUPE_ZY]; }
+function loupePick() {                                  // the node nearest the centre of the glass
+  const zx = loupeZoom(); let best = -1, bd = 15 * 15;
+  for (let i = 0; i < N; i++) {
+    const dx = (sx(i) - S.lx) * zx; if (dx > 20 || dx < -20) continue;
+    const dy = (sy(i) - S.ly) * LOUPE_ZY, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+function drawLoupe(c) {
+  const zx = loupeZoom(), R = LOUPE_R, [gx, gy] = glassCentre(), lim = R / zx + 2, limy = R / LOUPE_ZY + 2;
+  const inside = [];
+  for (let i = 0; i < N; i++) if (Math.abs(sx(i) - S.lx) < lim && Math.abs(sy(i) - S.ly) < limy) inside.push(i);
+  const acc = cssv("--accent");
+  // 1) small marker on the tree showing what is magnified, and a thin stem to the glass
+  const mw = Math.max(6, 2 * R / zx), mh = 2 * R / LOUPE_ZY;
+  c.save();
+  c.strokeStyle = acc; c.lineWidth = 1.5; c.setLineDash([3, 3]);
+  c.strokeRect(S.lx - mw / 2, S.ly - mh / 2, mw, mh); c.setLineDash([]);
+  c.globalAlpha = .5; c.beginPath(); c.moveTo(S.lx, gy > S.ly ? S.ly + mh / 2 : S.ly - mh / 2);
+  c.lineTo(gx, gy > S.ly ? gy - R : gy + R); c.stroke(); c.globalAlpha = 1;
+  // 2) the glass
+  c.shadowColor = "rgba(0,0,0,.4)"; c.shadowBlur = 18; circle(c, gx, gy, R); c.fillStyle = cssv("--panel"); c.fill(); c.shadowBlur = 0;
+  c.beginPath(); c.arc(gx, gy, R, 0, Math.PI * 2); c.clip();
+  const seen = new Set(inside);
+  c.strokeStyle = cssv("--link"); c.lineWidth = 1.5; c.beginPath();
+  for (const i of inside) {
+    const [x1, y1] = loupePos(i, zx);
+    if (par[i] >= 0) { const [x0, y0] = loupePos(par[i], zx), my = (y0 + y1) / 2; c.moveTo(x0, y0); c.bezierCurveTo(x0, my, x1, my, x1, y1); }
+    for (const k of kids[i]) if (!seen.has(k)) { const [x2, y2] = loupePos(k, zx), my = (y1 + y2) / 2; c.moveTo(x1, y1); c.bezierCurveTo(x1, my, x2, my, x2, y2); }
+  }
+  c.stroke();
+  for (const i of inside) {                              // nodes
+    const [x, y] = loupePos(i, zx), r = i === S.hover ? 11 : (isPaper(i) ? 5.5 : 7);
+    circle(c, x, y, r); c.fillStyle = nodeColor[i] || cssv("--missing"); c.fill();
+    c.strokeStyle = i === S.hover ? cssv("--text") : cssv("--panel"); c.lineWidth = i === S.hover ? 2.5 : 1.2; c.stroke();
+  }
+  if (S.showRings) for (const rg of S.rings) {           // selection + suggestion rings, also inside the glass
+    if (!seen.has(rg.i)) continue;
+    const [x, y] = loupePos(rg.i, zx), col = cssv(RSTYLE[rg.cls].c), rr = rg.cls === "sel" ? 15 : 13;
+    c.shadowColor = hexA(col, .7); c.shadowBlur = 8;
+    circle(c, x, y, rr); c.strokeStyle = col; c.lineWidth = 4;
+    if (RSTYLE[rg.cls].dash) c.setLineDash([4, 3]); c.stroke(); c.setLineDash([]); c.shadowBlur = 0;
+    if (RSTYLE[rg.cls].badge && rg.rank) {
+      const bx = x + rr * .72, by = y - rr * .72;
+      circle(c, bx, by, 7); c.fillStyle = col; c.fill();
+      c.fillStyle = "#fff"; c.font = "800 9px Inter, Segoe UI, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(String(rg.rank), bx, by + .5); c.textAlign = "start";
+    }
+  }
+  c.restore();
+  // 3) rim + crosshair
+  circle(c, gx, gy, R); c.strokeStyle = acc; c.lineWidth = 2.5; c.stroke();
+  circle(c, gx, gy, R + 3.5); c.strokeStyle = hexA(acc, .22); c.lineWidth = 3; c.stroke();
+  c.strokeStyle = hexA(acc, .45); c.lineWidth = 1; c.beginPath();
+  c.moveTo(gx - R, gy); c.lineTo(gx - 16, gy); c.moveTo(gx + 16, gy); c.lineTo(gx + R, gy); c.stroke();
+  // 4) title + score of the node in the centre
+  if (S.hover >= 0) {
+    const t = cut(D.label[S.hover], 70) + "  ·  " + f3(valOf(S.hover, M.score_field));
+    c.font = "600 12.5px Inter, Segoe UI, system-ui, sans-serif"; const w = c.measureText(t).width;
+    const x = Math.max(10, Math.min(W - w - 26, gx - w / 2 - 8)), y = gy < S.my ? gy - R - 20 : gy + R + 20;
+    c.fillStyle = cssv("--text"); c.globalAlpha = .94; c.beginPath(); c.roundRect(x, y - 14, w + 16, 28, 8); c.fill(); c.globalAlpha = 1;
+    c.fillStyle = cssv("--panel"); c.textBaseline = "middle"; c.fillText(t, x + 8, y);
+  }
+}
+function tagLabel(c, i) {
+  const t = (isPaper(i) ? "Paper #" : "Topic #") + D.id[i] + "   ·   " + cut(D.label[i], 60) + "   ·   " + f3(valOf(i, M.score_field)), x = Math.min(sx(i) + Math.max(rScreen(i) * 2.3 + 12, 26), W - 20 - Math.min(600, 7.2 * t.length)), y = Math.max(22, sy(i) - 30);
+  c.font = "600 12.5px Inter, Segoe UI, system-ui, sans-serif"; const w = c.measureText(t).width;
+  c.fillStyle = cssv("--text"); c.globalAlpha = .92; c.beginPath(); c.roundRect(x - 8, y - 13, w + 16, 26, 8); c.fill(); c.globalAlpha = 1;
+  c.fillStyle = cssv("--panel"); c.textBaseline = "middle"; c.fillText(t, x, y);
+}
+function drawRing(c, rg, n, t) {
+  const i = rg.i, st = RSTYLE[rg.cls], col = cssv(st.c);
+  const x = sx(i), y = sy(i);
+  if (x < -6 || y < -6 || x > W + 6 || y > H + 6) { edgeArrow(c, i, x, y, col); return; }
+  const hot = S.hot === i;
+  const R = Math.max(rScreen(i) + st.pad, st.min) * (hot ? 1.25 : 1);
+  const ph = (Math.sin(t / 260 + n * 1.3) + 1) / 2;
+  let fp = -1; const fl = S.flashes.get(i);
+  if (fl) { fp = 1 - (fl - t) / 1100; if (fp > 1) { S.flashes.delete(i); fp = -1; } }
+  const w = st.w * (fp >= 0 || hot ? 1.7 : 1);
+  c.save();
+  if (st.pulse || rg.cls === "sel") {                       // radar ripple
+    const q = ((t + n * 380) % 1800) / 1800;
+    circle(c, x, y, R + q * 26); c.strokeStyle = col; c.globalAlpha = .5 * (1 - q); c.lineWidth = 2.4; c.stroke(); c.globalAlpha = 1;
+  }
+  circle(c, x, y, R); c.fillStyle = hexA(col, .13); c.fill();                       // tinted disc
+  circle(c, x, y, R); c.strokeStyle = cssv("--stage"); c.lineWidth = w + 4.5; c.stroke(); // contrast outline
+  circle(c, x, y, R); c.shadowColor = hexA(col, .6); c.shadowBlur = 12 + (st.pulse ? 10 * ph : 5);
+  c.strokeStyle = col; c.lineWidth = w; c.globalAlpha = st.pulse ? .7 + .3 * ph : 1;
+  if (st.dash) { c.setLineDash(st.dash); c.lineDashOffset = -t / 35; }
+  c.stroke(); c.setLineDash([]); c.shadowBlur = 0; c.globalAlpha = 1;
+  if (rg.cls === "sel") { circle(c, x, y, R + 8); c.setLineDash([11, 7]); c.lineDashOffset = t / 24; c.strokeStyle = col; c.lineWidth = 2.4; c.stroke(); c.setLineDash([]); }
+  if (fp >= 0) { circle(c, x, y, R + 46 * fp); c.strokeStyle = col; c.globalAlpha = 1 - fp; c.lineWidth = 8 * (1 - fp) + 1.5; c.stroke(); c.globalAlpha = 1; }
+  if (st.badge && rg.rank) {
+    const a = -Math.PI / 4, bx = x + Math.cos(a) * R, by = y + Math.sin(a) * R;
+    circle(c, bx, by, 11); c.fillStyle = cssv("--stage"); c.fill();
+    circle(c, bx, by, 9.2); c.fillStyle = col; c.fill();
+    c.fillStyle = "#fff"; c.font = "800 11px Inter, Segoe UI, system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(String(rg.rank), bx, by + .5); c.textAlign = "start";
+  }
+  c.restore();
+}
+function edgeArrow(c, i, x0, y0, col) {
+  const cx = W / 2, cy = H / 2, dx = x0 - cx, dy = y0 - cy, m = 26;
+  const f = Math.min((W / 2 - m) / Math.abs(dx || 1e-6), (H / 2 - m) / Math.abs(dy || 1e-6));
+  const x = cx + dx * f, y = cy + dy * f, L = 14;
+  c.save(); c.translate(x, y); c.rotate(Math.atan2(dy, dx));
+  c.beginPath(); c.moveTo(L, 0); c.lineTo(-L * .7, L * .75); c.lineTo(-L * .3, 0); c.lineTo(-L * .7, -L * .75); c.closePath();
+  c.shadowColor = hexA(col, .6); c.shadowBlur = 10; c.fillStyle = col; c.fill(); c.shadowBlur = 0;
+  c.strokeStyle = "#fff"; c.lineWidth = 2; c.stroke(); c.restore();
+  arrowHits.push({x, y, i});
+}
+
+/* ======================= minimap ======================= */
+const mc = $("mc"), mctx = mc.getContext("2d"), mini = document.createElement("canvas"), mini2 = mini.getContext("2d");
+let mview = null;
+function renderMini() {
+  const w = 210, h = 150; mc.width = w * dpr; mc.height = h * dpr; mc.style.width = w + "px"; mc.style.height = h + "px";
+  mini.width = mc.width; mini.height = mc.height;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (let i = 0; i < N; i++) { if (X[i] < x0) x0 = X[i]; if (X[i] > x1) x1 = X[i]; if (Y[i] < y0) y0 = Y[i]; if (Y[i] > y1) y1 = Y[i]; }
+  let kx = (w - 16) / (x1 - x0 || 1), ky = (h - 16) / (y1 - y0 || 1);
+  if (S.layout !== "tree") kx = ky = Math.min(kx, ky);
+  mview = {kx, ky, x: w / 2 - (x0 + x1) / 2 * kx, y: h / 2 - (y0 + y1) / 2 * ky, w, h};
+  const c = mini2; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h); c.fillStyle = cssv("--stage"); c.fillRect(0, 0, w, h);
+  for (let i = 0; i < N; i++) {
+    c.fillStyle = (S.off.size && !S.off.has(bin[i])) ? cssv("--line") : (nodeColor[i] || cssv("--missing"));
+    const r = isPaper(i) ? .8 : 1.3; c.fillRect(X[i] * kx + mview.x - r, Y[i] * ky + mview.y - r, r * 2, r * 2);
+  }
+  miniDirty = false;
+}
+function drawMini() {
+  const zoomed = S.layout !== "tree" || view.k > fitK() * 1.03;     // minimap only when zoomed in
+  $("mini").style.display = zoomed ? "" : "none"; if (!zoomed) return;
+  if (miniDirty) renderMini();
+  const c = mctx, m = mview; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, mc.width, mc.height); c.drawImage(mini, 0, 0);
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (S.showRings) for (const rg of S.rings) { c.fillStyle = cssv(RSTYLE[rg.cls].c); circle(c, X[rg.i] * m.kx + m.x, Y[rg.i] * m.ky + m.y, rg.cls === "sel" ? 4 : 3); c.fill(); }
+  let ky = KY(), vy = (-view.y / ky) * m.ky + m.y, vh = H / ky * m.ky, vx, vw;
+  if (S.layout === "tree") { vy = 3; vh = m.h - 6; }
+  if (LENS()) { const a = lensInverse(lens().lOut), z = lensInverse(lens().rOut); vx = a * m.kx + m.x; vw = Math.max(2, (z - a) * m.kx); }
+  else { vx = (-view.x / view.k) * m.kx + m.x; vw = W / view.k * m.kx; }
+  c.fillStyle = hexA(cssv("--accent"), .08); c.fillRect(vx, vy, vw, vh);
+  c.strokeStyle = cssv("--accent"); c.lineWidth = 1.5; c.strokeRect(vx, vy, vw, vh);
+}
+function miniGo(e) {
+  const r = mc.getBoundingClientRect(), m = mview;
+  const wx = (e.clientX - r.left - m.x) / m.kx, wy = (e.clientY - r.top - m.y) / m.ky;
+  view.x = W / 2 - wx * view.k; if (S.layout !== "tree") view.y = H / 2 - wy * view.k; sceneDirty = true;
+}
+let miniDrag = false;
+mc.addEventListener("pointerdown", e => { miniDrag = true; mc.setPointerCapture(e.pointerId); cancelAnimationFrame(anim); miniGo(e); });
+mc.addEventListener("pointermove", e => { if (miniDrag) miniGo(e); });
+mc.addEventListener("pointerup", () => miniDrag = false);
+
+/* ======================= frame loop ======================= */
+let lastView = "";
+function frame(t) {
+  requestAnimationFrame(frame);
+  if (!W) return;
+  if (S.layout === "tree" && W) {
+    const fk = fitK(); if (view.k < fk) view.k = fk;
+    const tw = (TX1 - TX0) * view.k;
+    if (tw <= W - 2 * LPAD + 0.5) view.x = W / 2 - (TX0 + TX1) / 2 * view.k;
+    else view.x = Math.min(LPAD - TX0 * view.k, Math.max(W - LPAD - TX1 * view.k, view.x));
+  }
+  const vkey = view.k + "," + view.x + "," + view.y;
+  if (vkey !== lastView) { lastView = vkey; sceneDirty = true; }
+  if (LENS()) {                                            // the magnifier follows the mouse
+    const b = (W - 2 * LPAD) / Math.max(1, TX1 - TX0);
+    const over = S.mx != null && !(drag && drag.moved) && S.mx > LPAD - 15 && S.mx < W - LPAD + 15
+      && S.my > TREE_TOP - 30 && S.my < TREE_BOTTOM + 30 && !underFloat(S.mx, S.my);   // mouse is over the tree itself
+    const want = 1;                                        // the tree itself never stretches
+    const lm0 = S.lm, lc0 = S.lc;
+    S.lm += (want - S.lm) * (want > S.lm ? 0.22 : 0.4); if (Math.abs(want - S.lm) < 0.05) S.lm = want;
+    if (over) {
+      const mw = TX0 + (S.mx - LPAD) / b;                  // where the mouse points in the plain tree
+      if (lm0 < 1.5) S.lc = mw;
+      else {
+        const L = lens(), z = (L.rOut - L.lOut) * 0.3;
+        if (S.mx < L.lOut + z || S.mx > L.rOut - z) S.lc += (mw - S.lc) * 0.14;   // near the edge: follow the mouse
+      }
+    }
+    if (S.lm !== lm0 || S.lc !== lc0) {
+      sceneDirty = true;
+
+    }
+  }
+  const moving = sceneDirty;
+  if (sceneDirty) { renderScene(); sceneDirty = false; }
+  const animated = (S.showRings && S.rings.length) || S.flashes.size;
+  if (!moving && !animated && !overlayDirty) return;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(scene, 0, 0);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawOverlay(t); overlayDirty = false;
+  drawMini();
+}
+
+/* ======================= sizing (panel pushes the stage; keep the tree centred) ======================= */
+function resize() {
+  const r = $("stage").getBoundingClientRect(); if (!r.width || !r.height) return;
+  const wasFit = S.layout === "tree" && W && view.k <= fitK() * 1.02;
+  const first = !W, cxw = (W / 2 - view.x) / view.k, cyw = (H / 2 - view.y) / view.k;
+  W = r.width; H = r.height; LPAD = W < 600 ? 18 : 40; LP = null; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  layoutTreeY(H); if (S.layout === "tree") { Y.set(LAY.tree.y); miniDirty = true; }
+  if (first || wasFit) {
+    Object.assign(view, homeView());
+  }
+  else if (true) { view.x = W / 2 - cxw * view.k; view.y = S.layout === "tree" ? TOP - Y[root] : H / 2 - cyw * view.k; }
+  sceneDirty = overlayDirty = true;
+}
+new ResizeObserver(resize).observe($("stage"));
+
+/* ======================= picking & pointer ======================= */
+function pick(mx, my) {
+  let best = -1, bd = Infinity;
+  for (let i = 0; i < N; i++) {
+    const dx = sx(i) - mx, dy = sy(i) - my, d = dx * dx + dy * dy, r = Math.max(touchMode ? 18 : 9, rScreen(i) + (touchMode ? 10 : 4));
+    if (d < r * r && d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+let drag = null;
+const tip = $("tip");
+let touchMode = false, pinch = null; const ptrs = new Map();
+function startPinch() {
+  const [a, b] = [...ptrs.values()], r = cv.getBoundingClientRect();
+  const mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+  pinch = {d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), k: view.k, wx: (mx - view.x) / view.k, wy: (my - view.y) / view.k};
+}
+cv.addEventListener("pointerdown", e => {
+  touchMode = e.pointerType !== "mouse";
+  ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  cancelAnimationFrame(anim);
+  if (ptrs.size >= 2) { startPinch(); drag = null; hideTip(); return; }
+  if (touchMode) S.hover = -1;
+  drag = {x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false};
+});
+cv.addEventListener("pointermove", e => {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (pinch && ptrs.size >= 2) {
+    const [a, b] = [...ptrs.values()], r = cv.getBoundingClientRect();
+    const mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+    const k = Math.max(fitK() * 0.5, Math.min(40, pinch.k * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d));
+    view.k = k; view.x = mx - pinch.wx * k; if (S.layout !== "tree") view.y = my - pinch.wy * k;
+    sceneDirty = overlayDirty = true;
+  }
+}, true);
+function endPtr(e) {
+  ptrs.delete(e.pointerId);
+  if (pinch) {
+    if (ptrs.size >= 2) startPinch();
+    else { pinch = null; const p = [...ptrs.values()][0]; drag = p ? {x: p.x, y: p.y, vx: view.x, vy: view.y, moved: true, pinched: true} : {moved: true, pinched: true}; }
+    return true;
+  }
+  return false;
+}
+cv.addEventListener("pointercancel", e => { endPtr(e); drag = null; cv.classList.remove("drag"); });
+cv.addEventListener("pointermove", e => {
+  const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  if (pinch) return;
+  if (drag && drag.pinched && drag.x == null) return;
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > (touchMode ? 10 : 3)) { drag.moved = true; cv.classList.add("drag"); }
+    if (drag.moved) { if (!LENS()) { view.x = drag.vx + dx; view.y = drag.vy + dy; } hideTip(); return; }
+  }
+  const arrow = arrowHits.find(a => Math.hypot(a.x - mx, a.y - my) < 18);
+  if (LENS()) {
+    const lg = (TREE_BOTTOM - TREE_TOP) / Math.max(1, maxDepth);
+    const onTree = !arrow && mx > LPAD - 20 && mx < W - LPAD + 20 && my > TREE_TOP - lg / 2 && my < TREE_BOTTOM + lg / 2 && !underFloat(mx, my);
+    if (!onTree) S.lx = null;                                        // glass only over the tree
+    else {
+      const d = Math.max(0, Math.min(maxDepth, Math.round((my - TREE_TOP) / lg)));
+      const dx = S.mx == null ? 1e9 : mx - S.mx, newRow = S.ld !== d;
+      S.ld = d; S.ly = TREE_TOP + d * lg;                            // snap onto the nearest row of the tree
+      if (S.lx == null || newRow || Math.abs(dx) > 40) S.lx = mx;   // big jump: glass looks where the mouse is
+      else S.lx += dx * 4 / loupeZoom();                             // small moves: precise, node by node
+      S.lx = Math.max(LPAD, Math.min(W - LPAD, S.lx));
+    }
+  }
+  S.mx = mx; S.my = my; S.pin = false; overlayDirty = true;
+  const h = arrow ? -1 : (LENS() && S.lx != null ? loupePick() : pick(mx, my));
+  cv.classList.toggle("pt", h >= 0 || !!arrow);
+  if (h !== S.hover) { S.hover = h; overlayDirty = true; }
+  if (arrow) showTip(arrow.i, mx, my, "Off screen · click to go there"); else if (h >= 0 && !LENS()) showTip(h, mx, my); else hideTip();
+});
+cv.addEventListener("pointerup", e => {
+  if (endPtr(e)) { if (!ptrs.size) { drag = null; cv.classList.remove("drag"); } return; }
+  cv.classList.remove("drag");
+  if (drag && !drag.moved) {
+    const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    const arrow = arrowHits.find(a => Math.hypot(a.x - mx, a.y - my) < 18);
+    if (arrow) { flyTo(arrow.i); flash(arrow.i); }
+    else {
+      const i = S.hover >= 0 ? S.hover : pick(mx, my);
+      if (i >= 0) select(i, {frame: true});              // opens the panel and zooms into the branch
+    }
+  }
+  drag = null;
+});
+cv.addEventListener("pointerleave", e => { if (e.pointerType !== "mouse") return; S.mx = null; S.lx = null; S.hover = -1; overlayDirty = true; hideTip(); });
+cv.addEventListener("wheel", e => {
+  e.preventDefault(); cancelAnimationFrame(anim);
+  const unit = e.deltaMode ? 30 : 1;
+  if (LENS() && (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY))) return;
+  if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {     // move sideways along the wide tree
+    view.x -= (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) * unit; return;
+  }
+  const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  const f = Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0016)), k = Math.max(1e-4, Math.min(40, view.k * f));
+  if (LENS()) return;                             // the tree stays fixed and centred
+  view.x = mx - (mx - view.x) * (k / view.k); if (S.layout !== "tree") view.y = my - (my - view.y) * (k / view.k); view.k = k;
+}, {passive: false});
+cv.addEventListener("dblclick", e => { const r = cv.getBoundingClientRect(); const i = pick(e.clientX - r.left, e.clientY - r.top); if (i >= 0) flyTo(i, true); else zoomBy(2, e.clientX - r.left, e.clientY - r.top); });
+function showTip(i, mx, my, note) {
+  const v = valOf(i, M.score_field);
+  tip.innerHTML = `<span class="kind ${isPaper(i) ? "paper" : "topic"}">${isPaper(i) ? "Paper" : "Topic"} #${esc(D.id[i])}</span>`
+    + `<div class="tt">${esc(D.label[i])}</div><div class="row"><span>${esc(SCORE_LABELS[M.score_field] || M.score_field)} <b>${f3(v)}</b></span>`
+    + (isPaper(i) ? "" : `<span>papers <b>${D.np[i]}</b></span>`) + `<span>level <b>${maxDepth - depth[i]}</b></span></div>`
+    + (note ? `<div class="row" style="margin-top:4px">${note}</div>` : "");
+  tip.style.opacity = 1;
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  tip.style.left = Math.min(mx + 16, W - tw - 8) + "px"; tip.style.top = Math.min(my + 16, H - th - 8) + "px";
+}
+function hideTip() { tip.style.opacity = 0; }
+function flash(i) { S.flashes.set(i, performance.now() + 1100); }
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1800); }
+
+/* ======================= selection ======================= */
+function sugOf(i) { const s = D.sug[i]; if (!s) return null; return {base: s[0], baseScore: s[1], hi: s[2], lo: s[3], rel: s[4]}; }
+function setRings() {
+  S.rings = []; ringSet.clear();
+  if (S.sel < 0) return;
+  const s = sugOf(S.sel), add = (i, cls, rank) => { S.rings.push({i, cls, rank}); ringSet.add(i); };
+  add(S.sel, "sel", 0);
+  if (s) { s.rel.forEach((r, k) => add(r[0], "rel", k + 1)); s.lo.forEach((r, k) => add(r[0], "down", k + 1)); s.hi.forEach((r, k) => add(r[0], "up", k + 1)); }
+  if (S.focus) for (let v = S.sel; v >= 0; v = par[v]) ringSet.add(v);
+}
+function select(i, opt) {
+  opt = opt || {};
+  S.sel = i; S.hot = -1; setRings(); sceneDirty = overlayDirty = true;
+  if (i < 0) { renderEmpty(); return; }
+  const wasOpen = openPanel(); renderPanel();
+  try { history.replaceState(null, "", "#node=" + encodeURIComponent(D.id[i])); } catch (e) {}
+  // wait for the panel to finish sliding in, then bring the node into view if needed
+  setTimeout(() => { if (opt.frame) fitRings(); else if (opt.fly || hidden(i)) flyTo(i, opt.zoom); }, wasOpen ? 0 : 360);
+  flash(i);
+}
+function openPanel() { const was = document.documentElement.classList.contains("panel-open"); document.documentElement.classList.add("panel-open"); $("panelBtn").classList.add("on"); return was; }
+function closePanel() { document.documentElement.classList.remove("panel-open"); $("panelBtn").classList.remove("on"); }
+
+/* ======================= panel ======================= */
+const ICON_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+function head(i) {
+  const p = isPaper(i);
+  return `<div class="ph-top"><span class="kind ${p ? "paper" : "topic"}">${p ? "Paper" : "Topic"}</span><span class="chip">#<b>${esc(D.id[i])}</b></span>`
+    + `<span class="chip">level <b>${maxDepth - depth[i]}</b></span>` + (p ? "" : `<span class="chip"><b>${D.np[i]}</b> papers</span>`)
+    + `<button class="iconbtn x" id="closeP" title="Close (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`
+    + `<div class="ptitle">${titleHTML(i)}</div>`
+    + (!p ? `<div class="plinks"><button type="button" class="pbtn" data-t="det" data-scroll="papers">Papers in this topic (${D.np[i]}) &#8595;</button></div>` : "")
+    + (paperUrl(i) ? `<div class="plinks"><a href="${esc(paperUrl(i))}" target="_blank" rel="noopener noreferrer">Open original paper &#8599;</a><a href="${esc(paperPdf(i))}" target="_blank" rel="noopener noreferrer">PDF &#8599;</a></div>` : "")
+    + `<div class="tabs"><button data-t="sug" class="${S.tab === "sug" ? "on" : ""}">Suggestions</button><button data-t="det" class="${S.tab === "det" ? "on" : ""}">Details</button><button data-t="ins" class="${S.tab === "ins" ? "on" : ""}">Insights</button><button data-t="cmp" class="${S.tab === "cmp" ? "on" : ""}">Compare</button></div>`;
+}
+function topicCard(r, kind, rank, base) {
+  const i = r[0], d = r[1], sim = r[2], hops = r[4], weak = r[5];
+  const dcls = d > 0 ? "up" : d < 0 ? "down" : "eq", v = valOf(i, M.score_field);
+  const w = Math.max(5, Math.round(100 * Math.min(1, (v - M.min_score) / ((M.max_score - M.min_score) || 1))));
+  return `<div class="card ${kind}" data-i="${i}"><button class="open" data-open="${i}" title="Open this topic">${ICON_OPEN}</button>`
+    + `<div class="meta"><span class="rank">${rank}</span><span class="score">${f3(v)}</span>`
+    + `<span class="delta ${dcls}">${d > 0 ? "▲ " : d < 0 ? "▼ " : ""}${sgn(d)}</span>`
+    + `<span class="tag">L${maxDepth - depth[i]}</span><span class="tag">${hops} hops</span><span class="tag">cos ${sim.toFixed(2)}</span>`
+    + `<span class="tag">${D.np[i]} papers</span>${weak ? '<span class="tag w">weak match</span>' : ""}</div>`
+    + `<div class="ctext">${titleHTML(i)}</div><div class="bar"><i style="width:${w}%"></i></div></div>`;
+}
+function relCard(r, rank) {
+  const i = r[0], sim = r[1], sn = r[2], hops = r[3];
+  return `<div class="card rel" data-i="${i}"><button class="open" data-open="${i}" title="Open this paper">${ICON_OPEN}</button>`
+    + `<div class="meta"><span class="rank">${rank}</span><span class="score">${f3(valOf(i, M.score_field))}</span>`
+    + `<span class="tag">#${esc(D.id[i])}</span><span class="tag">${hops} hops</span><span class="tag">cos ${sim.toFixed(2)}</span></div>`
+    + `<div class="ctext">${titleHTML(i)}</div>${paperUrl(i) ? `<div class="plinks mini"><a href="${esc(paperUrl(i))}" target="_blank" rel="noopener noreferrer">Open original paper &#8599;</a><a href="${esc(paperPdf(i))}" target="_blank" rel="noopener noreferrer">PDF &#8599;</a></div>` : ""}<div class="bar"><i style="width:${Math.round(100 * Math.max(0, sn))}%"></i></div></div>`;
+}
+function ringChart(s) {
+  const Wd = 420, Hd = 270, cx = 210, cy = 140, R = 104, items = [];
+  s.hi.forEach((t, k) => items.push({t, kind: "up", ang: -50 + k * 50, rank: k + 1}));
+  s.lo.forEach((t, k) => items.push({t, kind: "down", ang: 130 + k * 50, rank: k + 1}));
+  let h = `<svg viewBox="0 0 ${Wd} ${Hd}" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Segoe UI, sans-serif">`;
+  h += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--line2)" stroke-dasharray="3 5"/>`;
+  h += `<circle cx="${cx}" cy="${cy}" r="${R * .6}" fill="none" stroke="var(--line)"/>`;
+  h += `<text x="${Wd - 12}" y="20" fill="var(--up)" font-size="11" font-weight="750" text-anchor="end">MOVE TOWARD →</text>`;
+  h += `<text x="12" y="20" fill="var(--down)" font-size="11" font-weight="750">← AVOID</text>`;
+  for (const it of items) {
+    const a = it.ang * Math.PI / 180, sn = Math.max(0, Math.min(1, it.t[3]));
+    const dist = R * (1.15 - .5 * sn), x = cx + Math.cos(a) * dist, y = cy + Math.sin(a) * dist;
+    const col = it.kind === "up" ? "var(--up)" : "var(--down)", right = Math.cos(a) >= 0, tx = x + (right ? 18 : -18);
+    h += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-opacity=".35" stroke-width="2"/>`;
+    h += `<g class="dot" data-i="${it.t[0]}"><circle class="b" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="${col}" stroke="var(--panel)" stroke-width="3"/>`;
+    h += `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" fill="#fff" font-size="11.5" font-weight="800" text-anchor="middle">${it.rank}</text>`;
+    h += `<text x="${tx.toFixed(1)}" y="${(y - 2).toFixed(1)}" fill="${col}" font-size="12" font-weight="800" font-family="JetBrains Mono, Consolas, monospace" text-anchor="${right ? "start" : "end"}">${sgn(it.t[1])}</text>`;
+    h += `<text x="${tx.toFixed(1)}" y="${(y + 12).toFixed(1)}" fill="var(--dim)" font-size="10" text-anchor="${right ? "start" : "end"}">#${esc(D.id[it.t[0]])} · L${maxDepth - depth[it.t[0]]}</text></g>`;
+  }
+  h += `<circle cx="${cx}" cy="${cy}" r="33" fill="var(--base-soft)" stroke="var(--base)" stroke-width="2.5"/>`;
+  h += `<text x="${cx}" y="${cy - 3}" fill="var(--base)" font-size="15" font-weight="800" font-family="JetBrains Mono, Consolas, monospace" text-anchor="middle">${f3(s.baseScore)}</text>`;
+  h += `<text x="${cx}" y="${cy + 12}" fill="var(--dim)" font-size="8.5" font-weight="700" letter-spacing=".8" text-anchor="middle">BASELINE</text></svg>`;
+  return h;
+}
+function renderSuggestions(i) {
+  const s = sugOf(i), p = isPaper(i), own = valOf(i, M.score_field);
+  if (!s) return `<div class="none">No suggestions for this node.</div>`;
+  const best = s.hi.length ? s.hi[0] : null, gain = best ? best[1] : null;
+  let h = `<div class="stats"><div class="stat"><div class="k">${p ? "Paper" : "Topic"} score</div><div class="v own">${f3(own)}</div></div>`
+    + `<div class="stat"><div class="k">${p ? "Parent score" : "Baseline"}</div><div class="v base">${f3(s.baseScore)}</div></div>`
+    + `<div class="stat"><div class="k">Best gain</div><div class="v ${gain > 0 ? "up" : "down"}">${gain === null ? "n/a" : sgn(gain)}</div></div></div>`;
+  if (s.hi.length || s.lo.length) h += `<div class="ring">${ringChart(s)}<div class="cap">Centre = ${p ? "parent topic" : "this topic's"} score. Closer dot = more similar topic. Click a dot to find it on the tree.</div></div>`;
+  if (best && best[1] > 0) {
+    h += `<div class="msg good">💡 Reframing this ${p ? "paper" : "topic"} toward <b>topic #${esc(D.id[best[0]])}</b> (level ${maxDepth - depth[best[0]]}) could raise the score by <b>${sgn(best[1])}</b>. `
+      + `It is ${best[4]} hops away on the tree and more similar than ${Math.round(best[3] * 100)}% of all paper-topic pairs.${best[5] ? " The text match is weak, so treat it as a loose suggestion." : ""}</div>`;
+  } else if (s.hi.length) {
+    h += `<div class="msg warn">⭐ No nearby topic scores higher than the ${p ? "parent topic" : "current topic"}. This framing is already at a local best.</div>`;
+  } else {
+    h += `<div class="msg warn">⚠️ No topic near this ${p ? "paper" : "topic"} is similar enough to suggest, so nothing is shown rather than an unrelated topic.</div>`;
+  }
+  h += `<div class="sec up">▲ Top ${s.hi.length || 3} higher-scoring nearby topics</div>`;
+  h += s.hi.length ? s.hi.map((t, k) => topicCard(t, "up", k + 1)).join("") : `<div class="none">No closely related topic in this part of the tree.</div>`;
+  h += `<div class="sec down">▼ Top ${s.lo.length || 3} lower-scoring nearby topics</div>`;
+  h += s.lo.length ? s.lo.map((t, k) => topicCard(t, "down", k + 1)).join("") : `<div class="none">No closely related topic in this part of the tree.</div>`;
+  if (s.rel.length) { h += `<div class="sec rel">● Most relevant papers</div>` + s.rel.map((r, k) => relCard(r, k + 1)).join(""); }
+  return h;
+}
+function renderDetails(i) {
+  const path = []; for (let v = par[i]; v >= 0; v = par[v]) path.unshift(v);
+  let h = "";
+  if (path.length) {
+    const lv = v => maxDepth - depth[v];
+    const step = (v, n, kind) => `<div class="pt-step ${kind}"><div class="pt-rail"><span class="pt-dot">${kind === "here" ? "&#9733;" : n}</span></div>`
+      + `<div class="pt-card${kind === "here" ? "" : " crumb"}" style="border:2.5px solid ${nodeColor[v] || cssv("--missing")}"${kind === "here" ? "" : ` data-i="${v}" title="Click to open this topic"`}>`
+      + `<div class="pt-meta"><span class="pt-tag">${kind === "root" ? "Root" : kind === "here" ? "This node" : "Step " + n}</span><span class="pt-lv">${isPaper(v) ? "Paper" : "Topic #" + esc(D.id[v])} &middot; level ${lv(v)}</span></div>`
+      + `<div class="pt-txt">${esc(D.label[v])}</div></div></div>`;
+    h += `<div class="sec n">Path from root</div><div class="pt-hint">Read from top to bottom: the root of the tree &darr; each sub-topic &darr; the node you selected. Box edge colour = ${esc(SCORE_LABELS[S.metric] || S.metric)}, same colours as the map.</div><div class="ptree">`
+      + path.map((v, k) => step(v, k + 1, k === 0 ? "root" : "mid")).join("") + step(i, path.length + 1, "here") + `</div>`;
+  }
+  h += `<div class="sec n">${isPaper(i) ? "Title and abstract" : "Topic description"}</div><div class="fulltext">${esc(D.text[i])}</div>`;
+  if (paperUrl(i)) h += `<div class="rbtns" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><a class="rb primary" href="${esc(paperUrl(i))}" target="_blank" rel="noopener noreferrer">Open original paper &#8599;</a><a class="rb" href="${esc(paperPdf(i))}" target="_blank" rel="noopener noreferrer">PDF &#8599;</a></div>`;
+  h += `<div class="sec n">All scores</div><table class="sc">` + KEYS.map(k => `<tr class="${k === S.metric ? "on" : ""}"><td>${esc(SCORE_LABELS[k] || k)}</td><td>${f3(valOf(i, k))}</td></tr>`).join("") + `</table>`;
+  if (!isPaper(i)) h += papersListHTML(i);
+  if (kids[i].length && !(kids[i].every(isPaper))) h += `<div class="sec n">Children (${kids[i].length})</div>` + kids[i].slice(0, 60).map(c => `<div class="kid" data-i="${c}" data-open="${c}"><i style="background:${nodeColor[c] || cssv("--missing")}"></i><span>${titleHTML(c)}</span></div>`).join("");
+  return h;
+}
+let MEDS = null, RANGE = {};
+function medianOf(k) {                                   // median over all nodes of one measure (computed once)
+  if (!MEDS) MEDS = {};
+  if (MEDS[k] === undefined) {
+    const a = []; const arr = D.sc[k]; if (arr) for (let i = 0; i < N; i++) { const v = arr[i]; if (typeof v === "number" && isFinite(v)) a.push(v); }
+    a.sort((x, y) => x - y); MEDS[k] = a.length ? a[a.length >> 1] : null;
+  }
+  return MEDS[k];
+}
+function rangeOf(k) {                                    // lowest and highest value of one measure over all nodes
+  if (!RANGE[k]) {
+    let lo = Infinity, hi = -Infinity; const arr = D.sc[k];
+    if (arr) for (let i = 0; i < N; i++) { const v = arr[i]; if (typeof v === "number" && isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } }
+    RANGE[k] = isFinite(lo) ? [lo, hi > lo ? hi : lo + 1] : [0, 1];
+  }
+  return RANGE[k];
+}
+function rowIns(k, i) { const v = valOf(i, k), m = medianOf(k); return v == null || m == null ? null : {k, v, m}; }
+function plainName(k) { return (SCORE_LABELS[k] || k).replace(/^(Criticism|Praise): /, ""); }
+function insSec(n, title) { return `<div class="ins-sec"><span class="n">${n}</span><span class="t">${esc(title)}</span></div>`; }
+function insNote(t) { return `<div class="ins-note">${t}</div>`; }
+function pct(v) { return (100 * v).toFixed(1) + "%"; }
+// horizontal bars: one row per measure, name and value above a bar, a tick at the median
+// bars: each row shows its name, the value, a rounded track, a gradient bar and a dashed median mark
+function hbars(rows, fmt, cls) {
+  const mx = Math.max(1e-9, ...rows.map(r => Math.max(r.v, r.m || 0))) * 1.08;
+  return `<div class="bars">` + rows.map((r, k) => {
+    const w = (100 * r.v / mx).toFixed(2), t = r.m != null ? (100 * r.m / mx).toFixed(2) : null;
+    const hue = cls ? cls(r) : "";
+    return `<div class="brow ${hue}" style="--d:${k}"><div class="btop"><span class="bname">${esc(r.name)}</span><b class="bval">${fmt(r.v)}</b></div>`
+      + `<div class="btrack"><div class="bfill" style="width:${w}%"></div>`
+      + (t !== null ? `<div class="bmed" style="left:${t}%"></div>` : "") + `</div>`
+      + (r.m != null ? `<div class="bsub">median ${fmt(r.m)}${r.note ? " · " + esc(r.note) : ""}</div>` : (r.note ? `<div class="bsub">${esc(r.note)}</div>` : "")) + `</div>`;
+  }).join("") + `</div>`;
+}
+// range: where this node sits between the lowest and highest node of the tree
+function rangeStrip(k, label, i) {
+  const v = valOf(i, k), m = medianOf(k); if (v == null || m == null) return "";
+  const [lo, hi] = rangeOf(k), P = x => Math.max(0, Math.min(100, 100 * (x - lo) / (hi - lo))).toFixed(2);
+  return `<div class="range"><div class="btop"><span class="bname">${esc(label)}</span><b class="bval">${f3(v)}</b></div>`
+    + `<div class="rtrack"><div class="rmid" style="left:${P(m)}%"></div><div class="rnode" style="left:${P(v)}%"></div></div>`
+    + `<div class="rends"><span>${f3(lo)}</span><span>median ${f3(m)}</span><span>${f3(hi)}</span></div></div>`;
+}
+// donut: share of papers with a signal
+let donutId = 0;
+function donuts(items) {
+  return `<div class="donuts">` + items.map(([name, v, col]) => {
+    const R = 30, C = 2 * Math.PI * R, d = Math.max(0, Math.min(1, v)) * C;
+    return `<div class="dn"><svg viewBox="0 0 84 84" class="dsvg"><circle cx="42" cy="42" r="${R}" class="dtrk"/>`
+      + `<circle cx="42" cy="42" r="${R}" class="dval" style="stroke:${col};stroke-dasharray:${d.toFixed(2)} ${C.toFixed(2)}"/>`
+      + `<text x="42" y="46" text-anchor="middle" class="dtxt">${(100 * v).toFixed(0)}%</text></svg><div class="dlab">${esc(name)}</div></div>`;
+  }).join("") + `</div>`;
+}
+// sub-topics: size (log2 papers) against rating, with the parent's rating as a dashed reference line
+// sub-topics: size against rating, with the parent as reference. Every dot and row opens that sub-topic.
+function childScatter(i) {
+  const all = kids[i].filter(c => valOf(c, "avg_rating") != null); if (all.length < 2) return "";
+  const pv = valOf(i, "avg_rating");
+  const ks = all.slice().sort((a, b) => valOf(b, "avg_rating") - valOf(a, "avg_rating"));
+  const vals = all.map(c => valOf(c, "avg_rating")), lo = Math.min(...vals), hi = Math.max(...vals);
+  const ref = pv ?? (lo + hi) / 2;
+  const up = all.filter(c => valOf(c, "avg_rating") >= ref), dn = all.filter(c => valOf(c, "avg_rating") < ref);
+  const upS = up.slice().sort((a, b) => valOf(b, "avg_rating") - valOf(a, "avg_rating"));
+  const dnS = dn.slice().sort((a, b) => valOf(a, "avg_rating") - valOf(b, "avg_rating"));
+  const uid = "sc" + i, W = 340, H = 250, L = 46, R = 14, T = 14, B = 42;
+  const xs = all.map(c => Math.log2(Math.max(1, D.np[c]))), ys = vals;
+  let x0 = Math.min(...xs), x1 = Math.max(...xs); if (x1 - x0 < 0.5) { x0 -= 0.5; x1 += 0.5; }
+  let y0 = Math.min(...ys, ref), y1 = Math.max(...ys, ref); const yp = Math.max(0.02, (y1 - y0) * 0.22); y0 -= yp; y1 += yp;
+  const X = x => L + (W - L - R) * (x - x0) / (x1 - x0), Y = y => T + (H - T - B) * (1 - (y - y0) / (y1 - y0));
+  const maxNp = Math.max(...all.map(c => D.np[c]));
+  const medPapers = [...all.map(c => D.np[c])].sort((a, b) => a - b)[all.length >> 1];
+  const wsum = all.reduce((a, c) => a + D.np[c], 0), wAbove = up.reduce((a, c) => a + D.np[c], 0);
+  let s = `<defs><linearGradient id="${uid}bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--c1);stop-opacity:.10"/><stop offset="1" style="stop-color:var(--c1);stop-opacity:.02"/></linearGradient>`
+    + `<radialGradient id="${uid}up" cx=".35" cy=".3" r=".8"><stop offset="0" style="stop-color:#fff;stop-opacity:.55"/><stop offset=".35" style="stop-color:var(--c2)"/><stop offset="1" style="stop-color:var(--c2);stop-opacity:.8"/></radialGradient>`
+    + `<radialGradient id="${uid}dn" cx=".35" cy=".3" r=".8"><stop offset="0" style="stop-color:#fff;stop-opacity:.55"/><stop offset=".35" style="stop-color:var(--c3)"/><stop offset="1" style="stop-color:var(--c3);stop-opacity:.8"/></radialGradient></defs>`;
+  s += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" rx="12" fill="url(#${uid}bg)"/>`;
+  s += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${(Y(ref) - T).toFixed(1)}" rx="12" class="band-up"/><rect x="${L}" y="${Y(ref).toFixed(1)}" width="${W - L - R}" height="${(H - B - Y(ref)).toFixed(1)}" class="band-dn"/>`;
+  for (let k = 0; k <= 4; k++) { const v = y0 + (y1 - y0) * k / 4, yy = Y(v).toFixed(1);
+    s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" class="sgrid"/><text x="${L - 8}" y="${(+yy + 3.5).toFixed(1)}" text-anchor="end" class="ptx">${f3(v)}</text>`; }
+  s += `<line x1="${L}" x2="${L}" y1="${T}" y2="${H - B}" class="ax"/><line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" class="ax"/>`;
+  [x0, (x0 + x1) / 2, x1].forEach((v, k) => { s += `<text x="${X(v).toFixed(1)}" y="${H - B + 16}" text-anchor="${k === 0 ? "start" : k === 2 ? "end" : "middle"}" class="ptx">${2 ** v | 0}</text>`; });
+  s += `<text x="${((L + W - R) / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="ptx ax-t">papers in sub-topic (log scale)</text>`;
+  s += `<line x1="${L}" x2="${W - R}" y1="${Y(ref).toFixed(1)}" y2="${Y(ref).toFixed(1)}" class="par"/>`
+    + `<g transform="translate(${W - R - 6},${(Y(ref) - 7).toFixed(1)})"><rect x="-112" y="-13" width="112" height="19" rx="9.5" class="ptag"/><text x="-56" y="0.5" text-anchor="middle" class="ptx tag">${pv == null ? "mean" : "parent"} ${f3(ref)}</text></g>`;
+  all.forEach(c => { const v = valOf(c, "avg_rating"), u = v >= ref, r = 5 + 8 * Math.sqrt(D.np[c] / maxNp), cx = X(Math.log2(Math.max(1, D.np[c]))).toFixed(1), cy = Y(v).toFixed(1);
+    const d = (v - ref >= 0 ? "+" : "") + (v - ref).toFixed(3);
+    s += `<g class="crumb sdot ${u ? "gu" : "gd"}" data-i="${c}" tabindex="0"><circle cx="${cx}" cy="${cy}" r="${(r + 5).toFixed(1)}" class="sglow"/><circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="url(#${uid}${u ? "up" : "dn"})" class="sdot-c"/>`
+      + `<title>${esc(cut(D.label[c], 70))}\nRating ${f3(v)} · ${D.np[c]} papers · ${d} vs ${pv == null ? "mean" : "parent"}\nClick to open this sub-topic</title></g>`; });
+  const stats = `<div class="sc-stats"><div><b>${all.length}</b><span>sub-topics</span></div><div><b class="cu">${up.length}</b><span>above ${pv == null ? "mean" : "parent"}</span></div><div><b class="cd">${dn.length}</b><span>below ${pv == null ? "mean" : "parent"}</span></div><div><b>${Math.round(100 * wAbove / wsum)}%</b><span>of papers above</span></div></div>`;
+  const maxD = Math.max(1e-9, ...all.map(c => Math.abs(valOf(c, "avg_rating") - ref)));
+  const diverge = ks.slice(0, 12).map((c, k) => { const dv = valOf(c, "avg_rating") - ref, w = (50 * Math.abs(dv) / maxD).toFixed(1), pos = dv >= 0;
+    return `<div class="crumb dv ${pos ? "gu" : "gd"}" data-i="${c}" tabindex="0" style="--d:${k}"><span class="dvl">${esc(cut(D.label[c], 30))}</span><div class="dvt"><i class="dvc"></i><i class="dvb" style="${pos ? "left:50%;width:" + w + "%" : "right:50%;width:" + w + "%"}"></i></div><span class="dvv">${(pos ? "+" : "") + dv.toFixed(3)}</span></div>`; }).join("");
+  const colList = (arr, cls, title) => `<div class="colh ${cls}">${title}<b>${arr.length}</b></div>` + arr.slice(0, 10).map((c, k) => `<div class="crumb cl ${cls}" data-i="${c}" tabindex="0" style="--d:${k}"><span class="cl-t">${esc(cut(D.label[c], 46))}</span><span class="cl-m"><b>${f3(valOf(c, "avg_rating"))}</b><em>${D.np[c].toLocaleString()} papers</em></span></div>`).join("") + (arr.length > 10 ? `<div class="ins-note">+${arr.length - 10} more, use the dots</div>` : "");
+  const cols = `<div class="twocol"><div class="col">${colList(upS, "cu", "Above " + (pv == null ? "mean" : "parent"))}</div><div class="col">${colList(dnS, "cd", "Below " + (pv == null ? "mean" : "parent"))}</div></div>`;
+  return `<div class="subs">${stats}<div class="sc-wrap">${svgWrap(W, H, s, "Sub-topics: rating against size")}</div>`
+    + `<div class="sc-legend"><span><i class="lg-up"></i>above</span><span><i class="lg-dn"></i>below</span><span class="sz">dot size = papers · median ${medPapers.toLocaleString()}</span></div>`
+    + `<div class="sc-list-h">How far each sub-topic sits from the ${pv == null ? "mean" : "parent"}</div><div class="diverge">${diverge}</div>`
+    + `<div class="sc-list-h">Click any sub-topic to open it</div>${cols}</div>`;
+}
+function svgWrap(w, h, body, label) { return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}" class="svgc">${body}</svg>`; }
+function renderInsights(i) {
+  const p = isPaper(i);
+  const crit = Object.keys(D.sc).filter(k => k.startsWith("crit_")).map(k => rowIns(k, i)).filter(r => r && r.m > 0);
+  const praise = Object.keys(D.sc).filter(k => k.startsWith("praise_")).map(k => rowIns(k, i)).filter(r => r && r.m > 0);
+  const top = (arr, n) => arr.map(r => ({...r, ratio: r.v / r.m})).sort((a, b) => b.ratio - a.ratio).slice(0, n);
+  const tc = top(crit, 6), tp = top(praise, 4);
+  const rt = rowIns("avg_rating", i);
+  let h = `<div class="ins-intro">${p ? "This paper's review profile." : "This topic's review profile."} Each bar is the value. The thin line marks the median over all ${p ? "papers and topics" : "nodes"} in the tree.</div>`;
+  h += `<div class="ins-hl"><div class="hl-h">In short</div>`
+    + (rt ? `<p>Mean rating <b>${f3(rt.v)}</b>, ${rt.v >= rt.m ? "above" : "below"} the median of <b>${f3(rt.m)}</b>.</p>` : "")
+    + (tc[0] ? `<p>Most over-raised criticism: <b>${esc(plainName(tc[0].k))}</b>, ${tc[0].ratio.toFixed(2)}&times; the median.</p>` : "")
+    + (tp[0] ? `<p>Most over-praised point: <b>${esc(plainName(tp[0].k))}</b>, ${tp[0].ratio.toFixed(2)}&times; the median.</p>` : "") + `</div>`;
+  h += insSec(1, "Rating against the whole tree") + rangeStrip("avg_rating", "Mean rating", i) + rangeStrip("calibrated_rating", "Calibrated rating", i)
+    + insNote("The dot on the strip is this node; the small dot is the median node. A wide spread between reviewers is shown below.");
+  h += insSec(2, "Criticisms raised above the median")
+    + hbars(tc.map(r => ({name: plainName(r.k), v: r.v, m: r.m, note: r.ratio.toFixed(2) + "×"})), pct, r => r.ratio >= 1 ? "up" : "down")
+    + insNote("Share of reviews that raise each criticism. Bars longer than the median tick are raised more than usual in this node.");
+  h += insSec(3, "Praise raised above the median") + hbars(tp.map(r => ({name: plainName(r.k), v: r.v, m: r.m, note: r.ratio.toFixed(2) + "×"})), pct, () => "up");
+  h += insSec(4, "Reviewer agreement and confidence") + rangeStrip("rating_std", "Rating spread within a paper (std)", i) + rangeStrip("avg_confidence", "Reviewer confidence", i);
+  const disc = [["author_response", "Authors responded"], ["keep_signal", "Reviewer keeps the score"], ["reviewer_engaged", "Reviewer replied in the thread"]]
+    .map(([k, n]) => { const r = rowIns(k, i); return r ? {name: n, v: r.v, m: r.m} : null; }).filter(Boolean);
+  const dcol = ["var(--c1)", "var(--c2)", "var(--c5)"];
+  h += insSec(5, "Discussion and author response") + (disc.length ? donuts(disc.map((r, k) => [r.name, r.v, dcol[k % 3]])) : "")
+    + (valOf(i, "author_latency_h") != null ? `<div class="kv"><span>Median hours to first author response</span><b>${f3(valOf(i, "author_latency_h"))}</b></div>` : "")
+    + insNote("Share of papers in this node with each signal. Medians come from all nodes.");
+  const dq = [["entail_min", "Entailed by both children"], ["faithfulness", "Fits its member papers"]].map(([k, n]) => { const r = rowIns(k, i); return r ? {name: n, v: r.v, m: r.m} : null; }).filter(Boolean);
+  if (dq.length) h += insSec(6, "Description quality") + hbars(dq, f3)
+    + `<div class="kvs">` + [["outsider_fit_random", "Fit to random outside papers (lower is better)"], ["specificity_gap", "Members minus nearest outsider"]]
+      .map(([k, n]) => { const r = rowIns(k, i); return r ? `<div class="kv"><span>${esc(n)}</span><b>${f3(r.v)}</b><em>median ${f3(r.m)}</em></div>` : ""; }).join("") + `</div>`;
+  if (!p) h += insSec(7, "Sub-topics: rating against size") + childScatter(i) + insNote("Each dot is a sub-topic. Dots above the line are rated higher than this topic.");
+  h += insSec(p ? 7 : 8, "Tree context")
+    + `<div class="kvs">` + [["log2_papers", "Size of the topic (log2 papers)"], ["crowdedness", "How crowded its neighbourhood is"]]
+      .map(([k, n]) => { const r = rowIns(k, i); return r ? `<div class="kv"><span>${esc(n)}</span><b>${f3(r.v)}</b><em>median ${f3(r.m)}</em></div>` : ""; }).join("") + `</div>`;
+  return h;
+}
+function renderPanel() {
+  const i = S.sel; if (i < 0) return renderEmpty();
+  $("ph").innerHTML = head(i);
+  $("pb").innerHTML = S.tab === "sug" ? renderSuggestions(i) : S.tab === "ins" ? renderInsights(i) : S.tab === "cmp" ? renderCompareShell(i) : renderDetails(i);
+  if (S.tab === "cmp") fillCompare(i);
+  $("pb").scrollTop = 0; document.querySelector("#panel>.inner").scrollTop = 0; updateSprog();
+  $("closeP").onclick = closePanel;
+  $("ph").querySelectorAll("[data-t]").forEach(b => b.onclick = () => { S.tab = b.dataset.t; renderPanel(); if (b.dataset.scroll) { const el = $("papersList"), box = document.querySelector("#panel>.inner"); if (el) box.scrollTop = Math.max(0, el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 8); } });
+}
+function updateSprog() { const box = document.querySelector("#panel>.inner"), bar = $("sprog"); if (!box || !bar) return; const max = box.scrollHeight - box.clientHeight; bar.style.transform = `scaleX(${max > 0 ? box.scrollTop / max : 0})`; }
+document.querySelector("#panel>.inner") && document.querySelector("#panel>.inner").addEventListener("scroll", updateSprog, {passive: true});
+function renderEmpty() {
+  $("ph").innerHTML = `<div class="ph-top" style="padding-bottom:12px"><span class="kind topic">ROOTS</span><button class="iconbtn x" id="closeP" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`;
+  $("closeP").onclick = closePanel;
+  $("pb").innerHTML = `<div class="empty"><div class="big"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div>`
+    + `<h3>Click any node on the tree</h3><div style="margin-bottom:8px"><b>To open an original paper:</b> select a paper (small nodes in the bottom row, or search a title), or select a topic and press &ldquo;Papers in this topic&rdquo;.</div><div>Or search above. Pick a paper (bottom row / outer ring) or a topic to see the nearby topics that score higher or lower than its current parent topic, and the most similar papers. Use <b>Color</b> to colour the tree by review scores, withdrawals, rebuttal activity, description quality or any criticism and praise category.</div>`
+    + `<div style="margin-top:14px;font-size:12.5px">Model <b>${esc(M.model)}</b><br>${esc(M.mode)}</div>`
+    + `<div class="legend2"><span><b style="border-color:var(--accent)"></b>Selected</span><span><b style="border-color:var(--up)"></b>Higher score</span><span><b style="border-color:var(--down)"></b>Lower score</span><span><b style="border-color:var(--rel)"></b>Relevant paper</span></div>${resBlock()}</div>`;
+}
+const pb = $("pb");
+pb.addEventListener("click", e => {
+  if (e.target.closest("a[href]") || e.target.closest("[data-guide]")) return;
+  const o = e.target.closest("[data-open]");
+  if (o) { e.stopPropagation(); S.tab = "sug"; select(+o.dataset.open, {frame: true}); return; }
+  const el = e.target.closest("[data-i]"); if (!el) return;
+  const i = +el.dataset.i;
+  if (el.classList.contains("crumb")) { select(i, {frame: true}); return; }
+  if (hidden(i)) flyTo(i); flash(i);
+});
+pb.addEventListener("mouseover", e => { const el = e.target.closest(".card[data-i],.dot[data-i]"); const i = el ? +el.dataset.i : -1; if (i !== S.hot) { S.hot = i; overlayDirty = true;
+  pb.querySelectorAll(".card.hot").forEach(c => c.classList.remove("hot")); if (i >= 0) pb.querySelectorAll(`.card[data-i="${i}"]`).forEach(c => c.classList.add("hot")); } });
+pb.addEventListener("mouseleave", () => { S.hot = -1; overlayDirty = true; });
+
+
+/* ======================= compare tab (other runs) ======================= */
+const EX = window.EXTRA || {}, NPAP = window.ROOTS_N || 0;
+function matchIn(r, i) {                      // node of run r that matches node i of this run, and the paper overlap
+  if (i < NPAP) return {i, j: 1, how: "same paper"};
+  if (EX.md5[r] === EX.md5[RUN]) return {i, j: 1, how: "same tree, same node"};
+  const m = EX.maps[RUN + "|" + r]; if (!m) return null;
+  const k = i - NPAP, to = m.to[k];
+  return to < 0 ? null : {i: to, j: m.j[k], how: "largest paper overlap at the same level"};
+}
+function renderCompareShell(i) {
+  const others = RUN_IDS.filter(r => r !== RUN);
+  let h = `<div class="ins-intro">The same ${isPaper(i) ? "paper" : "topic"} in the other runs. ${isPaper(i) ? "A paper is the same in every run; its place in the tree can differ." : "When two runs share a tree (baseline and level-aware) the same node is shown; otherwise the topic at the same level that shares the most papers."}</div>`;
+  h += `<div class="cmpgrid">` + cmpCard(RUN, i, {i, j: 1, how: "you are here"}, true) + others.map(r => `<div class="cmpcard loading" id="cmp-${r}" style="--rc:${RUN_COL[r]}"><div class="cmph"><i></i>${esc(RUN_NAME[r])}</div><div class="cmpwait"><div class="sp"></div>Loading this run ...</div></div>`).join("") + `</div>`;
+  h += `<div class="ins-note">Scores: mean rating of the papers, entailment by both children, faithfulness to member papers, and outsider fit (how often the text also fits a nearby non-member; lower is better). Description scores come from stage s05.</div>`;
+  return h;
+}
+function cmpRow(k, name, vals, lowerBetter) {
+  const nums = vals.map(v => (typeof v === "number" && isFinite(v)) ? v : null), ok = nums.filter(v => v !== null);
+  const best = ok.length > 1 ? (lowerBetter ? Math.min(...ok) : Math.max(...ok)) : null;
+  return `<tr><td>${esc(name)}</td>` + nums.map(v => `<td class="${v !== null && v === best && ok.length > 1 && Math.min(...ok) !== Math.max(...ok) ? "best" : ""}">${v === null ? "n/a" : v.toFixed(3)}</td>`).join("") + `</tr>`;
+}
+function cmpCard(r, i, mt, here, O) {
+  const lab = here ? D.label[i] : O.label[i - NPAP] || "";
+  const sc = k => here ? valOf(i, k) : (O.sc[k] ? O.sc[k][i] : null);
+  const np_ = here ? D.np[i] : O.np[i];
+  let h = `<div class="cmpcard${here ? " here" : ""}" style="--rc:${RUN_COL[r]}"><div class="cmph"><i></i>${esc(RUN_NAME[r])}${here ? '<span class="youare">current</span>' : ""}</div>`;
+  if (isPaper(i)) {
+    const P = here ? par : O.par, path = []; for (let v = P[i]; v >= 0 && path.length < 40; v = P[v]) path.push(v);
+    const lv = path.length;
+    const pick = [2, 5, 8].filter(s => s < lv).map(s => path[s]);
+    h += `<div class="cmpt">${esc(cut(D.label[i], 140))}</div><div class="cmpm">Its topics in this run (2, 5 and 8 steps up):</div>`
+      + pick.map(v => `<div class="cmpp">${esc(cut(here ? D.label[v] : O.label[v - NPAP], 150))}</div>`).join("");
+  } else {
+    h += `<div class="cmpm">${mt.how}${mt.j < 1 ? ` &middot; overlap <b>${(100 * mt.j).toFixed(0)}%</b> (Jaccard ${mt.j.toFixed(2)})` : ""} &middot; <b>${(np_ || 0).toLocaleString()}</b> papers</div><div class="cmpt">${esc(lab)}</div>`;
+    h += `<table class="cmptab"><tr><td>Mean rating</td><td>${f3(sc("avg_rating"))}</td></tr><tr><td>Entailment (both children)</td><td>${f3(sc("entail_min"))}</td></tr>`
+      + `<tr><td>Faithfulness</td><td>${f3(sc("faithfulness"))}</td></tr><tr><td>Outsider fit (lower = better)</td><td>${f3(sc("outsider_fit"))}</td></tr></table>`;
+  }
+  if (!here) h += `<button type="button" class="rb primary cmpgo" data-run="${r}" data-node="${i}">Open in ${esc(RUN_NAME[r])} &#8599;</button>`;
+  return h + `</div>`;
+}
+async function fillCompare(i) {
+  for (const r of RUN_IDS.filter(x => x !== RUN)) {
+    const box = $("cmp-" + r); if (!box) continue;
+    try {
+      const O = await window.ROOTS_RUN(r); if (S.sel !== i || S.tab !== "cmp") return;
+      const mt = matchIn(r, i);
+      box.outerHTML = mt ? cmpCard(r, mt.i, mt, false, O) : `<div class="cmpcard" style="--rc:${RUN_COL[r]}"><div class="cmph"><i></i>${esc(RUN_NAME[r])}</div><div class="cmpm">No topic at this level in this run.</div></div>`;
+    } catch (e) { box.innerHTML = `<div class="cmpm">Could not load this run (${esc(String(e))}).</div>`; }
+  }
+  if (S.sel === i && S.tab === "cmp" && !isPaper(i)) {
+    const rows = [["avg_rating", "Mean rating", false], ["entail_min", "Entailment", false], ["faithfulness", "Faithfulness", false], ["outsider_fit", "Outsider fit", true]];
+    const cols = await Promise.all(RUN_IDS.map(async r => { if (r === RUN) return {r, i, O: null}; const mt = matchIn(r, i); return {r, i: mt ? mt.i : -1, O: await window.ROOTS_RUN(r)}; }));
+    const get = (c, k) => c.i < 0 ? null : c.O ? (c.O.sc[k] ? c.O.sc[k][c.i] : null) : valOf(c.i, k);
+    const tb = `<div class="sec n">Side by side (best value in green)</div><table class="cmpall"><tr><th></th>${cols.map(c => `<th style="color:${RUN_COL[c.r]}">${esc(RUN_NAME[c.r])}</th>`).join("")}</tr>`
+      + rows.map(([k, n, lo]) => cmpRow(k, n, cols.map(c => get(c, k)), lo)).join("") + `</table>`;
+    $("pb").insertAdjacentHTML("beforeend", tb);
+  }
+}
+$("pb").addEventListener("click", e => { const b = e.target.closest(".cmpgo"); if (!b) return; e.stopPropagation(); goRun(b.dataset.run, +b.dataset.node); }, true);
+function goRun(r, node) {
+  try { localStorage.setItem("roots-run", r); } catch (e) {}
+  const u = location.pathname + "?run=" + encodeURIComponent(r) + (node >= 0 ? "#node=" + node : "");
+  document.getElementById("loading") || document.body.insertAdjacentHTML("afterbegin", `<div id="loading"><div><div class="sp"></div>Opening ${esc(RUN_NAME[r])} ...</div></div>`);
+  location.href = u;
+}
+const rs = $("runSel"); rs.innerHTML = RUN_IDS.map(r => `<option value="${r}">${esc(RUN_NAME[r])}</option>`).join(""); rs.value = RUN;
+$("runDot").style.background = RUN_COL[RUN];
+rs.onchange = () => { const r = rs.value; let node = -1; if (S.sel >= 0) { const mt = matchIn(r, S.sel); node = mt ? mt.i : -1; } goRun(r, node); };
+$("runNote").innerHTML = `Viewing <b style="color:${RUN_COL[RUN]}">${esc(RUN_NAME[RUN])}</b>` + (EX.status && EX.status[RUN] ? ` &middot; ${esc(EX.status[RUN])}` : "");
+window.ROOTS_SELECT = id => { select(+id, {frame: true}); };
+
+/* ======================= search ======================= */
+const lowerTxt = D.label.map((t, i) => (String(D.id[i]) + " " + t + " " + String(D.text[i] || "").slice(0, 400)).toLowerCase());
+const q = $("q"), hits = $("hits"); let hitList = [], hitOn = 0, qT = 0;
+function runSearch() {
+  const v = q.value.trim().toLowerCase();
+  if (!v) { hits.style.display = "none"; return; }
+  const idm = v.match(/^#?(\d+)$/); const res = [];
+  if (idm && idIndex.has(idm[1])) res.push(idIndex.get(idm[1]));
+  const lab = [], txt = [];
+  for (let i = 0; i < N && lab.length < 40; i++) {
+    if (res.includes(i)) continue;
+    const L = D.label[i].toLowerCase();
+    if (L.includes(v)) lab.push(i); else if (txt.length < 40 && lowerTxt[i].includes(v)) txt.push(i);
+  }
+  hitList = res.concat(lab, txt).slice(0, 40); hitOn = 0;
+  const re = new RegExp(v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig");
+  hits.innerHTML = hitList.length ? hitList.map((i, k) => `<div class="hit ${k === 0 ? "on" : ""}" data-k="${k}"><span class="kind ${isPaper(i) ? "paper" : "topic"}">${isPaper(i) ? "Paper" : "Topic"}</span>`
+    + `<span class="t">${esc(D.label[i]).replace(re, m => `<mark>${m}</mark>`)}${paperUrl(i) ? ` <a class="plink2" href="${esc(paperUrl(i))}" target="_blank" rel="noopener noreferrer" title="Open the original paper (OpenReview)">&#8599;</a>` : ""}</span><span class="sc">${f3(valOf(i, M.score_field))}</span></div>`).join("")
+    : `<div class="hits-empty">No paper or topic matches “${esc(q.value)}”</div>`;
+  hits.style.display = "block";
+}
+function chooseHit(k) { const i = hitList[k]; if (i === undefined) return; hits.style.display = "none"; q.blur(); S.tab = "sug"; select(i, {frame: true}); }
+q.addEventListener("input", () => { $("kbd").style.display = q.value ? "none" : ""; clearTimeout(qT); qT = setTimeout(runSearch, 110); });
+q.addEventListener("focus", () => { if (q.value.trim()) runSearch(); });
+q.addEventListener("keydown", e => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); hitOn = Math.max(0, Math.min(hitList.length - 1, hitOn + (e.key === "ArrowDown" ? 1 : -1)));
+    hits.querySelectorAll(".hit").forEach((h, k) => h.classList.toggle("on", k === hitOn)); hits.querySelector(".hit.on")?.scrollIntoView({block: "nearest"}); }
+  if (e.key === "Enter") { e.preventDefault(); chooseHit(hitOn); }
+  if (e.key === "Escape") { hits.style.display = "none"; q.blur(); }
+});
+hits.addEventListener("mousedown", e => { if (e.target.closest("a[href]")) return; const h = e.target.closest(".hit"); if (h) { e.preventDefault(); chooseHit(+h.dataset.k); } });
+document.addEventListener("mousedown", e => { if (!e.target.closest(".search")) hits.style.display = "none"; });
+
+/* ======================= controls ======================= */
+const ms = $("metric"); ms.innerHTML = KEYS.map(k => `<option value="${k}">${esc(SCORE_LABELS[k] || k)}</option>`).join(""); ms.value = S.metric;
+ms.onchange = () => { S.metric = ms.value; computeBins(); if (S.sel >= 0 && S.tab === "det") renderPanel(); };
+$("bins").onchange = e => { S.bins = +e.target.value; computeBins(); };
+$("layout").querySelectorAll("button").forEach(b => b.onclick = () => switchLayout(b.dataset.l));
+function switchLayout(name) {
+  if (name === S.layout) return;
+  $("layout").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.l === name));
+  cancelAnimationFrame(anim);
+  S.layout = name; X.set(LAY[name].x); Y.set(LAY[name].y);
+  Object.assign(view, name === "tree" ? homeView() : fitView());
+  S.pin = false; S.lm = 1;
+  sceneDirty = miniDirty = overlayDirty = true;
+  if (S.sel >= 0) setTimeout(() => { if (hidden(S.sel)) fitRings(); }, 30);
+}
+function setFocus(on) { S.focus = on; $("focusBtn").classList.toggle("on", on); $("optFocus").checked = on; setRings(); sceneDirty = true; if (on && S.sel < 0) toast("Focus mode works once a node is selected"); }
+$("focusBtn").onclick = () => setFocus(!S.focus);
+$("optFocus").onchange = e => setFocus(e.target.checked);
+$("optRings").onchange = e => { S.showRings = e.target.checked; overlayDirty = true; };
+$("optLinks").onchange = e => { S.showLinks = e.target.checked; overlayDirty = true; };
+function setTheme(t) { document.documentElement.dataset.theme = t; css = {}; try { localStorage.setItem("tc-theme", t); } catch (e) {} renderLegend(); sceneDirty = overlayDirty = miniDirty = true; if (S.sel >= 0) renderPanel(); }
+$("themeBtn").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+$("panelBtn").onclick = () => document.documentElement.classList.contains("panel-open") ? closePanel() : (openPanel(), S.sel < 0 && renderEmpty());
+$("zin").onclick = () => zoomBy(1.6); $("zout").onclick = () => zoomBy(1 / 1.6);
+$("zfit").onclick = () => { if (LENS()) { S.lz = 1; S.pin = false; } else animateView(homeView()); };
+function resetAll() {
+  S.lz = 1; S.pin = false; S.lm = 1;
+  q.value = ""; $("kbd").style.display = ""; hits.style.display = "none"; hideTip();
+  S.tab = "sug"; S.hover = -1; S.hot = -1; S.flashes.clear();
+  if (S.focus) setFocus(false);
+  S.showRings = S.showLinks = true; $("optRings").checked = $("optLinks").checked = true;
+  if (S.metric !== M.score_field || S.bins !== 7 || S.off.size) { S.metric = M.score_field; ms.value = S.metric; S.bins = 7; $("bins").value = "7"; computeBins(); }
+  select(-1);
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  const wasOpen = document.documentElement.classList.contains("panel-open");
+  closePanel();
+  const finish = () => { if (S.layout !== "tree") switchLayout("tree"); else animateView(homeView(), 650); };
+  setTimeout(finish, wasOpen ? 380 : 0);                  // wait until the panel has closed, then centre the tree
+  toast("Reset");
+}
+$("resetBtn").onclick = resetAll;
+$("zsel").onclick = () => S.sel >= 0 ? (fitRings(), flash(S.sel)) : toast("Select a node first");
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input, select, textarea")) return;
+  if (e.key === "/") { e.preventDefault(); q.focus(); q.select(); }
+  else if (e.key === "Escape") { if (document.documentElement.classList.contains("panel-open")) closePanel(); else select(-1); }
+  else if (e.key === "f" || e.key === "F") setFocus(!S.focus);
+  else if (e.key === "0") animateView(fitView());
+  else if (e.key === "h" || e.key === "H") animateView(homeView());
+  else if (e.key.startsWith("Arrow")) {
+    e.preventDefault(); cancelAnimationFrame(anim);
+    const step = e.shiftKey ? 600 : 160;
+    if (e.key === "ArrowLeft") view.x += step; if (e.key === "ArrowRight") view.x -= step;
+    if (e.key === "ArrowUp") view.y += step; if (e.key === "ArrowDown") view.y -= step;
+  }
+  else if (e.key === "r" || e.key === "R") resetAll();
+  else if (e.key === "+" || e.key === "=") zoomBy(1.6);
+  else if (e.key === "-") zoomBy(1 / 1.6);
+});
+setTimeout(() => { $("hint").style.opacity = "0"; }, 14000);
+
+/* ======================= mobile controls ======================= */
+(function () {
+  const root = document.documentElement;
+  const isTouch = window.matchMedia("(hover: none)").matches || "ontouchstart" in window;
+  if (isTouch) setTimeout(() => { $("hint").style.opacity = "0"; }, 6000);
+  if (isTouch) $("hint").innerHTML = "<b>Tap</b> a topic to open it &nbsp;·&nbsp; <b>pinch</b> to zoom &nbsp;·&nbsp; <b>drag</b> to move &nbsp;·&nbsp; rotate phone for the full laptop view";
+  $("zbars").onclick = () => { root.classList.toggle("nobars"); $("zbars").classList.toggle("on", root.classList.contains("nobars")); };
+  const fsEl = document.documentElement, canFs = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen);
+  $("zfs").onclick = async () => {
+    const inFs = document.fullscreenElement || document.webkitFullscreenElement;
+    try {
+      if (inFs) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); try { screen.orientation.unlock(); } catch (_) {} return; }
+      if (canFs) await (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl);
+      try { await screen.orientation.lock("landscape"); } catch (_) { toast("Rotate your phone sideways for the laptop view"); }
+    } catch (_) { toast("Rotate your phone sideways for the laptop view"); }
+  };
+  // drag the grip to resize the bottom panel (portrait phones)
+  const grip = $("grip"); let g = null;
+  grip.addEventListener("pointerdown", e => { const m = document.querySelector("main").getBoundingClientRect(), p = $("panel").getBoundingClientRect();
+    g = {y: e.clientY, h: p.height, mh: m.height}; root.classList.add("gripping"); grip.setPointerCapture(e.pointerId); e.preventDefault(); });
+  grip.addEventListener("pointermove", e => { if (!g) return;
+    const h = Math.max(g.mh * 0.22, Math.min(g.mh * 0.85, g.h - (e.clientY - g.y)));
+    root.style.setProperty("--sheet", Math.round(h) + "px"); });
+  const gEnd = () => { if (!g) return; g = null; root.classList.remove("gripping"); };
+  grip.addEventListener("pointerup", gEnd); grip.addEventListener("pointercancel", gEnd);
+  window.addEventListener("orientationchange", () => setTimeout(() => { resize(); }, 300));
+})();
+
+/* ======================= start ======================= */
+$("sub").textContent = `${M.n_papers.toLocaleString()} papers · ${KEYS.length} metrics · 3 runs`;
+let th = "light"; try { th = localStorage.getItem("tc-theme") || "light"; } catch (e) {}
+document.documentElement.dataset.theme = th;
+computeBins(); renderEmpty();
+requestAnimationFrame(frame);
+setTimeout(() => {
+  const L = $("loading"); L.style.opacity = 0; setTimeout(() => L.remove(), 400);
+  const m = location.hash.match(/node=([^&]+)/); if (m && idIndex.has(decodeURIComponent(m[1]))) select(idIndex.get(decodeURIComponent(m[1])), {frame: true});
+  else if (window.matchMedia("(orientation: portrait) and (max-width: 1024px)").matches) { openPanel(); renderEmpty(); }   // portrait: tree on top, guide below - no empty screen
+}, 60);
+window.TopicCompass = { select: (id, o) => select(idIndex.get(String(id)), o || {frame: true}), view, state: S, flyTo, setFocus,
+  screenOf: id => { const i = idIndex.get(String(id)); const r = cv.getBoundingClientRect(); return [sx(i) + r.left, sy(i) + r.top]; } };
+})();
+}
+</script>
+
+<script>
+(function () {
+  var g = document.getElementById("guide"), btn = document.getElementById("guideBtn");
+  if (!g) return;
+  function open() { g.classList.add("on"); g.setAttribute("aria-hidden", "false"); var c = g.querySelector("[data-close]"); if (c) c.focus(); }
+  function close() { g.classList.remove("on"); g.setAttribute("aria-hidden", "true"); if (btn) btn.focus(); }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("[data-guide]")) { open(); return; }
+    if (g.classList.contains("on") && (e.target === g || e.target.closest("[data-close]"))) close();
+  });
+  window.addEventListener("keydown", function (e) {
+    if (g.classList.contains("on")) {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key !== "Tab") e.stopPropagation();   // keep map shortcuts quiet while the dialog is open
+      return;
+    }
+    var t = e.target, typing = t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA");
+    if (!typing && e.key === "?") { e.preventDefault(); open(); }
+  }, true);
+})();
+</script>
+<script>
+/* ROOTS new viewer: the Experiments and Conference dashboards.
+   Every number comes from window.EXTRA, which build_new_viewer.py fills from the repository files. */
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const RUNS = ["baseline", "w_sem_0.5", "level_aware"];
+  const COL = {"baseline": "#1f5fbf", "w_sem_0.5": "#e89a1c", "level_aware": "#0f6b38"};
+  const NAME = {"baseline": "Baseline (w_sem 0.75)", "w_sem_0.5": "w_sem 0.5", "level_aware": "Level-aware prompt"};
+  const RED = "#c62828", GREEN = "#2e7d32", BLUE = "#1f5fbf", ORANGE = "#e89a1c", PURPLE = "#6a3d9a", BROWN = "#8d5524";
+  const num = v => typeof v === "number" && isFinite(v);
+  const fx = (v, d = 3) => num(v) ? (Math.abs(v) < 1e-3 && v !== 0 ? v.toExponential(2) : v.toFixed(d)) : esc(v == null ? "n/a" : v);
+  const sg = (v, d = 3) => (v > 0 ? "+" : "") + v.toFixed(d);
+  const EX = () => window.EXTRA || {};
+
+  /* ---------------- tooltip ---------------- */
+  const tip = $("dtip");
+  function showTip(html, e) { tip.innerHTML = html; tip.style.opacity = 1; const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.min(e.clientY + 12, innerHeight - tip.offsetHeight - 8); tip.style.left = x + "px"; tip.style.top = y + "px"; }
+  function hideTip() { tip.style.opacity = 0; }
+  document.addEventListener("mousemove", e => { const t = e.target.closest && e.target.closest("[data-tip]"); if (t && t.closest("#dash")) showTip(t.getAttribute("data-tip"), e); else hideTip(); });
+  document.addEventListener("touchstart", e => { const t = e.target.closest && e.target.closest("[data-tip]"); if (t && t.closest("#dash")) { const p = e.touches[0]; showTip(t.getAttribute("data-tip"), {clientX: p.clientX, clientY: p.clientY}); setTimeout(hideTip, 2500); } }, {passive: true});
+
+  /* ---------------- chart helpers (SVG) ---------------- */
+  function nice(lo, hi, pad = 0.08) { const s = (hi - lo) || Math.abs(hi) || 1; return [lo - pad * s, hi + pad * s]; }
+  function axis(x0, x1, y0, y1, ylo, yhi, ticks, xlabels, xl, yl, yfmt) {
+    let s = "";
+    for (let k = 0; k <= ticks; k++) { const v = ylo + (yhi - ylo) * k / ticks, y = y1 - (v - ylo) / (yhi - ylo) * (y1 - y0);
+      s += `<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${x0 - 7}" y="${y + 4}" font-size="11" text-anchor="end" fill="var(--muted)">${(yfmt || (v => v.toFixed(2)))(v)}</text>`; }
+    s += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="none" stroke="var(--text)" stroke-width="1.6"/>`;
+    if (xl) s += `<text x="${(x0 + x1) / 2}" y="${y1 + 36}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--text)">${esc(xl)}</text>`;
+    if (yl) s += `<text transform="translate(${x0 - 46},${(y0 + y1) / 2}) rotate(-90)" font-size="12" font-weight="700" text-anchor="middle" fill="var(--text)">${esc(yl)}</text>`;
+    return s;
+  }
+  function lineChart(o) {   // o: {series:[{name,color,pts:[[x,y,lo,hi]]}], xs, xl, yl, band, lowerBetter}
+    const W = 620, H = 330, x0 = 66, x1 = W - 16, y0 = 14, y1 = H - 52;
+    const all = []; o.series.forEach(s => s.pts.forEach(p => { all.push(p[1]); if (o.band && num(p[2])) { all.push(p[2], p[3]); } }));
+    const [lo, hi] = nice(Math.min(...all), Math.max(...all));
+    const xs = o.xs, X = x => x0 + (xs.indexOf(x) + 0.5) / xs.length * (x1 - x0), Y = v => y1 - (v - lo) / (hi - lo) * (y1 - y0);
+    let s = axis(x0, x1, y0, y1, lo, hi, 5, null, o.xl, o.yl);
+    xs.forEach(x => { s += `<text x="${X(x)}" y="${y1 + 17}" font-size="11" text-anchor="middle" fill="var(--muted)">${x}</text>`; });
+    if (o.band) o.series.forEach(sr => { const p = sr.pts.filter(q => num(q[2])); if (p.length > 1) s += `<path d="M${p.map(q => X(q[0]) + "," + Y(q[3])).join("L")}L${p.slice().reverse().map(q => X(q[0]) + "," + Y(q[2])).join("L")}Z" fill="${sr.color}" opacity=".15"/>`; });
+    o.series.forEach((sr, si) => { s += `<polyline fill="none" stroke="${sr.color}" stroke-width="2.6" points="${sr.pts.map(p => X(p[0]) + "," + Y(p[1])).join(" ")}"/>`;
+      const shp = ["circle", "rect", "tri"][si % 3];
+      sr.pts.forEach(p => { const cx = X(p[0]), cy = Y(p[1]), t = `data-tip="<b>${esc(sr.name)}</b><br>${esc(o.xl || "x")} ${p[0]}: <b>${p[1].toFixed(3)}</b>${num(p[2]) ? `<br>95% CI ${p[2].toFixed(3)} to ${p[3].toFixed(3)}` : ""}"`;
+        if (shp === "circle") s += `<circle cx="${cx}" cy="${cy}" r="5.2" fill="${sr.color}" stroke="#000" stroke-width="1.3" ${t}/>`;
+        else if (shp === "rect") s += `<rect x="${cx - 4.8}" y="${cy - 4.8}" width="9.6" height="9.6" fill="${sr.color}" stroke="#000" stroke-width="1.3" ${t}/>`;
+        else s += `<path d="M${cx},${cy - 6.2}L${cx + 5.8},${cy + 4.4}L${cx - 5.8},${cy + 4.4}Z" fill="${sr.color}" stroke="#000" stroke-width="1.3" ${t}/>`; }); });
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.yl || "chart")}">${s}</svg>` + legend(o.series);
+  }
+  function legend(series) { return `<div class="dleg">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join("")}</div>`; }
+  function hbar(rows, o) {   // rows: [{name, v, color, tip}] horizontal bars, value labels
+    const W = 620, rh = 26, x0 = o.left || 210, x1 = W - 70, H = rows.length * rh + 40, vals = rows.map(r => r.v);
+    const lo = Math.min(0, ...vals), hi = Math.max(...vals) * 1.05 || 1, X = v => x0 + (v - lo) / (hi - lo) * (x1 - x0);
+    let s = `<line x1="${X(0)}" x2="${X(0)}" y1="6" y2="${H - 28}" stroke="var(--text)" stroke-width="1.4"/>`;
+    rows.forEach((r, k) => { const y = 10 + k * rh, xa = X(Math.min(0, r.v)), xb = X(Math.max(0, r.v));
+      s += `<text x="${x0 - 8}" y="${y + 13}" font-size="11.5" text-anchor="end" fill="var(--text)">${esc(r.name)}</text>`;
+      s += `<rect x="${xa}" y="${y}" width="${Math.max(1.5, xb - xa)}" height="${rh - 8}" rx="3" fill="${r.color}" stroke="#000" stroke-width="1.2" data-tip="${esc(r.tip || r.name + ": " + r.v.toFixed(3))}"/>`;
+      s += `<text x="${xb + 6}" y="${y + 13}" font-size="11" font-weight="700" fill="var(--text)" font-family="JetBrains Mono, Consolas, monospace">${o.fmt ? o.fmt(r.v) : r.v.toFixed(3)}</text>`; });
+    if (o.xl) s += `<text x="${(x0 + x1) / 2}" y="${H - 6}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--text)">${esc(o.xl)}</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.xl || "bars")}">${s}</svg>`;
+  }
+  function forest(rows, o) {  // rows: [{name, v, lo, hi, color, tip}], reference line at o.ref
+    const W = 620, rh = 26, x0 = o.left || 200, x1 = W - 76, H = rows.length * rh + 46;
+    const vals = rows.flatMap(r => [r.lo, r.hi, o.ref]); let [lo, hi] = nice(Math.min(...vals), Math.max(...vals), 0.1);
+    if (o.log) { lo = Math.log(Math.min(...vals) * 0.92); hi = Math.log(Math.max(...vals) * 1.08); }
+    const T = v => o.log ? Math.log(v) : v, X = v => x0 + (T(v) - lo) / (hi - lo) * (x1 - x0);
+    let s = `<line x1="${X(o.ref)}" x2="${X(o.ref)}" y1="4" y2="${H - 32}" stroke="var(--text)" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+    const tk = o.log ? [0.6, 0.8, 1, 1.25, 1.5, 1.75, 2].filter(v => Math.log(v) >= lo && Math.log(v) <= hi) : [0, 1, 2, 3, 4].map(k => lo + (hi - lo) * k / 4);
+    tk.forEach(v => { s += `<text x="${X(v)}" y="${H - 18}" font-size="10.5" text-anchor="middle" fill="var(--muted)">${o.log ? v : v.toFixed(2)}</text>`; });
+    rows.forEach((r, k) => { const y = 14 + k * rh;
+      s += `<text x="${x0 - 8}" y="${y + 4}" font-size="11.5" text-anchor="end" fill="var(--text)">${esc(r.name)}</text>`;
+      s += `<line x1="${X(r.lo)}" x2="${X(r.hi)}" y1="${y}" y2="${y}" stroke="#000" stroke-width="2"/>`;
+      s += `<circle cx="${X(r.v)}" cy="${y}" r="6" fill="${r.color}" stroke="#000" stroke-width="1.4" data-tip="${esc(r.tip || "")}"/>`;
+      s += `<text x="${x1 + 8}" y="${y + 4}" font-size="11" font-weight="700" fill="var(--text)" font-family="JetBrains Mono, Consolas, monospace">${o.fmt ? o.fmt(r.v) : r.v.toFixed(3)}</text>`; });
+    if (o.xl) s += `<text x="${(x0 + x1) / 2}" y="${H - 2}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--text)">${esc(o.xl)}</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.xl || "forest")}">${s}</svg>`;
+  }
+  function vbars(groups, o) {   // groups: [{label, vals:[{name,v,color,hatch}]}]
+    const W = 620, H = 330, x0 = 60, x1 = W - 12, y0 = 18, y1 = H - 62;
+    const all = groups.flatMap(g => g.vals.map(v => v.v)); const hi = Math.max(...all) * 1.22, lo = 0;
+    const gw = (x1 - x0) / groups.length, n = groups[0].vals.length, bw = Math.min(46, gw * 0.78 / n);
+    let s = axis(x0, x1, y0, y1, lo, hi, 4, null, null, o.yl, o.yfmt);
+    groups.forEach((g, gi) => { const cx = x0 + gw * (gi + 0.5);
+      g.vals.forEach((v, k) => { const x = cx + (k - n / 2) * bw, y = y1 - (v.v - lo) / (hi - lo) * (y1 - y0);
+        s += `<rect x="${x}" y="${y}" width="${bw - 2}" height="${y1 - y}" fill="${v.color}" stroke="#000" stroke-width="1.3" data-tip="<b>${esc(v.name)}</b><br>${esc(g.label)}: <b>${(o.fmt || (z => z.toFixed(3)))(v.v)}</b>"/>`;
+        const tx = x + (bw - 2) / 2, lab = (o.fmt || (z => z.toFixed(3)))(v.v);
+        s += bw < 34 ? `<text transform="translate(${tx + 3.5},${y - 5}) rotate(-90)" font-size="10" font-weight="700" fill="var(--text)">${lab}</text>`
+                     : `<text x="${tx}" y="${y - 5}" font-size="10" font-weight="700" text-anchor="middle" fill="var(--text)">${lab}</text>`; });
+      s += `<text x="${cx}" y="${y1 + 17}" font-size="11.5" font-weight="650" text-anchor="middle" fill="var(--text)">${esc(g.label)}</text>`; });
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.yl || "bars")}">${s}</svg>` + (o.legend ? legend(o.legend) : "");
+  }
+  const card = (title, sub, body) => `<div class="dcard"><h4>${title}</h4>${sub ? `<div class="sub">${sub}</div>` : ""}${body}</div>`;
+  const kpi = (k, v, s, c) => `<div class="kpi" style="--kc:${c || "var(--accent)"}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+
+  /* ================= EXPERIMENTS ================= */
+  const H = () => EX().headline || [];
+  const row = m => H().find(r => r.metric === m) || {};
+  const test = (metric, lv) => (EX().tests || []).find(t => t.metric === metric && String(t.levels).startsWith(lv)) || {};
+  const nav = r => (EX().tests || []).find(t => t.metric === "LLM navigation step accuracy" && t.levels === r) || {};
+  const EXP = {
+    overview() {
+      const f = test("faithfulness", "levels 3"), o = test("outsider_fit", "levels 3"), g = test("specificity_gap", "levels 3"), e = test("entail_min", "levels 3");
+      const nl = nav("level_aware"), nw = nav("w_sem_0.5");
+      let h = `<p class="dlead">Three runs of ROOTS over the same <b>40,768</b> ICLR 2027 papers, same models, same seed. Each experiment changes <b>one thing</b>. All description and navigation numbers are taken <b>before</b> the 72B rewrite (stage s14) for every run, so the comparison is fair.</p>`;
+      h += `<div class="runcards">` + (EX().runs || []).map(r => `<div class="runcard" style="--rc:${r.color}"><h4><i></i>${esc(r.name)}</h4><p>${esc(r.what)}</p><p>Tree MD5 <span class="tsrc">${esc(r.md5.slice(0, 12))}...</span></p><span class="st">${esc(r.status)}</span></div>`).join("") + `</div>`;
+      h += `<div class="kpis">`
+        + kpi("Level-aware: faithfulness", sg(f.difference), `levels 3-13, paired over ${(f.n_nodes || 0).toLocaleString()} topics, 95% CI ${f.ci95_lo.toFixed(3)} to ${f.ci95_hi.toFixed(3)}`, COL.level_aware)
+        + kpi("Level-aware: entailment", sg(e.difference), `95% CI ${e.ci95_lo.toFixed(3)} to ${e.ci95_hi.toFixed(3)}`, COL.level_aware)
+        + kpi("Level-aware: outsider fit", sg(o.difference), `also fits nearby non-members more (lower is better); CI ${o.ci95_lo.toFixed(3)} to ${o.ci95_hi.toFixed(3)}`, RED)
+        + kpi("Level-aware: specificity gap", sg(g.difference, 4), `no change: CI ${g.ci95_lo.toFixed(3)} to ${g.ci95_hi.toFixed(3)}`, PURPLE)
+        + kpi("Level-aware: navigation", sg(100 * nl.difference, 1) + " pts", `${(100 * nl.mean_baseline).toFixed(1)}% to ${(100 * nl.mean_run).toFixed(1)}%, p = ${nl.p_value.toFixed(3)}`, RED)
+        + kpi("w_sem 0.5: navigation", sg(100 * nw.difference, 1) + " pts", `${(100 * nw.mean_baseline).toFixed(1)}% to ${(100 * nw.mean_run).toFixed(1)}%, p = ${nw.p_value.toFixed(2)}`, COL["w_sem_0.5"])
+        + `</div>`;
+      h += `<div class="verdict"><h4>What we learned</h4>`
+        + `<p><b style="color:${COL["w_sem_0.5"]}">w_sem 0.5</b> builds a different tree (a level-1 pair keeps on average only <b>${(EX().overlap[0].jaccard * 100).toFixed(0)}%</b> Jaccard overlap with the baseline's best match), yet every quality number stays almost the same. The tree is robust to this weight, so 0.75 is a fine default.</p>`
+        + `<p><b style="color:${COL.level_aware}">Level-aware</b> makes upper-level descriptions clearly easier to entail and more faithful, but they fit nearby outside papers by the same amount more, the specificity gap does not move, and an LLM finds the right branch less often. The text becomes <b>more general, not more precise</b>.</p>`
+        + `<p>At levels 1-2, where the level-aware prompt does not change, every paired difference is exactly <b>0.000</b>, which confirms the test.</p></div>`;
+      h += `<div class="dgrid">` + card("Key numbers, three runs", "Stage s05 and s08 values, levels 1-13, node weighted. Hover a bar for the value.", vbars([
+        ["Faithfulness", "Faithfulness - node weighted (L1-13)"], ["Entailment", "Entailment (min of children) - node weighted (L1-13)"], ["Outsider fit (lower = better)", "Outsider fit (fits a nearby non-member) - node weighted (L1-13)"],
+        ["Navigation", "LLM navigation step accuracy"], ["Critic P@3", "Critic precision@3, LLM with tree"]].map(([l, m]) => ({label: l, vals: RUNS.map(r => ({name: NAME[r], v: row(m)[r], color: COL[r]}))})),
+        {yl: "Score", legend: RUNS.map(r => ({name: NAME[r], color: COL[r]}))}))
+        + card("Faithfulness by tree level", "Shaded band = 95% bootstrap CI. Level-aware stays high at the top of the tree.", perLevel("faithfulness", "Faithfulness", true)) + `</div>`;
+      return h;
+    },
+    metrics() {
+      let h = `<p class="dlead">Every comparison number (<b>${H().length}</b> rows), straight from <span class="tsrc">experiments/comparison/headline_comparison.csv</span>. Green = best in the row (by the "better" column). Type to filter.</p><div class="fbox"><input id="mf" placeholder="Filter metrics, e.g. faithfulness, navigation, tree ..."></div>`;
+      h += `<div class="tblwrap"><table class="dt" id="mtab"><tr><th>Metric</th><th>Better</th>${RUNS.map(r => `<th style="color:${COL[r]}">${esc(NAME[r])}</th>`).join("")}<th>Source / note</th></tr>`;
+      let last = "";
+      H().forEach(m => {
+        if (m.stage !== last) { h += `<tr class="grp"><td colspan="6">${esc(m.stage)}</td></tr>`; last = m.stage; }
+        const inv = /INVALID/.test(m.note || ""), vals = RUNS.map(r => (inv && r === "level_aware") ? null : (num(m[r]) ? m[r] : null)), ok = vals.filter(v => v !== null);
+        let best = null; if ((m.better === "higher" || m.better === "lower") && ok.length > 1 && Math.max(...ok) !== Math.min(...ok)) best = m.better === "higher" ? Math.max(...ok) : Math.min(...ok);
+        h += `<tr data-f="${esc((m.metric + " " + m.stage + " " + (m.note || "")).toLowerCase())}"><td>${esc(m.metric)}</td><td><span class="pill2">${esc(m.better)}</span></td>`
+          + RUNS.map((r, k) => `<td class="n${vals[k] !== null && vals[k] === best ? " best" : ""}${inv && r === "level_aware" ? " bad" : ""}">${inv && r === "level_aware" ? "invalid" : (typeof m[r] === "string" && m[r].length > 14 ? esc(m[r].slice(0, 10)) + "..." : fx(m[r], 4))}</td>`).join("")
+          + `<td><span class="tsrc">${esc(m.source)}</span>${m.note ? `<br>${esc(m.note)}` : ""}</td></tr>`;
+      });
+      return h + `</table></div>`;
+    },
+    levels() {
+      return `<p class="dlead">Each point is one tree level (1 = pairs of papers, 13 = five broad areas). Levels 14-16 hold 1-3 topics and are left out. Hover a point for its value.</p><div class="dgrid">`
+        + card("Faithfulness", "Does the description fit its member papers? Higher is better.", perLevel("faithfulness", "Faithfulness", true))
+        + card("Entailment by both children", "Do both child topics support the parent text? Higher is better.", perLevel("entail_min", "Entailment"))
+        + card("Outsider fit", "Does the text also fit a nearby non-member? Lower is more specific.", perLevel("outsider_fit", "Outsider fit"))
+        + card("Specificity gap", "Members minus nearest outsider. Higher is better.", perLevel("specificity_gap", "Specificity gap"))
+        + card("Words per description", "At writing time (stage s04). Level-aware writes shorter text near the top.", perLevelWords())
+        + card("LLM navigation by depth", "Share of steps where an LLM picks the right child from the two descriptions (stage s08).", navDepth()) + `</div>`;
+    },
+    tests() {
+      const ts = (EX().tests || []).filter(t => String(t.levels).startsWith("levels 3"));
+      const lab = {faithfulness: "Faithfulness", entail_min: "Entailment", outsider_fit: "Outsider fit (lower = better)", specificity_gap: "Specificity gap", informativeness: "Informativeness"};
+      let h = `<p class="dlead">Baseline and level-aware share the exact same tree, so each topic is compared with itself (paired bootstrap, 2,000 resamples). Dots are mean differences (level-aware minus baseline) with 95% CI.</p><div class="dgrid">`;
+      h += card("Level-aware minus baseline, levels 3-13", `${(ts[0] || {}).n_nodes || 0} topics. A CI that crosses the dashed zero line means no real change.`,
+        forest(ts.map(t => ({name: lab[t.metric] || t.metric, v: t.difference, lo: t.ci95_lo, hi: t.ci95_hi, color: t.metric === "outsider_fit" ? RED : (t.ci95_lo > 0 ? COL.level_aware : PURPLE),
+          tip: `<b>${esc(lab[t.metric])}</b><br>baseline ${t.mean_baseline.toFixed(3)} &rarr; level-aware ${t.mean_run.toFixed(3)}<br>difference <b>${sg(t.difference)}</b> [${t.ci95_lo.toFixed(3)}, ${t.ci95_hi.toFixed(3)}]`})), {ref: 0, xl: "Difference (level-aware minus baseline)", fmt: v => sg(v)}));
+      const nv = (EX().tests || []).filter(t => t.metric === "LLM navigation step accuracy");
+      h += card("Navigation accuracy: two-proportion z test", "Run minus baseline, stage s08 items (before s14).",
+        `<div class="tblwrap" style="max-height:none"><table class="dt" style="min-width:0"><tr><th>Run</th><th>Baseline</th><th>Run</th><th>Diff</th><th>z</th><th>p</th></tr>`
+        + nv.map(t => `<tr><td style="color:${COL[t.levels]};font-weight:700">${esc(NAME[t.levels])}</td><td class="n">${(100 * t.mean_baseline).toFixed(1)}%</td><td class="n">${(100 * t.mean_run).toFixed(1)}%</td><td class="n ${t.p_value < 0.05 ? "bad" : ""}">${sg(100 * t.difference, 1)} pts</td><td class="n">${t.z.toFixed(2)}</td><td class="n">${t.p_value.toFixed(3)}</td></tr>`).join("") + `</table></div>`
+        + `<div class="note ${nv.some(t => t.p_value < 0.05) ? "bad" : "good"}">w_sem 0.5: no difference (p = ${nv[0] ? nv[0].p_value.toFixed(2) : "?"}). Level-aware: navigation drops, and the drop is significant at the 5% level.</div>`);
+      const z = (EX().tests || []).filter(t => String(t.levels).startsWith("levels 1-2"));
+      h += card("Control check: levels 1-2", "The level-aware prompt does not change levels 1-2, so every difference there must be zero.",
+        `<div class="tblwrap" style="max-height:none"><table class="dt" style="min-width:0"><tr><th>Metric</th><th>Topics</th><th>Difference</th></tr>` + z.map(t => `<tr><td>${esc(lab[t.metric] || t.metric)}</td><td class="n">${t.n_nodes.toLocaleString()}</td><td class="n">${sg(t.difference)}</td></tr>`).join("") + `</table></div>`);
+      return h + `</div>`;
+    },
+    overlap() {
+      const ov = EX().overlap || [];
+      return `<p class="dlead">How different is the w_sem 0.5 tree? For every baseline topic we find the w_sem 0.5 topic at the same level that shares the most papers and measure the overlap (Jaccard: 1 = exactly the same papers). The compare tab in the side panel uses the same matching.</p><div class="dgrid">`
+        + card("Mean overlap with the best matching topic", "Baseline vs w_sem 0.5, by level.", vbars(ov.filter(o => o.level <= 16).map(o => ({label: String(o.level), vals: [{name: "Jaccard overlap", v: o.jaccard, color: ORANGE}]})), {yl: "Mean Jaccard", fmt: v => v.toFixed(2)}))
+        + card("Tree structure, baseline vs w_sem 0.5", "Same metrics as the baseline report. Level-aware uses the baseline tree.", vbars([["Dasgupta (lower better)", "Dasgupta cost (normalised)"], ["Dendrogram purity", "Dendrogram purity vs primary area"], ["K-free area", "K-free area agreement (micro)"], ["K-free keyword", "K-free keyword agreement (micro)"]]
+          .map(([l, m]) => ({label: l, vals: ["baseline", "w_sem_0.5"].map(r => ({name: NAME[r], v: row(m)[r], color: COL[r]}))})), {yl: "Score", legend: ["baseline", "w_sem_0.5"].map(r => ({name: NAME[r], color: COL[r]}))}))
+        + `</div><div class="note">Pairs at level 1 overlap the most (<b>${ov[0] ? ov[0].jaccard.toFixed(2) : "?"}</b>); in the middle of the tree the overlap is lowest (about <b>${Math.min(...ov.filter(o => o.level >= 3 && o.level <= 13).map(o => o.jaccard)).toFixed(2)}</b>), so the two trees group papers quite differently, even though their quality numbers are almost equal.</div>`;
+    },
+    notes() {
+      return `<p class="dlead">How the comparison was made fair, and what is still pending.</p>`
+        + `<div class="note"><b>Same stage for every run.</b> Stage s14 (72B rewrite of the top topics) finished for the baseline and w_sem 0.5, but stopped part way in the level-aware run (GPU out of memory after rewriting 227 topics). So description numbers come from stages s04/s05 and navigation from s08 for all three runs. The topic texts you see in the tree are each run's final texts.</div>`
+        + `<div class="note bad"><b>Intrusion test of the level-aware run is invalid.</b> Its first pass in stage s08 cuts the answer in every run (about 98% empty answers); stage s14 re-scores it from answer probabilities. The baseline (0.794) and w_sem 0.5 (0.805) use the s14 numbers; level-aware waits for its s14 re-run.</div>`
+        + `<div class="note"><b>Levels 14-16</b> hold only 1-3 topics, so they are left out of averages and charts.</div>`
+        + `<div class="note good"><b>Checks that passed.</b> Level-aware and baseline trees have the same MD5; w_sem 0.5 has a new one. The w_sem 0.5 structure metrics equal the baseline's own "keyword-heavy" stability tree. In the level-aware run, 4 of 30,576 texts changed at levels 1-2 and 97.5-100% changed at levels 3 and above, exactly as designed.</div>`
+        + `<div class="note"><b>Still to do on the GPU:</b> level-aware s14 + s16 (about 1 hour), the leaf-aware experiment (5-6 hours), and the December 16 update after decisions.</div>`;
+    }
+  };
+  function perLevel(col, yl, band) {
+    const pl = EX().perlevel || [];
+    return lineChart({xs: Array.from({length: 13}, (_, k) => k + 1), xl: "Tree level", yl, band,
+      series: RUNS.map(r => ({name: NAME[r], color: COL[r], pts: pl.filter(p => p.run === r && p.level <= 13 && num(p[col])).map(p => [p.level, p[col], band ? p[col + "_ci_lo"] : null, band ? p[col + "_ci_hi"] : null])}))});
+  }
+  function perLevelWords() {
+    const w = EX().words || [];
+    return lineChart({xs: Array.from({length: 13}, (_, k) => k + 1), xl: "Tree level", yl: "Words", series: RUNS.map(r => ({name: NAME[r], color: COL[r], pts: w.filter(p => p.level <= 13).map(p => [p.level, p[r]])}))});
+  }
+  function navDepth() {
+    const nd = EX().navdepth || {}; const xs = Object.keys(nd.baseline || {}).map(Number).sort((a, b) => a - b);
+    return lineChart({xs, xl: "Depth from the root", yl: "Right child chosen", series: RUNS.map(r => ({name: NAME[r], color: COL[r], pts: xs.filter(x => nd[r] && nd[r][x] != null).map(x => [x, nd[r][x]])}))});
+  }
+
+  /* ================= CONFERENCE ================= */
+  const C = () => EX().conf || {};
+  const CONF = {
+    overview() {
+      const d = C().data || {}, k = C().key || {};
+      let h = `<p class="dlead">The whole of ICLR 2027 as seen by ROOTS (baseline run). Review snapshot: <b>${esc(d.snapshot || "")}</b>. Every number is from <span class="tsrc">results/results.json</span> and <span class="tsrc">results/tables/</span>.</p><div class="kpis">`
+        + kpi("Papers", (d.n_papers || 0).toLocaleString(), `${(d.n_active || 0).toLocaleString()} active, ${(d.n_withdrawn || 0).toLocaleString()} withdrawn`, BLUE)
+        + kpi("Reviews", (d.n_reviews || 0).toLocaleString(), `${(d.mean_reviews_per_paper || 0).toFixed(2)} per paper`, GREEN)
+        + kpi("Discussion comments", (d.n_comments || 0).toLocaleString(), `${(d.papers_with_author_response || 0).toLocaleString()} papers with an author response`, ORANGE)
+        + kpi("Tree", "16 levels", `${(d.n_papers - 1 || 0).toLocaleString()} described topics`, PURPLE)
+        + kpi("Tag agreement", fx(k.kappa, 3), "mean Cohen's kappa, Qwen-14B vs Qwen-32B", BROWN)
+        + kpi("Tags explain", (100 * (k.r2 || 0)).toFixed(1) + "%", "of review-rating variance", RED)
+        + kpi("Level-1 faithfulness", (100 * (k.faith1 || 0)).toFixed(1) + "%", "descriptions that fit their papers", GREEN)
+        + kpi("Navigation", (100 * (k.nav || 0)).toFixed(1) + "%", "LLM picks the right branch (chance 50%)", BLUE)
+        + `</div><div class="dgrid">`;
+      const pv = C().prevalence || [];
+      h += card("How often each criticism and praise appears", "Share of all 126,315 reviews. Red = weakness, green = strength.", hbar(pv.map(p => ({name: p.name, v: p.v, color: p.type === "weakness" ? RED : GREEN, tip: `<b>${esc(p.name)}</b><br>${(100 * p.v).toFixed(1)}% of reviews<br>kappa q14 vs q32: ${fx(p.kappa)}`})), {fmt: v => (100 * v).toFixed(1) + "%", xl: "Share of reviews", left: 150}));
+      const st = C().stages || [];
+      h += card("Run time of every stage (baseline)", `Total <b>${st.reduce((a, s) => a + s.minutes, 0).toFixed(1)} minutes</b> (about ${(st.reduce((a, s) => a + s.minutes, 0) / 60).toFixed(1)} hours) of compute on 4 A100 GPUs; queue time not included.`,
+        hbar(st.map(s => ({name: s.stage, v: s.minutes, color: s.minutes > 40 ? ORANGE : BLUE, tip: `<b>${esc(s.stage)}</b><br>${s.minutes} minutes`})), {fmt: v => v.toFixed(1) + " min", xl: "Minutes", left: 110}));
+      return h + `</div>`;
+    },
+    rating() {
+      const cf = C().coef || [];
+      let h = `<p class="dlead">A regression of each review's rating on its tags (with area fixed effects, ${(C().key || {}).n_reviews ? (C().key.n_reviews).toLocaleString() : ""} reviews). Each dot is the change in rating when a review raises that point; lines are 95% CIs.</p><div class="dgrid">`;
+      h += card("Which criticism costs points, which praise earns them", `R&sup2; = <b>${fx((C().key || {}).r2)}</b>. Red = weakness, green = praise.`,
+        forest(cf.map(c => ({name: c.name, v: c.coef, lo: c.ci_lo, hi: c.ci_hi, color: c.coef < 0 ? RED : GREEN, tip: `<b>${esc(c.name)}</b><br>${sg(c.coef)} rating points<br>95% CI ${c.ci_lo.toFixed(3)} to ${c.ci_hi.toFixed(3)}<br>p = ${c.p.toExponential(1)}`})), {ref: 0, xl: "Change in review rating", fmt: v => sg(v), left: 160}));
+      const eta = C().eta2 || [], meth = [["tree", "ROOTS tree", BLUE], ["kmeans", "k-means", ORANGE], ["balanced_kmeans", "balanced k-means", GREEN], ["ward", "Ward", PURPLE], ["recursive_2means", "recursive 2-means", BROWN]];
+      const Ks = [...new Set(eta.filter(e => e.method === "tree").map(e => e.K))].sort((a, b) => a - b).filter(K => K >= 5 && K <= 2548);
+      h += card("Does the grouping explain ratings beyond chance?", "Excess eta&sup2; (above a random grouping of the same sizes) for mean rating, by number of groups K. Higher = topics differ more in rating.",
+        lineChart({xs: Ks, xl: "Number of groups K", yl: "Excess eta squared", series: meth.map(([m, n, c]) => ({name: n, color: c, pts: Ks.map(K => { const e = eta.find(x => x.method === m && x.K === K); return e ? [K, e.excess] : null; }).filter(Boolean)})).filter(s => s.pts.length)}));
+      return h + `</div><div class="note">The rating signal of the tree is significant at <b>all 15</b> levels tested (permutation p = 0.001, the smallest possible with 1,000 permutations). A mixed model at level 7 gives an intra-topic correlation of <b>${fx((C().key || {}).icc, 4)}</b> (p = ${fx((C().key || {}).icc_p)}).</div>`;
+    },
+    rebuttal() {
+      const rs = C().raise || [], wd = C().withdraw || [];
+      const f = (rows, col) => rows.filter(r => !r.name.startsWith("praise")).map(r => ({name: r.name, v: r.odds_ratio, lo: Math.exp(r.ci_lo), hi: Math.exp(r.ci_hi), color: r.odds_ratio >= 1 ? col : BLUE, tip: `<b>${esc(r.name)}</b><br>odds ratio <b>${r.odds_ratio.toFixed(2)}</b><br>95% CI ${Math.exp(r.ci_lo).toFixed(2)} to ${Math.exp(r.ci_hi).toFixed(2)}<br>p = ${r.p.toExponential(1)}`}));
+      return `<p class="dlead">Which criticisms can be fixed in the rebuttal, and which ones come before a withdrawal? Odds ratios from logistic regressions on all review tags (log scale, 1 = no effect); the 11 weaknesses are shown, the praise tags are controls in the same model.</p><div class="dgrid">`
+        + card("After the rebuttal: does a reviewer signal a raised score?", "Higher odds = the criticism is more often fixed by the authors' answer.", forest(f(rs, GREEN), {ref: 1, log: true, xl: "Odds ratio (log scale)", fmt: v => v.toFixed(2), left: 130}))
+        + card("Is the paper withdrawn?", "Higher odds = papers with this criticism are withdrawn more often.", forest(f(wd, RED), {ref: 1, log: true, xl: "Odds ratio (log scale)", fmt: v => v.toFixed(2), left: 130}))
+        + `</div>`;
+    },
+    heatmap() {
+      const hm = C().heatmap || {}, cats = hm.cats || [], nw = hm.n_weak || 0;
+      const lim = Math.max(...(hm.lift || []).flat().map(v => Math.abs(v)), 0.1);
+      const color = v => { const a = Math.min(1, Math.abs(v) / lim); return v >= 0 ? `rgba(198,40,40,${0.08 + 0.85 * a})` : `rgba(31,79,160,${0.08 + 0.85 * a})`; };
+      const sameTree = window.EXTRA && window.EXTRA.md5 && window.EXTRA.md5[window.ROOTS_CUR || "baseline"] === window.EXTRA.md5.baseline;
+      let h = `<p class="dlead">For each of the <b>${(hm.areas || []).length}</b> research areas at tree level ${hm.level}, how much more (red) or less (blue) often reviewers raise each point than in the rest of ICLR. Number = lift (rate inside / rate outside). &#9679; = significant after FDR correction. ${sameTree ? "Click an area name to open it on the tree." : "These areas belong to the baseline tree; switch to the baseline or level-aware run to open them on the tree."}</p>`;
+      h += `<div class="dcard hm"><table><tr><th style="writing-mode:horizontal-tb;transform:none;height:auto"></th>` + cats.map((c, k) => `<th class="${k === nw ? "sep" : ""}">${esc(c.replace("s_", "+ ").replace("_", " "))}</th>`).join("") + `</tr>`
+        + (hm.areas || []).map((a, i) => `<tr><td class="l" data-node="${a.node}" title="Open on the tree">${esc(a.label)} <span class="pill2">${a.size.toLocaleString()}</span></td>`
+          + cats.map((c, k) => { const v = hm.lift[i][k], q = hm.q[i][k], L = Math.pow(2, v);
+            return `<td class="c ${k === nw ? "sep" : ""}" style="background:${color(v)};color:${Math.abs(v) > lim * 0.55 ? "#fff" : "var(--text)"}" data-tip="<b>${esc(a.label)}</b><br>${esc(c)}: lift <b>${L.toFixed(2)}&times;</b><br>FDR q = ${q < 1e-4 ? q.toExponential(1) : q.toFixed(4)}">${L.toFixed(1)}${q < 0.05 ? "&#9679;" : ""}</td>`; }).join("") + `</tr>`).join("") + `</table>`
+        + `<div class="dleg"><span><i style="background:rgba(198,40,40,.8)"></i>raised more often</span><span><i style="background:rgba(31,79,160,.8)"></i>raised less often</span><span>&#9679; significant (q &lt; 0.05)</span><span>left of the black line: weaknesses, right: strengths</span></div></div>`;
+      return h;
+    },
+    judges() {
+      const ja = C().judges || [], names = [...new Set(ja.map(j => j.judge_a))];
+      const cell = (a, b) => (ja.find(j => j.judge_a === a && j.judge_b === b) || ja.find(j => j.judge_a === b && j.judge_b === a) || {}).spearman;
+      let t = `<table class="dt" style="min-width:0"><tr><th></th>${names.map(n => `<th>${esc(n)}</th>`).join("")}</tr>` + names.map(a => `<tr><td><b>${esc(a)}</b></td>${names.map(b => { const v = cell(a, b); return `<td class="n" style="background:rgba(46,125,50,${num(v) ? (v - 0.8) * 4 : 0})">${fx(v, 2)}</td>`; }).join("")}</tr>`).join("") + `</table>`;
+      const ta = C().tagagree || [];
+      return `<p class="dlead">Do our results depend on one LLM judge? Five judges of different size and family rank the same 1,600 description checks, and three models tag the same 6,000 reviews.</p><div class="dgrid">`
+        + card("Spearman agreement between the five judges", "1.00 = identical ranking. q72/q32/q14/q7 = Qwen2.5 sizes, phi4 = Microsoft phi-4.", `<div class="tblwrap" style="max-height:none">${t}</div>`)
+        + card("Tag agreement per category (Cohen's kappa)", "Qwen-14B vs Qwen-32B, and Qwen-14B vs the majority of three models.", hbar(ta.map(r => ({name: r.name, v: r.kappa, color: r.type === "weakness" ? RED : GREEN, tip: `<b>${esc(r.name)}</b><br>kappa 14B vs 32B: <b>${r.kappa.toFixed(3)}</b><br>vs majority of 3: ${r.kappa_maj.toFixed(3)}`})), {xl: "Cohen's kappa", left: 150}))
+        + `</div>`;
+    }
+  };
+
+  /* ---------------- dialog ---------------- */
+  const TABS = {
+    exp: {title: "Experiments: baseline vs w_sem 0.5 vs level-aware", tabs: [["overview", "Overview"], ["metrics", "All metrics"], ["levels", "By tree level"], ["tests", "Significance tests"], ["overlap", "Tree overlap"], ["notes", "Fairness & notes"]], R: EXP},
+    conf: {title: "Conference insights: ICLR 2027 through ROOTS", tabs: [["overview", "Overview"], ["rating", "What costs points"], ["rebuttal", "Rebuttal & withdrawal"], ["heatmap", "Critique heatmap"], ["judges", "Judges & agreement"]], R: CONF}
+  };
+  let cur = {d: "exp", t: "overview"};
+  const dash = $("dash");
+  function render() {
+    const D = TABS[cur.d]; $("dtitle").textContent = D.title;
+    $("dtabs").innerHTML = D.tabs.map(([k, n]) => `<button type="button" data-dt="${k}" class="${k === cur.t ? "on" : ""}">${n}</button>`).join("");
+    try { $("dbody").innerHTML = D.R[cur.t](); } catch (e) { $("dbody").innerHTML = `<div class="note bad">Could not draw this view: ${esc(String(e))}</div>`; }
+    $("dbody").scrollTop = 0;
+    const mf = $("mf"); if (mf) mf.oninput = () => { const v = mf.value.trim().toLowerCase(); document.querySelectorAll("#mtab tr[data-f]").forEach(tr => tr.style.display = !v || tr.dataset.f.includes(v) ? "" : "none"); };
+  }
+  function open(d, t) { cur = {d, t: t || "overview"}; render(); dash.classList.add("on"); dash.setAttribute("aria-hidden", "false"); }
+  function close() { dash.classList.remove("on"); dash.setAttribute("aria-hidden", "true"); hideTip(); }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-dash]"); if (b) { e.preventDefault(); if (!window.EXTRA) return; open(b.dataset.dash); return; }
+    if (!dash.classList.contains("on")) return;
+    const tb = e.target.closest("[data-dt]"); if (tb) { cur.t = tb.dataset.dt; render(); return; }
+    const nd = e.target.closest("td[data-node]"); if (nd) { const run = new URLSearchParams(location.search).get("run") || "baseline"; const ok = window.EXTRA.md5[run] === window.EXTRA.md5.baseline;
+      if (ok && window.ROOTS_SELECT) { close(); window.ROOTS_SELECT(+nd.dataset.node); } else location.href = location.pathname + "?run=baseline#node=" + nd.dataset.node; return; }
+    if (e.target === dash || e.target.closest("[data-dclose]")) close();
+  });
+  window.addEventListener("keydown", e => { if (dash.classList.contains("on")) { if (e.key === "Escape") { e.preventDefault(); close(); } e.stopPropagation(); } }, true);
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+{
+ "s01_prepare": {
+  "state": "done",
+  "minutes": 0.7,
+  "finished": "2026-11-30 06:51:15"
+ },
+ "s02_embed": {
+  "state": "done",
+  "minutes": 12.5,
+  "finished": "2026-11-30 07:03:43"
+ },
+ "s03_tree": {
+  "state": "done",
+  "minutes": 55.5,
+  "finished": "2026-11-30 07:59:13"
+ },
+ "s04_describe": {
+  "state": "done",
+  "minutes": 107.9,
+  "finished": "2026-11-30 09:47:05"
+ },
+ "s05_evaluate": {
+  "state": "done",
+  "minutes": 47.3,
+  "finished": "2026-11-30 10:34:25"
+ },
+ "s06_taxonomy": {
+  "state": "done",
+  "minutes": 63.1,
+  "finished": "2026-11-30 11:37:31"
+ },
+ "s07_ladder": {
+  "state": "done",
+  "minutes": 8.2,
+  "finished": "2026-11-30 11:45:46"
+ },
+ "s08_extras": {
+  "state": "done",
+  "minutes": 27.6,
+  "finished": "2026-11-30 12:13:20"
+ },
+ "s09_analysis": {
+  "state": "done",
+  "run": "v2",
+  "minutes": 7.1,
+  "finished": "2026-12-03 03:52:27"
+ },
+ "s10_figures": {
+  "state": "done",
+  "run": "v2",
+  "minutes": 0.7,
+  "finished": "2026-12-03 03:53:23"
+ },
+ "s11_viewer": {
+  "state": "done",
+  "run": "v2",
+  "minutes": 0.1,
+  "finished": "2026-12-03 03:53:31"
+ },
+ "s12_report": {
+  "state": "done",
+  "run": "v2",
+  "minutes": 0.5,
+  "finished": "2026-12-03 03:54:02"
+ },
+ "s13_atlas": {
+  "state": "done",
+  "run": "v2",
+  "minutes": 1.0,
+  "finished": "2026-12-03 03:55:04"
+ },
+ "s14_fixes": {
+  "state": "done",
+  "run": "v2",
+  "minutes": 73.5,
+  "finished": "2026-12-03 03:45:24"
+ },
+ "s15_insights": {
+  "state": "done",
+  "run": "v2",
+  "minutes": 0.2,
+  "finished": "2026-12-03 03:52:42"
+ },
+ "s16_export": {
+  "state": "done",
+  "run": "v2",
+  "minutes": 0.7,
+  "finished": "2026-12-03 03:55:47"
+ }
+}
