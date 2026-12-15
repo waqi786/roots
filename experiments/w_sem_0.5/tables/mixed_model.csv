@@ -1,2 +1,0 @@
-level,K,node_variance,residual_variance,ICC,LR_stat,p,node_variance_with_area_fixed_effects,ICC_with_area_fixed_effects,n,estimator
-7,319,0.01202,0.29112,0.0396,1031.8,1.1021413762573126e-226,0.01007,0.0336,40768,maximum likelihood (MixedLM)

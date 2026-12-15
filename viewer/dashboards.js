@@ -1,0 +1,248 @@
+/* ROOTS viewer: the Conference insights dashboard.
+   Every number comes from window.EXTRA, which viewer/make_viewer.py fills from the repository files. */
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const RED = "#c62828", GREEN = "#2e7d32", BLUE = "#1f5fbf", ORANGE = "#e89a1c", PURPLE = "#6a3d9a", BROWN = "#8d5524";
+  const num = v => typeof v === "number" && isFinite(v);
+  const pf = p => p <= 1e-300 ? "&lt; 1e-300" : (p < 1e-4 ? p.toExponential(1) : p.toFixed(4));
+  const fx = (v, d = 3) => num(v) ? (Math.abs(v) < 1e-3 && v !== 0 ? v.toExponential(2) : v.toFixed(d)) : esc(v == null ? "n/a" : v);
+  const sg = (v, d = 3) => (v > 0 ? "+" : "") + v.toFixed(d);
+  const EX = () => window.EXTRA || {};
+
+  /* ---------------- tooltip ---------------- */
+  const tip = $("dtip");
+  function showTip(html, e) { tip.innerHTML = html; tip.style.opacity = 1; const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.min(e.clientY + 12, innerHeight - tip.offsetHeight - 8); tip.style.left = x + "px"; tip.style.top = y + "px"; }
+  function hideTip() { tip.style.opacity = 0; }
+  document.addEventListener("mousemove", e => { const t = e.target.closest && e.target.closest("[data-tip]"); if (t && t.closest("#dash")) showTip(t.getAttribute("data-tip"), e); else hideTip(); });
+  document.addEventListener("touchstart", e => { const t = e.target.closest && e.target.closest("[data-tip]"); if (t && t.closest("#dash")) { const p = e.touches[0]; showTip(t.getAttribute("data-tip"), {clientX: p.clientX, clientY: p.clientY}); setTimeout(hideTip, 2500); } }, {passive: true});
+
+  /* ---------------- chart helpers (SVG) ---------------- */
+  function nice(lo, hi, pad = 0.08) { const s = (hi - lo) || Math.abs(hi) || 1; return [lo - pad * s, hi + pad * s]; }
+  function axis(x0, x1, y0, y1, ylo, yhi, ticks, xlabels, xl, yl, yfmt) {
+    let s = "";
+    for (let k = 0; k <= ticks; k++) { const v = ylo + (yhi - ylo) * k / ticks, y = y1 - (v - ylo) / (yhi - ylo) * (y1 - y0);
+      s += `<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${x0 - 7}" y="${y + 4}" font-size="11" text-anchor="end" fill="var(--muted)">${(yfmt || (v => v.toFixed(2)))(v)}</text>`; }
+    s += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="none" stroke="var(--text)" stroke-width="1.6"/>`;
+    if (xl) s += `<text x="${(x0 + x1) / 2}" y="${y1 + 36}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--text)">${esc(xl)}</text>`;
+    if (yl) s += `<text transform="translate(${x0 - 46},${(y0 + y1) / 2}) rotate(-90)" font-size="12" font-weight="700" text-anchor="middle" fill="var(--text)">${esc(yl)}</text>`;
+    return s;
+  }
+  function lineChart(o) {   // o: {series:[{name,color,pts:[[x,y,lo,hi]]}], xs, xl, yl, band, lowerBetter}
+    const W = 620, H = 330, x0 = 66, x1 = W - 16, y0 = 14, y1 = H - 52;
+    const all = []; o.series.forEach(s => s.pts.forEach(p => { all.push(p[1]); if (o.band && num(p[2])) { all.push(p[2], p[3]); } }));
+    const [lo, hi] = nice(Math.min(...all), Math.max(...all));
+    const xs = o.xs, X = x => x0 + (xs.indexOf(x) + 0.5) / xs.length * (x1 - x0), Y = v => y1 - (v - lo) / (hi - lo) * (y1 - y0);
+    let s = axis(x0, x1, y0, y1, lo, hi, 5, null, o.xl, o.yl);
+    xs.forEach(x => { s += `<text x="${X(x)}" y="${y1 + 17}" font-size="11" text-anchor="middle" fill="var(--muted)">${x}</text>`; });
+    if (o.band) o.series.forEach(sr => { const p = sr.pts.filter(q => num(q[2])); if (p.length > 1) s += `<path d="M${p.map(q => X(q[0]) + "," + Y(q[3])).join("L")}L${p.slice().reverse().map(q => X(q[0]) + "," + Y(q[2])).join("L")}Z" fill="${sr.color}" opacity=".15"/>`; });
+    o.series.forEach((sr, si) => { s += `<polyline fill="none" stroke="${sr.color}" stroke-width="2.6" points="${sr.pts.map(p => X(p[0]) + "," + Y(p[1])).join(" ")}"/>`;
+      const shp = ["circle", "rect", "tri"][si % 3];
+      sr.pts.forEach(p => { const cx = X(p[0]), cy = Y(p[1]), t = `data-tip="<b>${esc(sr.name)}</b><br>${esc(o.xl || "x")} ${p[0]}: <b>${p[1].toFixed(3)}</b>${num(p[2]) ? `<br>95% CI ${p[2].toFixed(3)} to ${p[3].toFixed(3)}` : ""}"`;
+        if (shp === "circle") s += `<circle cx="${cx}" cy="${cy}" r="5.2" fill="${sr.color}" stroke="#000" stroke-width="1.3" ${t}/>`;
+        else if (shp === "rect") s += `<rect x="${cx - 4.8}" y="${cy - 4.8}" width="9.6" height="9.6" fill="${sr.color}" stroke="#000" stroke-width="1.3" ${t}/>`;
+        else s += `<path d="M${cx},${cy - 6.2}L${cx + 5.8},${cy + 4.4}L${cx - 5.8},${cy + 4.4}Z" fill="${sr.color}" stroke="#000" stroke-width="1.3" ${t}/>`; }); });
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.yl || "chart")}">${s}</svg>` + legend(o.series);
+  }
+  function legend(series) { return `<div class="dleg">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join("")}</div>`; }
+  function hbar(rows, o) {   // rows: [{name, v, color, tip}] horizontal bars, value labels
+    const W = 620, rh = 26, x0 = o.left || 210, x1 = W - 70, H = rows.length * rh + 40, vals = rows.map(r => r.v);
+    const lo = Math.min(0, ...vals), hi = Math.max(...vals) * 1.05 || 1, X = v => x0 + (v - lo) / (hi - lo) * (x1 - x0);
+    let s = `<line x1="${X(0)}" x2="${X(0)}" y1="6" y2="${H - 28}" stroke="var(--text)" stroke-width="1.4"/>`;
+    rows.forEach((r, k) => { const y = 10 + k * rh, xa = X(Math.min(0, r.v)), xb = X(Math.max(0, r.v));
+      s += `<text x="${x0 - 8}" y="${y + 13}" font-size="11.5" text-anchor="end" fill="var(--text)">${esc(r.name)}</text>`;
+      s += `<rect x="${xa}" y="${y}" width="${Math.max(1.5, xb - xa)}" height="${rh - 8}" rx="3" fill="${r.color}" stroke="#000" stroke-width="1.2" data-tip="${esc(r.tip || r.name + ": " + r.v.toFixed(3))}"/>`;
+      s += `<text x="${xb + 6}" y="${y + 13}" font-size="11" font-weight="700" fill="var(--text)" font-family="JetBrains Mono, Consolas, monospace">${o.fmt ? o.fmt(r.v) : r.v.toFixed(3)}</text>`; });
+    if (o.xl) s += `<text x="${(x0 + x1) / 2}" y="${H - 6}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--text)">${esc(o.xl)}</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.xl || "bars")}">${s}</svg>`;
+  }
+  function forest(rows, o) {  // rows: [{name, v, lo, hi, color, tip}], reference line at o.ref
+    const W = 620, rh = 26, x0 = o.left || 200, x1 = W - 76, H = rows.length * rh + 46;
+    const vals = rows.flatMap(r => [r.lo, r.hi, o.ref]); let [lo, hi] = nice(Math.min(...vals), Math.max(...vals), 0.1);
+    if (o.log) { lo = Math.log(Math.min(...vals) * 0.92); hi = Math.log(Math.max(...vals) * 1.08); }
+    const T = v => o.log ? Math.log(v) : v, X = v => x0 + (T(v) - lo) / (hi - lo) * (x1 - x0);
+    let s = `<line x1="${X(o.ref)}" x2="${X(o.ref)}" y1="4" y2="${H - 32}" stroke="var(--text)" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+    const tk = o.log ? [0.6, 0.8, 1, 1.25, 1.5, 1.75, 2].filter(v => Math.log(v) >= lo && Math.log(v) <= hi) : [0, 1, 2, 3, 4].map(k => lo + (hi - lo) * k / 4);
+    tk.forEach(v => { s += `<text x="${X(v)}" y="${H - 18}" font-size="10.5" text-anchor="middle" fill="var(--muted)">${o.log ? v : v.toFixed(2)}</text>`; });
+    rows.forEach((r, k) => { const y = 14 + k * rh;
+      s += `<text x="${x0 - 8}" y="${y + 4}" font-size="11.5" text-anchor="end" fill="var(--text)">${esc(r.name)}</text>`;
+      s += `<line x1="${X(r.lo)}" x2="${X(r.hi)}" y1="${y}" y2="${y}" stroke="#000" stroke-width="2"/>`;
+      s += `<circle cx="${X(r.v)}" cy="${y}" r="6" fill="${r.color}" stroke="#000" stroke-width="1.4" data-tip="${esc(r.tip || "")}"/>`;
+      s += `<text x="${x1 + 8}" y="${y + 4}" font-size="11" font-weight="700" fill="var(--text)" font-family="JetBrains Mono, Consolas, monospace">${o.fmt ? o.fmt(r.v) : r.v.toFixed(3)}</text>`; });
+    if (o.xl) s += `<text x="${(x0 + x1) / 2}" y="${H - 2}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--text)">${esc(o.xl)}</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.xl || "forest")}">${s}</svg>`;
+  }
+  function vbars(groups, o) {   // groups: [{label, vals:[{name,v,color,hatch}]}]
+    const W = 620, H = 330, x0 = 60, x1 = W - 12, y0 = 18, y1 = H - 62;
+    const all = groups.flatMap(g => g.vals.map(v => v.v)); const hi = Math.max(...all) * 1.22, lo = 0;
+    const gw = (x1 - x0) / groups.length, n = groups[0].vals.length, bw = Math.min(46, gw * 0.78 / n);
+    let s = axis(x0, x1, y0, y1, lo, hi, 4, null, null, o.yl, o.yfmt);
+    groups.forEach((g, gi) => { const cx = x0 + gw * (gi + 0.5);
+      g.vals.forEach((v, k) => { const x = cx + (k - n / 2) * bw, y = y1 - (v.v - lo) / (hi - lo) * (y1 - y0);
+        s += `<rect x="${x}" y="${y}" width="${bw - 2}" height="${y1 - y}" fill="${v.color}" stroke="#000" stroke-width="1.3" data-tip="<b>${esc(v.name)}</b><br>${esc(g.label)}: <b>${(o.fmt || (z => z.toFixed(3)))(v.v)}</b>"/>`;
+        const tx = x + (bw - 2) / 2, lab = (o.fmt || (z => z.toFixed(3)))(v.v);
+        s += bw < 34 ? `<text transform="translate(${tx + 3.5},${y - 5}) rotate(-90)" font-size="10" font-weight="700" fill="var(--text)">${lab}</text>`
+                     : `<text x="${tx}" y="${y - 5}" font-size="10" font-weight="700" text-anchor="middle" fill="var(--text)">${lab}</text>`; });
+      s += `<text x="${cx}" y="${y1 + 17}" font-size="11.5" font-weight="650" text-anchor="middle" fill="var(--text)">${esc(g.label)}</text>`; });
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.yl || "bars")}">${s}</svg>` + (o.legend ? legend(o.legend) : "");
+  }
+  const card = (title, sub, body) => `<div class="dcard"><h4>${title}</h4>${sub ? `<div class="sub">${sub}</div>` : ""}${body}</div>`;
+  const kpi = (k, v, s, c) => `<div class="kpi" style="--kc:${c || "var(--accent)"}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+
+  /* area table: one row per research area, dot + 95% CI against a dashed reference line; area names open the topic on the tree */
+  function areaTable(rows, o) {
+    const vals = rows.flatMap(r => [r.lo, r.hi]).concat([o.ref]); const [lo, hi] = nice(Math.min(...vals), Math.max(...vals), 0.06);
+    const P = v => (100 * (v - lo) / (hi - lo)).toFixed(2) + "%";
+    return `<div class="tblwrap" style="max-height:none"><table class="dt atab"><tr><th>${esc(o.area || "Research area")}</th><th>Papers</th><th>${esc(o.vname)}</th><th>vs ICLR</th><th>95% CI (dashed = all ICLR ${esc(o.fmt(o.ref))})</th></tr>`
+      + rows.map(r => { const d = r.v - o.ref, sig = r.lo > o.ref || r.hi < o.ref;
+        return `<tr data-tip="<b>${esc(r.label)}</b><br>${esc(o.vname)}: <b>${o.fmt(r.v)}</b><br>95% CI ${o.fmt(r.lo)} to ${o.fmt(r.hi)}<br>${r.size.toLocaleString()} papers${sig ? "<br>differs from all ICLR" : "<br>not different from all ICLR"}">`
+          + `<td class="l" data-node="${r.node}" title="Open on the tree">${esc(r.label)}</td><td class="n">${r.size.toLocaleString()}</td><td class="n"><b>${o.fmt(r.v)}</b></td>`
+          + `<td class="n"><span class="dif ${sig ? (d > 0 ? "up" : "dn") : ""}">${o.dfmt(d)}</span></td>`
+          + `<td class="bc"><div class="ab"><u class="ref" style="left:${P(o.ref)}"></u><i class="ci" style="left:${P(r.lo)};width:calc(${P(r.hi)} - ${P(r.lo)})"></i><b class="pt" style="left:${P(r.v)};background:${sig ? (d > 0 ? o.hiCol : o.loCol) : PURPLE}"></b></div></td></tr>`; }).join("")
+      + `</table></div>`;
+  }
+  /* dumbbell: two groups per row (o.cols), rows already sorted */
+  function dumbbell(rows, o) {
+    const W = 620, rh = 24, x0 = o.left || 160, x1 = W - 92, H = rows.length * rh + 52;
+    const mx = Math.max(...rows.flatMap(r => [r.a, r.w])) * 1.06, st = [0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1].find(v => mx / v <= 5) || 1, nt = Math.ceil(mx / st), hi = nt * st, X = v => x0 + v / hi * (x1 - x0);
+    let s = "";
+    for (let k = 0; k <= nt; k++) { const v = st * k, x = X(v);
+      s += `<line x1="${x}" x2="${x}" y1="6" y2="${H - 40}" stroke="var(--line)"/><text x="${x}" y="${H - 26}" font-size="10.5" text-anchor="middle" fill="var(--muted)">${o.fmt(v)}</text>`; }
+    rows.forEach((r, k) => { const y = 16 + k * rh, d = r.w - r.a;
+      s += `<text x="${x0 - 8}" y="${y + 4}" font-size="11.5" text-anchor="end" fill="${r.type === "strength" ? GREEN : "var(--text)"}" font-weight="${r.type === "strength" ? 700 : 400}">${esc(r.name)}</text>`;
+      s += `<line x1="${X(r.a)}" x2="${X(r.w)}" y1="${y}" y2="${y}" stroke="#000" stroke-width="2"/>`;
+      const tip = `data-tip="<b>${esc(r.name)}</b><br>${esc(o.names[1])}: <b>${o.fmt(r.w)}</b><br>${esc(o.names[0])}: <b>${o.fmt(r.a)}</b><br>difference ${(d >= 0 ? "+" : "") + (o.dfmt || o.fmt)(d)}<br>FDR q = ${pf(r.q)}"`;
+      s += `<circle cx="${X(r.a)}" cy="${y}" r="6" fill="${o.cols[0]}" stroke="#000" stroke-width="1.4" ${tip}/>`;
+      s += `<rect x="${X(r.w) - 5.5}" y="${y - 5.5}" width="11" height="11" fill="${o.cols[1]}" stroke="#000" stroke-width="1.4" ${tip}/>`;
+      s += `<text x="${x1 + 10}" y="${y + 4}" font-size="11" font-weight="700" fill="${r.q < 0.05 ? (d > 0 ? o.cols[1] : o.cols[0]) : "var(--muted)"}" font-family="JetBrains Mono, Consolas, monospace">${(d >= 0 ? "+" : "") + (o.dfmt || o.fmt)(d)}${r.q < 0.05 ? " &#9679;" : ""}</text>`; });
+    s += `<text x="${(x0 + x1) / 2}" y="${H - 6}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--text)">${esc(o.xl)}</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.xl)}">${s}</svg>`
+      + `<div class="dleg"><span><i style="background:${o.cols[0]};border-radius:50%"></i>${esc(o.names[0])}</span><span><i style="background:${o.cols[1]}"></i>${esc(o.names[1])}</span><span>&#9679; = significant after FDR (q &lt; 0.05)</span><span style="color:${GREEN};font-weight:700">green names = praise</span></div>`;
+  }
+
+  /* ================= CONFERENCE ================= */
+  const C = () => EX().conf || {};
+  const CONF = {
+    overview() {
+      const d = C().data || {}, k = C().key || {};
+      let h = `<p class="dlead">The whole of ICLR 2027 as seen by ROOTS. Review snapshot: <b>${esc(d.snapshot || "")}</b>. Every number is from <span class="tsrc">results/results.json</span> and <span class="tsrc">results/tables/</span>.</p><div class="kpis">`
+        + kpi("Papers", (d.n_papers || 0).toLocaleString(), `${(d.n_active || 0).toLocaleString()} active, ${(d.n_withdrawn || 0).toLocaleString()} withdrawn`, BLUE)
+        + kpi("Reviews", (d.n_reviews || 0).toLocaleString(), `${(d.mean_reviews_per_paper || 0).toFixed(2)} per paper`, GREEN)
+        + kpi("Discussion comments", (d.n_comments || 0).toLocaleString(), `${(d.papers_with_author_response || 0).toLocaleString()} papers with an author response`, ORANGE)
+        + kpi("Tree", "16 levels", `${(d.n_papers - 1 || 0).toLocaleString()} described topics`, PURPLE)
+        + kpi("Review tags", "19", "11 kinds of criticism and 8 kinds of praise per review", BROWN)
+        + kpi("Tags explain", (100 * (k.r2 || 0)).toFixed(1) + "%", "of review-rating variance", RED)
+        + kpi("Rating signal", "15 of 15", "tree levels, permutation p = 0.001", GREEN)
+        + `</div><div class="dgrid">`;
+      const pv = C().prevalence || [];
+      h += card("How often each criticism and praise appears", "Share of all 126,315 reviews. Red = weakness, green = strength.", hbar(pv.map(p => ({name: p.name, v: p.v, color: p.type === "weakness" ? RED : GREEN, tip: `<b>${esc(p.name)}</b><br>${(100 * p.v).toFixed(1)}% of reviews`})), {fmt: v => (100 * v).toFixed(1) + "%", xl: "Share of reviews", left: 150}));
+      const ds = C().discussion || {};
+      const dr = [["share_with_author_response", "Authors responded", BLUE], ["share_with_reviewer_reply", "A reviewer replied", PURPLE], ["share_with_raise_signal", "A reviewer signals a raised score", GREEN],
+        ["share_with_keep_signal", "A reviewer keeps the score", ORANGE], ["edited_reviews_share", "Reviews edited after posting", BROWN]].filter(r => num(ds[r[0]]));
+      if (dr.length) h += card("The discussion phase at a glance", "Share of papers (of reviews for the last bar).",
+        hbar(dr.map(([k, n, c]) => ({name: n, v: ds[k], color: c, tip: `<b>${esc(n)}</b><br>${(100 * ds[k]).toFixed(1)}%`})), {fmt: v => (100 * v).toFixed(1) + "%", xl: "Share", left: 210}));
+      return h + `</div>`;
+    },
+    rating() {
+      const cf = C().coef || [];
+      let h = `<p class="dlead">A regression of each review's rating on its tags (with area fixed effects, ${(C().key || {}).n_reviews ? (C().key.n_reviews).toLocaleString() : ""} reviews). Each dot is the change in rating when a review raises that point; lines are 95% CIs.</p><div class="dgrid one">`;
+      h += card("Which criticism costs points, which praise earns them", `R&sup2; = <b>${fx((C().key || {}).r2)}</b>. Red = weakness, green = praise.`,
+        forest(cf.map(c => ({name: c.name, v: c.coef, lo: c.ci_lo, hi: c.ci_hi, color: c.coef < 0 ? RED : GREEN, tip: `<b>${esc(c.name)}</b><br>${sg(c.coef)} rating points<br>95% CI ${c.ci_lo.toFixed(3)} to ${c.ci_hi.toFixed(3)}<br>p = ${c.p.toExponential(1)}`})), {ref: 0, xl: "Change in review rating", fmt: v => sg(v), left: 160}));
+      return h + `</div><div class="note">The rating signal of the tree is significant at <b>all 15</b> levels tested (permutation p = 0.001, the smallest possible with 1,000 permutations). A mixed model at level 7 gives an intra-topic correlation of <b>${fx((C().key || {}).icc, 4)}</b> (p = ${fx((C().key || {}).icc_p)}).</div>`;
+    },
+    rebuttal() {
+      const rs = C().raise || [], wd = C().withdraw || [];
+      const f = (rows, col) => rows.filter(r => !r.name.startsWith("praise")).map(r => ({name: r.name, v: r.odds_ratio, lo: Math.exp(r.ci_lo), hi: Math.exp(r.ci_hi), color: r.odds_ratio >= 1 ? col : BLUE, tip: `<b>${esc(r.name)}</b><br>odds ratio <b>${r.odds_ratio.toFixed(2)}</b><br>95% CI ${Math.exp(r.ci_lo).toFixed(2)} to ${Math.exp(r.ci_hi).toFixed(2)}<br>p = ${r.p.toExponential(1)}`}));
+      return `<p class="dlead">Which criticisms can be fixed in the rebuttal, and which ones come before a withdrawal? Odds ratios from logistic regressions on all review tags (log scale, 1 = no effect); the 11 weaknesses are shown, the praise tags are controls in the same model.</p><div class="dgrid">`
+        + card("After the rebuttal: does a reviewer signal a raised score?", "Higher odds = the criticism is more often fixed by the authors' answer.", forest(f(rs, GREEN), {ref: 1, log: true, xl: "Odds ratio (log scale)", fmt: v => v.toFixed(2), left: 130}))
+        + card("Is the paper withdrawn?", "Higher odds = papers with this criticism are withdrawn more often.", forest(f(wd, RED), {ref: 1, log: true, xl: "Odds ratio (log scale)", fmt: v => v.toFixed(2), left: 130}))
+        + `</div>`;
+    },
+    disagree() {
+      const g = C().disagree || {}, ar = g.areas || [], o = g.overall || {}, sp = g.split || [], bn = g.bins || [];
+      if (!ar.length) return `<div class="note bad">No disagreement data in this file.</div>`;
+      const f3 = v => v.toFixed(3), top = ar[0], low = ar[ar.length - 1], ts = sp[0] || {};
+      const nsig = ar.filter(r => r.lo > o.v || r.hi < o.v).length;
+      let h = `<p class="dlead">Where do reviewers of the <b>same paper</b> disagree most? For every paper we take the spread (standard deviation) of its reviewers' ratings, then average it over the <b>${ar.length}</b> research areas at tree level ${(C().heatmap || {}).level} (the same areas as the critique heatmap). All ${(o.n || 0).toLocaleString()} papers.</p><div class="kpis">`
+        + kpi("Mean rating spread", f3(o.v), `per paper, 95% CI ${f3(o.lo)} to ${f3(o.hi)}`, PURPLE)
+        + kpi("Full agreement", (100 * g.agree_all).toFixed(1) + "%", "of papers: every reviewer gave the same rating", GREEN)
+        + kpi("Most divided area", f3(top.v), esc(top.label), RED)
+        + kpi("Least divided area", f3(low.v), esc(low.label), BLUE)
+        + kpi("Areas that differ", `${nsig} of ${ar.length}`, "CI does not cover the ICLR mean", ORANGE)
+        + kpi("Most divisive criticism", esc(ts.name || ""), `+${f3(ts.v || 0)} spread when half the reviewers raise it`, BROWN)
+        + `</div><div class="dgrid">`;
+      h += `<div class="dcard wide"><h4>Rating disagreement by research area</h4><div class="sub">Red dot = more disagreement than ICLR as a whole, blue = less, purple = no clear difference (95% CI covers the dashed line). Click an area name to open it on the tree.</div>`
+        + areaTable(ar, {vname: "Mean spread", ref: o.v, fmt: f3, dfmt: v => (v >= 0 ? "+" : "") + v.toFixed(3), hiCol: RED, loCol: BLUE}) + `</div>`;
+      h += card("Which criticism splits the reviewers?", `Extra rating spread when <b>half</b> of a paper's reviewers raise the point and half do not, from a regression (controls: mean rating, number of reviews, all tags${num(g.r2) ? `; R&sup2; = ${fx(g.r2, 3)}` : ""}). Lines are 95% CIs.`,
+        forest(sp.map(r => ({name: r.name, v: r.v, lo: r.lo, hi: r.hi, color: r.lo > 0 ? RED : (r.hi < 0 ? BLUE : PURPLE), tip: `<b>${esc(r.name)}</b><br>${sg(r.v)} rating spread<br>95% CI ${r.lo.toFixed(3)} to ${r.hi.toFixed(3)}<br>p = ${pf(r.p)}`})), {ref: 0, xl: "Change in rating spread", fmt: v => sg(v), left: 130}));
+      h += card("How much do the reviewers of one paper disagree?", "Share of all papers in each band of rating spread (standard deviation of the reviewers' ratings). For example 0.577 means one of three reviewers is one step away from the other two.",
+        vbars(bn.map(b => ({label: b.bin, vals: [{name: `${b.n.toLocaleString()} papers`, v: b.v, color: b.bin.startsWith("0 ") ? GREEN : PURPLE}]})), {yl: "Share of papers", fmt: v => (100 * v).toFixed(1) + "%", yfmt: v => (100 * v).toFixed(0) + "%"}));
+      return h + `</div><div class="note">The spread is computed per paper, so it does not depend on how many papers an area has. "Most divided" is the highest mean, not a test against every other area; the dot colour shows which areas differ from ICLR as a whole.</div>`;
+    },
+    withdrawn() {
+      const w = C().withdrawn || {}, ar = w.areas || [], pr = w.profile || [], hs = w.hist || [], c = w.cmp || {};
+      if (!ar.length) return `<div class="note bad">No withdrawal data in this file.</div>`;
+      const pc = v => (100 * v).toFixed(1) + "%", top = ar[0], low = ar[ar.length - 1];
+      const nsig = ar.filter(r => r.lo > w.share || r.hi < w.share).length;
+      const cm = (k, f) => c[k] ? `${f(c[k].w)} vs ${f(c[k].a)}` : "";
+      let h = `<p class="dlead">How do the <b>${(w.n_w || 0).toLocaleString()}</b> withdrawn papers differ from the <b>${(w.n_a || 0).toLocaleString()}</b> active ones, and which research areas lose the most papers? Withdrawn papers keep their reviews in the snapshot, so both groups are measured the same way.</p><div class="kpis">`
+        + kpi("Withdrawn", pc(w.share), `${(w.n_w || 0).toLocaleString()} of ${((w.n_w || 0) + (w.n_a || 0)).toLocaleString()} papers`, RED)
+        + kpi("Mean rating", cm("avg_rating", v => v.toFixed(2)), "withdrawn vs active", BLUE)
+        + kpi("Authors responded", cm("author_response", pc), "withdrawn vs active", GREEN)
+        + kpi("Rating spread", cm("rating_std", v => v.toFixed(3)), "withdrawn vs active", PURPLE)
+        + kpi("Most withdrawals", pc(top.v), esc(top.label), ORANGE)
+        + kpi("Fewest withdrawals", pc(low.v), esc(low.label), BROWN)
+        + `</div><div class="dgrid">`;
+      h += `<div class="dcard wide"><h4>Withdrawn share by research area</h4><div class="sub">Red dot = more withdrawals than ICLR as a whole, blue = fewer, purple = no clear difference (Wilson 95% CI covers the dashed line). ${nsig} of ${ar.length} areas differ. Click an area name to open it on the tree.</div>`
+        + areaTable(ar, {vname: "Withdrawn", ref: w.share, fmt: pc, dfmt: v => (v >= 0 ? "+" : "") + (100 * v).toFixed(1) + " pts", hiCol: RED, loCol: BLUE}) + `</div>`;
+      h += card("What the reviews said: withdrawn vs active", "Mean share of a paper's reviews that raise each point. Sorted by the gap; the number on the right is withdrawn minus active.",
+        dumbbell(pr, {names: ["Active", "Withdrawn"], cols: [BLUE, RED], fmt: v => (100 * v).toFixed(1) + "%", dfmt: v => (100 * v).toFixed(1) + " pts", xl: "Share of reviews that raise the point", left: 150}));
+      h += card("Ratings of withdrawn and active papers", "Share of each group's papers in each band of mean rating (each group adds up to 100%).",
+        vbars(hs.map(b => ({label: b.bin, vals: [{name: `Active (${b.na.toLocaleString()} papers)`, v: b.a, color: BLUE}, {name: `Withdrawn (${b.nw.toLocaleString()} papers)`, v: b.w, color: RED}]})),
+          {yl: "Share of papers", fmt: pc, yfmt: v => (100 * v).toFixed(0) + "%", legend: [{name: "Active", color: BLUE}, {name: "Withdrawn", color: RED}]}));
+      const rows = [["avg_rating", "Mean rating", v => v.toFixed(3)], ["rating_std", "Rating spread", v => v.toFixed(3)], ["n_reviews", "Reviews per paper", v => v.toFixed(2)], ["avg_confidence", "Reviewer confidence", v => v.toFixed(3)],
+        ["review_words", "Review length (words)", v => v.toFixed(0)], ["author_response", "Authors responded", pc], ["n_comments", "Discussion comments", v => v.toFixed(1)], ["crowdedness", "Crowdedness (z)", v => v.toFixed(3)]].filter(r => c[r[0]]);
+      h += card("Side by side", "Means per paper. Welch t-test p-values (all papers in each group).",
+        `<div class="tblwrap" style="max-height:none"><table class="dt" style="min-width:0"><tr><th>Measure</th><th>Withdrawn</th><th>Active</th><th>p</th></tr>`
+        + rows.map(([k, n, f]) => `<tr><td>${n}</td><td class="n" style="color:${RED};font-weight:700">${f(c[k].w)}</td><td class="n" style="color:${BLUE};font-weight:700">${f(c[k].a)}</td><td class="n">${pf(c[k].p)}</td></tr>`).join("") + `</table></div>`);
+      return h + `</div><div class="note">These are descriptive differences, not causes. The withdrawal odds ratios that control for all tags at once are in the <b>Rebuttal &amp; withdrawal</b> tab.</div>`;
+    },
+    heatmap() {
+      const hm = C().heatmap || {}, cats = hm.cats || [], nw = hm.n_weak || 0;
+      const lim = Math.max(...(hm.lift || []).flat().map(v => Math.abs(v)), 0.1);
+      const color = v => { const a = Math.min(1, Math.abs(v) / lim); return v >= 0 ? `rgba(198,40,40,${0.08 + 0.85 * a})` : `rgba(31,79,160,${0.08 + 0.85 * a})`; };
+      let h = `<p class="dlead">For each of the <b>${(hm.areas || []).length}</b> research areas at tree level ${hm.level}, how much more (red) or less (blue) often reviewers raise each point than in the rest of ICLR. Number = lift (rate inside / rate outside). &#9679; = significant after FDR correction. Click an area name to open it on the tree.</p>`;
+      h += `<div class="dcard hm"><table><tr><th style="writing-mode:horizontal-tb;transform:none;height:auto"></th>` + cats.map((c, k) => `<th class="${k === nw ? "sep" : ""}">${esc(c.replace("s_", "+ ").replace("_", " "))}</th>`).join("") + `</tr>`
+        + (hm.areas || []).map((a, i) => `<tr><td class="l" data-node="${a.node}" title="Open on the tree">${esc(a.label)} <span class="pill2">${a.size.toLocaleString()}</span></td>`
+          + cats.map((c, k) => { const v = hm.lift[i][k], q = hm.q[i][k], L = Math.pow(2, v);
+            return `<td class="c ${k === nw ? "sep" : ""}" style="background:${color(v)};color:${Math.abs(v) > lim * 0.55 ? "#fff" : "var(--text)"}" data-tip="<b>${esc(a.label)}</b><br>${esc(c)}: lift <b>${L.toFixed(2)}&times;</b><br>FDR q = ${q < 1e-4 ? q.toExponential(1) : q.toFixed(4)}">${L.toFixed(1)}${q < 0.05 ? "&#9679;" : ""}</td>`; }).join("") + `</tr>`).join("") + `</table>`
+        + `<div class="dleg"><span><i style="background:rgba(198,40,40,.8)"></i>raised more often</span><span><i style="background:rgba(31,79,160,.8)"></i>raised less often</span><span>&#9679; significant (q &lt; 0.05)</span><span>left of the black line: weaknesses, right: strengths</span></div></div>`;
+      return h;
+    }
+  };
+
+  /* ---------------- dialog ---------------- */
+  const TABS = {
+    conf: {title: "Conference insights: ICLR 2027 through ROOTS", tabs: [["overview", "Overview"], ["rating", "What costs points"], ["rebuttal", "Rebuttal & withdrawal"], ["disagree", "Disagreement"], ["withdrawn", "Withdrawn vs active"], ["heatmap", "Critique heatmap"]], R: CONF}
+  };
+  let cur = {d: "conf", t: "overview"};
+  const dash = $("dash");
+  function render() {
+    const D = TABS[cur.d]; $("dtitle").textContent = D.title;
+    $("dtabs").innerHTML = D.tabs.map(([k, n]) => `<button type="button" data-dt="${k}" class="${k === cur.t ? "on" : ""}">${n}</button>`).join("");
+    try { $("dbody").innerHTML = D.R[cur.t](); } catch (e) { $("dbody").innerHTML = `<div class="note bad">Could not draw this view: ${esc(String(e))}</div>`; }
+    $("dbody").scrollTop = 0;
+    const mf = $("mf"); if (mf) mf.oninput = () => { const v = mf.value.trim().toLowerCase(); document.querySelectorAll("#mtab tr[data-f]").forEach(tr => tr.style.display = !v || tr.dataset.f.includes(v) ? "" : "none"); };
+  }
+  function open(d, t) { cur = {d, t: t || "overview"}; render(); dash.classList.add("on"); dash.setAttribute("aria-hidden", "false"); }
+  function close() { dash.classList.remove("on"); dash.setAttribute("aria-hidden", "true"); hideTip(); }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-dash]"); if (b) { e.preventDefault(); if (!window.EXTRA) return; open(b.dataset.dash); return; }
+    if (!dash.classList.contains("on")) return;
+    const tb = e.target.closest("[data-dt]"); if (tb) { cur.t = tb.dataset.dt; render(); return; }
+    const nd = e.target.closest("td[data-node]"); if (nd) { if (window.ROOTS_SELECT) { close(); window.ROOTS_SELECT(+nd.dataset.node); } return; }
+    if (e.target === dash || e.target.closest("[data-dclose]")) close();
+  });
+  window.addEventListener("keydown", e => { if (dash.classList.contains("on")) { if (e.key === "Escape") { e.preventDefault(); close(); } e.stopPropagation(); } }, true);
+})();

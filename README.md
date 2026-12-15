@@ -27,7 +27,7 @@
 
 <br>
 
-[🌐 Viewer (old)](results/viewer/old_roots_atlas_viewer.html) &nbsp;·&nbsp; [✨ New Viewer](results/viewer/new_roots_viewer.html) &nbsp;·&nbsp; [📄 Report](report/ROOTS_progress_report.pdf) &nbsp;·&nbsp; [📊 Results](results/) &nbsp;·&nbsp; [🧪 Experiments](experiments/) &nbsp;·&nbsp; [🚀 Quick Start](#-how-to-run)
+[🌐 Viewer](results/viewer/roots_viewer.html) &nbsp;·&nbsp; [📊 Results](results/) &nbsp;·&nbsp; [🖼️ Figures](results/figures/) &nbsp;·&nbsp; [🚀 Quick Start](#-how-to-run)
 
 <br>
 
@@ -45,7 +45,7 @@
 One binary tree over every reviewed submission, built by exact maximum-weight Blossom matching on a hybrid semantic + keyword embedding. **16 merge levels**, from 40,768 papers up to one root node.
 
 ### 📝 Entailment-Checked Descriptions
-Every internal topic gets a one-sentence description written by open LLMs (best of 4 drafts), kept only if both child topics entail it, penalised if it also fits papers outside the topic, and rewritten when it fails. Top-of-tree topics are rewritten with a 72B writer.
+Every internal topic gets a one-sentence description written by open LLMs (best of 4 drafts) with a **level-aware prompt**: a specific sub-field low in the tree, a broad area in the middle and a general theme at the top. A description is kept only if both child topics entail it, penalised if it also fits papers outside the topic, and rewritten when it fails.
 
 ### 🔍 Critique Map
 Every review is tagged with **11 weakness** and **8 strength** categories (validated with three LLM families and inter-annotator agreement), then aggregated over the tree - for any research area you see what reviewers criticise and praise more or less than the conference average (FDR-corrected).
@@ -56,11 +56,11 @@ Every review is tagged with **11 weakness** and **8 strength** categories (valid
 ### 📈 Review Science
 How criticism relates to scores, which criticisms are fixable in rebuttal and which are fatal, what drives reviewer disagreement, why some areas score lower, and split-half replication of every area profile.
 
-### 📐 Rigorous Evaluation
-Flat and hierarchical baselines (k-means, balanced k-means, Ward, recursive 2-means, random), NMI / ARI / purity / dendrogram purity / Dasgupta cost, stability, word-intrusion, membership tests, LLM navigation, and a **five-judge validation ladder**.
+### 📐 Validated Statistics
+Review tags checked across three LLM families with inter-annotator agreement, FDR-corrected area profiles, permutation tests at every tree level, a mixed model, empirical-Bayes rating calibration and **split-half replication** of every area profile.
 
 ### 🗺️ Interactive Atlas
-One self-contained HTML file: zoomable radial and linear tree, **50+ colour measures** (ratings, calibrated ratings, disagreement, critique shares), search, paper and topic panels, and a compass that suggests nearby higher-scoring framings.
+One self-contained HTML file: zoomable radial and linear tree, **40 colour measures** (ratings, calibrated ratings, disagreement, withdrawals, critique shares), search, paper and topic panels, a compass that suggests nearby higher-scoring framings, and a **Conference insights** dashboard.
 
 </td>
 </tr>
@@ -81,11 +81,10 @@ One self-contained HTML file: zoomable radial and linear tree, **50+ colour meas
 | 🗣️ Discussion comments | **325,786** |
 | 🌲 Tree levels | **16** |
 | 🏷️ Topic nodes described | **40,767** |
-| 🤝 Taxonomy inter-annotator kappa | **0.587** |
-| ✅ Level-1 description faithfulness | **0.944** |
-| 🧭 LLM navigation accuracy | **75.0%** |
+| 🏷️ Review tags | **19** (11 weaknesses + 8 strengths) |
 | 📉 Rating model R² | **0.213** |
-| 📌 All 15 levels: rating signal | **p < 0.001** |
+| 📌 Rating signal at every tested level | **15 of 15**, permutation p = 0.001 |
+| 🔁 Area profiles, split-half replication | **r = 0.82 to 0.98** |
 | 🔒 Forecast SHA-256 | `e31c2b6c...b67e50a` |
 
 </div>
@@ -96,46 +95,23 @@ One self-contained HTML file: zoomable radial and linear tree, **50+ colour meas
 
 <div align="center">
 
-| Tree view | Insights panel |
+| Tree view | Topic insights |
 |:---:|:---:|
-| <img src="assets/screenshots/ui_light_tree.png" width="420"> | <img src="assets/screenshots/ui_light_insights.png" width="420"> |
-| <img src="assets/screenshots/ui_dark_tree.png" width="420"> | <img src="assets/screenshots/ui_dark_insights.png" width="420"> |
-
-Download [`results/viewer/old_roots_atlas_viewer.html`](results/viewer/old_roots_atlas_viewer.html) and open it in Chrome or Edge: it is one self-contained file.
-
-### ✨ New viewer (all three runs)
-
-[`results/viewer/new_roots_viewer.html`](results/viewer/new_roots_viewer.html) is the full atlas above, for **all three runs in one file** (80 MB, works offline, phones included):
-
-- **Run switcher** next to the logo: Baseline (w_sem 0.75), w_sem 0.5 or Level-aware. Each run has its own tree, texts, 51 colour measures and suggestions; your selected paper or topic follows you to the new run.
-- **Compare tab** in the side panel: the same paper, or the matching topic, in the other runs side by side (same node when the tree is shared, otherwise the topic with the largest paper overlap), with the best score marked.
-- **Experiments dashboard:** overview, all 33 comparison metrics, per-level charts, paired significance tests, tree overlap, fairness notes.
-- **Conference insights:** data, stage run times, what costs review points, fixable vs fatal criticism, **reviewer disagreement by research area** (and which criticism splits reviewers), **withdrawn vs active papers** (withdrawn share by area, what the reviews said, ratings), an interactive critique heatmap (click an area to open it), judge and tag agreement.
-
-| Compare tab | Experiments dashboard |
-|:---:|:---:|
-| <img src="assets/screenshots/new_viewer_compare_tab.png" width="420"> | <img src="assets/screenshots/new_viewer_experiments.png" width="420"> |
-| **Critique heatmap** | **On a phone** |
-| <img src="assets/screenshots/new_viewer_heatmap.png" width="420"> | <img src="assets/screenshots/new_viewer_phone.png" width="200"> |
-
-Rebuild: `python experiments/comparison/make_new_viewer_template.py && python experiments/comparison/build_new_viewer.py`.
+| <img src="assets/screenshots/viewer_tree.png" width="420"> | <img src="assets/screenshots/viewer_insights.png" width="420"> |
+| **Critique heatmap** | **Reviewer disagreement** |
+| <img src="assets/screenshots/viewer_heatmap.png" width="420"> | <img src="assets/screenshots/viewer_disagreement.png" width="420"> |
+| **Withdrawn vs active** | **On a phone** |
+| <img src="assets/screenshots/viewer_withdrawn.png" width="420"> | <img src="assets/screenshots/viewer_phone.png" width="200"> |
 
 </div>
 
----
+Download [`results/viewer/roots_viewer.html`](results/viewer/roots_viewer.html) and open it in Chrome, Edge, Safari or Firefox: it is one self-contained file (37 MB) that works offline, phones included.
 
-## 🧪 Experiments
+- **Tree:** every reviewed ICLR 2027 submission in one 16-level topic tree. Click a topic to zoom into its branch, colour the tree by any of 40 measures, search titles, keywords or `#id`.
+- **Side panel:** the topic's description, its path from the root, suggestions (nearby higher- and lower-rated topics and the most similar papers), every measure, and an insights view of what reviewers criticise and praise in it.
+- **Conference insights:** the whole conference at once: what reviewers criticise and praise, which criticism costs rating points, which criticism the rebuttal can fix and which comes before a withdrawal, **reviewer disagreement by research area**, **withdrawn vs active papers**, and an interactive **critique heatmap** (click an area to open it on the tree).
 
-The baseline changes one setting at a time. Details, configs and lessons are in [`experiments/`](experiments/).
-
-| Run | Change | Status |
-|:---|:---|:---:|
-| Baseline | w_sem = 0.75, default prompt | ✅ |
-| w_sem = 0.5 | equal semantic and keyword weight (new tree) | ✅ |
-| Level-aware | level-dependent description prompt (same tree) | ✅ (s14 re-run pending) |
-
-**In short:** w_sem = 0.5 builds a different tree but leaves every quality number about the same (navigation 0.735 vs 0.736, p = 0.96). The level-aware prompt raises faithfulness at levels 3-13 by **+0.057** (95% CI 0.051-0.063), but outsider fit rises by the same amount, the specificity gap does not move, and LLM navigation drops by 2.4 points (p = 0.025): the text gets more general, not more precise. Full numbers: [`experiments/comparison/`](experiments/comparison/).
-| Leaf-aware | node text + mean leaf embedding for merging | ⏳ planned |
+Rebuild: `python viewer/make_viewer.py`.
 
 ---
 
@@ -161,8 +137,7 @@ roots/
 ├── 🔧 env.sh                           sourced by every job: sets PROJ path
 │
 ├── 📁 configs/
-│   ├── config.json                     every setting in one place (baseline)
-│   └── experiments/                    one config per experiment
+│   └── config.json                     every setting in one place
 │
 ├── 📁 data_collection/
 │   └── canopy_data_collection.ipynb    Kaggle notebook: OpenReview → CSV
@@ -201,27 +176,22 @@ roots/
 │   ├── atlas_template.html             atlas canvas template
 │   └── viewer_template.html            basic viewer template
 │
-├── 📁 experiments/
-│   ├── README.md                       w_sem=0.5, level-aware, leaf-aware: what, why, status, results
-│   ├── w_sem_0.5/                      full results of the w_sem=0.5 run (+ its atlas)
-│   ├── level_aware/                    full results of the level-aware run (+ its atlas)
-│   └── comparison/                     3-way comparison: scripts, CSVs, significance tests, figures
-│
 ├── 📁 extra_visuals/                   critique heatmap (script + 900 dpi figure)
-├── 📁 report/                          ROOTS_progress_report.pdf (everything so far, simple English)
 │
 ├── 📁 assets/
 │   ├── pipeline.png                    pipeline diagram
-│   └── screenshots/                    atlas screenshots (light + dark)
+│   └── screenshots/                    viewer screenshots
+│
+├── 📁 viewer/
+│   ├── make_viewer.py                  builds results/viewer/roots_viewer.html
+│   ├── dashboards.js                   Conference insights dashboard
+│   └── data/                           atlas data used by the build
 │
 └── 📁 results/                         published outputs (committed to git)
-    ├── viewer/old_roots_atlas_viewer.html   🌐 interactive ROOTS atlas (old)
-    ├── viewer/new_roots_viewer.html         ✨ new viewer: three runs, compare tab, dashboards
-    ├── report/report.html              📊 full results report
+    ├── viewer/roots_viewer.html        🌐 interactive ROOTS atlas
     ├── figures/                        🖼️  all figures (900dpi PNG + PDF)
-    ├── tables/                         📋 every result table as CSV
+    ├── tables/                         📋 result tables as CSV
     ├── tree/                           🌲 tree + all topic descriptions
-    ├── human_eval/                     🧑‍⚖️ blind human evaluation pack
     ├── forecast/                       🔒 SHA-256 of the acceptance forecast
     ├── results.json                    every headline number
     └── README.md                       what each folder contains
@@ -293,7 +263,7 @@ bash scripts/status.sh
 | Path | Contents |
 |:---|:---|
 | `outputs/report/report.html` | Full report: every headline number, table and figure |
-| `outputs/viewer/index.html` | Interactive ROOTS atlas (published here as `results/viewer/old_roots_atlas_viewer.html`) |
+| `outputs/viewer/index.html` | Interactive ROOTS atlas (published here as `results/viewer/roots_viewer.html`, built by `viewer/make_viewer.py`) |
 | `outputs/figures/` | All figures, 900dpi PNG and vector PDF |
 | `outputs/tables/` | Key result tables as CSV |
 | `outputs/analysis/results.json` | Every headline number in one JSON file |
