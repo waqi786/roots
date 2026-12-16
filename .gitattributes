@@ -1,0 +1,3 @@
+# the forecast must stay byte-identical so its SHA-256 still matches: no line-ending or text conversion
+results/forecast/*.csv binary
+*acceptance_forecast*.csv binary

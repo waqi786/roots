@@ -297,16 +297,82 @@ All models served locally with **vLLM** - no paid API at any stage.
 
 ## 🔒 Pre-registered Acceptance Forecast
 
-Before ICLR 2027 decisions were released, ROOTS produced an acceptance forecast for every active submission (assumed accept rate: 32%). The forecast file stays private until decisions are public; its SHA-256 is committed here:
+ROOTS made a prediction of which ICLR 2027 submissions would be accepted **before any decision was public**, saved it as one file, and published only the SHA-256 hash of that file. When the decisions are out, the file is released and anyone can check two separate things: that it is the same file (the hash) and how good the prediction was (accuracy metrics).
 
+### What it predicts
+
+For every paper in the forecast, five scores, and for each score:
+
+| Column | Meaning |
+|:---|:---|
+| `<model>` | the score itself (higher = more likely to be accepted) |
+| `<model>_predict_accept` | `1` if the paper is in the top 32% of that score, else `0` |
+| `<model>_p_accept` | a smooth 0 to 1 version of the same ranking: a logistic curve that is exactly 0.5 at the top-32% cut-off. It is a **ranking score, not a calibrated probability** |
+
+Each row also has `forum` (OpenReview id) and `paper_number`. The file holds no review text and no reviewer or author information.
+
+### Which papers and data
+
+- **Papers:** the **34,426** submissions that were *Active / under review* in the snapshot. The 6,342 papers already withdrawn at that time are not in the forecast.
+- **Data:** only the public OpenReview reviews in the snapshot of **19 November 2026, 22:31 UTC** (review ratings, reviewer confidence and the soundness, presentation and informativeness scores) plus the ROOTS topic tree built from the papers' own text. No decision of any kind was available, and no weight was fitted to outcomes.
+- **Created:** 30 November 2026, 17:16 UTC (stage `s09`, function `forecast()` in [`src/s09_analysis.py`](src/s09_analysis.py)).
+
+### The five models
+
+| Model | Score |
+|:---|:---|
+| **M1** raw mean | mean review rating |
+| **M2** confidence-weighted | mean rating, each review weighted by the reviewer's confidence |
+| **M3** tree-calibrated | the raw mean pulled toward the mean of the paper's ROOTS topic (tree level 7, 319 topics) by empirical Bayes: papers with few or noisy reviews borrow strength from similar papers |
+| **M4** multi-dimension | z(rating) + 0.5 z(soundness) + 0.25 z(presentation) + 0.25 z(informativeness) - 0.25 z(rating spread); weights fixed by hand before decisions |
+| **M5** multi-dimension + tree | M4 with the same tree-based empirical-Bayes calibration as M3 |
+
+M1 and M2 are the usual ways to rank papers by their reviews; M3 and M5 add what ROOTS knows about each paper's research topic.
+
+### The assumed acceptance rate (32%)
+
+The forecast has to turn scores into accept / reject, so it assumes that **32% of the forecast papers will be accepted** (about ICLR's usual rate; set by `assumed_accept_rate` in [`configs/config.json`](configs/config.json)). For each model, the 32% of papers with the highest score get `predict_accept = 1`, and the cut-off is the 0.5 point of `p_accept`. This number only sets the cut-off: it is not a prediction of the real acceptance rate. If the real rate turns out different, the yes / no columns are judged at the wrong cut-off, but the ranking (and so the AUC) is unaffected. Papers tied exactly at the cut-off are all marked `1`, so a model can mark slightly more than 32%.
+
+### How the hash makes the forecast checkable
+
+SHA-256 turns a file into a 64-character fingerprint. Changing even one byte gives a completely different fingerprint, and it is practically impossible to make a different file with the same fingerprint. So publishing the hash first fixes the exact file without showing its contents.
+
+| Step | When | What |
+|:---:|:---|:---|
+| 1 | 30 Nov 2026 | Forecast file written once; its SHA-256 saved in [`results/forecast/SHA256.txt`](results/forecast/SHA256.txt) and [`forecast_commitment.json`](results/forecast/forecast_commitment.json). The pipeline never rewrites it: if a commitment exists, `s09` keeps it unchanged. |
+| 2 | before decisions | Only the hash is published; the file stays private (`*acceptance_forecast*.csv` is in `.gitignore`). |
+| 3 | after decisions | The original file is released unchanged in `results/forecast/`. |
+| 4 | anyone | Computes the SHA-256 of the released file and compares it with the hash below. |
+
+**Committed hash** (first recorded in this repository on 7 December 2026, re-checked against the file on the cluster on 15 December 2026):
 ```
-e31c2b6c6d60720213e14151da08c68238c150aafbcbfc0b966b18259b67e50a
+e31c2b6c6d60720213e14151da08c68238c150aafbcbfc0b966b18259b67e50a  iclr2027_acceptance_forecast.csv
 ```
 
-After decisions, the file will be published. Anyone can verify it:
+**Verify** (the output must be exactly the hash above):
 ```bash
-sha256sum iclr2027_acceptance_forecast.csv
+sha256sum iclr2027_acceptance_forecast.csv                       # Linux
+shasum -a 256 iclr2027_acceptance_forecast.csv                   # macOS
+Get-FileHash -Algorithm SHA256 iclr2027_acceptance_forecast.csv  # Windows PowerShell
 ```
+PowerShell prints the hash in capital letters; that is the same hash. The file must be checked byte for byte as released. Opening and re-saving it in Excel, or letting git change its line endings, changes the hash; [`.gitattributes`](.gitattributes) keeps git from touching it.
+
+### A matching hash shows the file is unchanged, not that the forecast is right
+
+A match proves only **integrity**: the released file is the one that existed when the hash was recorded. It says nothing about **accuracy**. Accuracy is measured separately against the real decisions with [`dec16/score_forecast.py`](dec16/score_forecast.py), which first checks the hash and then reports, for each model:
+
+- **ROC AUC** with a 95% bootstrap interval (how well the score ranks accepted above rejected papers; independent of the 32% cut-off)
+- **accuracy, precision, recall and F1** of the top-32% rule
+- **Brier score** of `p_accept` (read with care: `p_accept` is a ranking score, not a calibrated probability)
+- **AUC for oral / spotlight vs other accepted papers**
+- **paired bootstrap tests**: does the tree help, M3 vs M1 and M5 vs M4
+
+Only papers with a final *accept* or *reject* are scored; papers withdrawn or desk-rejected after the snapshot are counted and reported, not scored.
+
+### What the hash alone cannot prove
+
+- **When** it was made public. The hash proves *which* file, not *when*. This repository is private, so its commit dates are not public evidence. A public, independently timestamped copy of the hash made before decisions (for example a public post, an email to the supervisor, or [OpenTimestamps](https://opentimestamps.org)) is what shows the forecast came first.
+- **That no other forecast exists.** Hashing many forecasts and later revealing the best one would defeat the purpose. The pipeline writes one commitment per output folder and never replaces it. Experimental re-runs in other folders on the cluster can write forecast files of their own; those are not published and are not the pre-registered forecast. **The hash above is the only ROOTS forecast commitment.**
 
 ---
 

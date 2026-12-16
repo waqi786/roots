@@ -2,7 +2,7 @@
 
     python dec16/score_forecast.py <iclr2027_acceptance_forecast.csv> <iclr2027_decisions.csv> [out_dir]
 
-1. checks the SHA-256 of the forecast file against the hash published on 30 November 2026;
+1. checks the SHA-256 of the forecast file against the committed hash (file created 30 November 2026; hash in results/forecast/);
 2. joins forecast and decisions on the OpenReview forum id (papers that were active at the snapshot);
 3. for each of the five forecast models: ROC AUC (with 95% bootstrap CI), accuracy, precision, recall and F1 of the
    top-32% rule, Brier score of the probability, and AUC for oral/spotlight vs the other accepted papers;
