@@ -359,6 +359,16 @@ PowerShell prints the hash in capital letters; that is the same hash. The file m
 
 **Public timestamp.** [`results/forecast/SHA256.txt.ots`](results/forecast/SHA256.txt.ots) is an [OpenTimestamps](https://opentimestamps.org) proof for `SHA256.txt` (the file holding the hash above), stamped on 16 December 2026 before the decisions were public. It anchors the file in the Bitcoin blockchain, so anyone can check, without trusting us, that the hash existed by that date. Check it by dropping `SHA256.txt` and `SHA256.txt.ots` on opentimestamps.org, or with `ots verify results/forecast/SHA256.txt.ots`. The proof becomes complete a few hours after stamping, once the Bitcoin block is mined; `ots upgrade results/forecast/SHA256.txt.ots` then stores the finished proof in the file.
 
+**Independent public records of the hash** (all made on 16 December 2026, before the ICLR 2027 decisions were public):
+
+| Record | Time (UTC) | Who keeps it |
+|:---|:---|:---|
+| Public note [rentry.co/s4n3o6wd](https://rentry.co/s4n3o6wd) holding the hash line | published 16:03 | Rentry |
+| Its [Wayback Machine snapshot](https://web.archive.org/web/20261216160645/https://rentry.co/s4n3o6wd) (the hash is visible in the archived page) | 16:06:45 | Internet Archive |
+| OpenTimestamps proof [`SHA256.txt.ots`](results/forecast/SHA256.txt.ots) | Bitcoin block time | Bitcoin blockchain |
+
+The Internet Archive snapshot is the simplest check: open it and compare the hash with the one above. Neither ROOTS nor its authors can change an archived snapshot or its date.
+
 ### A matching hash shows the file is unchanged, not that the forecast is right
 
 A match proves only **integrity**: the released file is the one that existed when the hash was recorded. It says nothing about **accuracy**. Accuracy is measured separately against the real decisions with [`dec16/score_forecast.py`](dec16/score_forecast.py), which first checks the hash and then reports, for each model:
@@ -373,7 +383,7 @@ Only papers with a final *accept* or *reject* are scored; papers withdrawn or de
 
 ### What the hash alone cannot prove
 
-- **When** it was made, on its own. The hash proves *which* file, not *when*. This repository is private, so its commit dates are not public evidence; the timing evidence is the OpenTimestamps proof above, which shows the hash existed on 16 December 2026.
+- **When** it was made, on its own. The hash proves *which* file, not *when*. This repository is private, so its commit dates are not public evidence; the timing evidence is the independent public records above (Internet Archive snapshot and OpenTimestamps), which show the hash existed on 16 December 2026.
 - **That no other forecast exists.** Hashing many forecasts and later revealing the best one would defeat the purpose. The pipeline writes one commitment per output folder and never replaces it. Experimental re-runs in other folders on the cluster can write forecast files of their own; those are not published and are not the pre-registered forecast. **The hash above is the only ROOTS forecast commitment.**
 
 ---
