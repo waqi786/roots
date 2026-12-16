@@ -27,7 +27,7 @@
 
 <br>
 
-[🌐 Viewer](results/viewer/roots_viewer.html) &nbsp;·&nbsp; [📊 Results](results/) &nbsp;·&nbsp; [🖼️ Figures](results/figures/) &nbsp;·&nbsp; [🚀 Quick Start](#-how-to-run)
+[📄 Paper (draft)](paper/ROOT_DRAFT.pdf) &nbsp;·&nbsp; [🌐 Viewer](results/viewer/roots_viewer.html) &nbsp;·&nbsp; [📊 Results](results/) &nbsp;·&nbsp; [🖼️ Figures](results/figures/) &nbsp;·&nbsp; [🚀 Quick Start](#-how-to-run)
 
 <br>
 
@@ -105,7 +105,7 @@ One self-contained HTML file: zoomable radial and linear tree, **40 colour measu
 
 </div>
 
-Download [`results/viewer/roots_viewer.html`](results/viewer/roots_viewer.html) and open it in Chrome, Edge, Safari or Firefox: it is one self-contained file (37 MB) that works offline, phones included.
+The viewer accompanies the ROOTS system demonstration paper ([`paper/ROOT_DRAFT.pdf`](paper/ROOT_DRAFT.pdf)); its **Read the ROOTS Paper (draft)** button opens that paper. Download [`results/viewer/roots_viewer.html`](results/viewer/roots_viewer.html) and open it in Chrome, Edge, Safari or Firefox: it is one self-contained file (37 MB) that works offline, phones included.
 
 - **Tree:** every reviewed ICLR 2027 submission in one 16-level topic tree. Click a topic to zoom into its branch, colour the tree by any of 40 measures, search titles, keywords or `#id`.
 - **Side panel:** the topic's description, its path from the root, suggestions (nearby higher- and lower-rated topics and the most similar papers), every measure, and an insights view of what reviewers criticise and praise in it.
@@ -140,7 +140,7 @@ roots/
 │   └── config.json                     every setting in one place
 │
 ├── 📁 data_collection/
-│   └── canopy_data_collection.ipynb    Kaggle notebook: OpenReview → CSV
+│   └── roots_data_collection.ipynb    Kaggle notebook: OpenReview → CSV
 │
 ├── 📁 data/
 │   └── raw/                            put ICLR2027_ALL_DATA.csv here
@@ -182,6 +182,8 @@ roots/
 │   ├── pipeline.png                    pipeline diagram
 │   └── screenshots/                    viewer screenshots
 │
+├── 📁 paper/                           ROOT_DRAFT.pdf: the system demonstration paper (draft)
+│
 ├── 📁 viewer/
 │   ├── make_viewer.py                  builds results/viewer/roots_viewer.html
 │   ├── dashboards.js                   Conference insights dashboard
@@ -214,7 +216,7 @@ git clone https://github.com/waqi786/roots.git
 cd roots
 ```
 
-**2. Get the data** - run `data_collection/canopy_data_collection.ipynb` on Kaggle
+**2. Get the data** - run `data_collection/roots_data_collection.ipynb` on Kaggle
 ```bash
 # Add your OpenReview password as Kaggle secret OR_PASS and email in first cell
 # Then copy the output CSV:
@@ -391,12 +393,12 @@ Only papers with a final *accept* or *reject* are scored; papers withdrawn or de
 ## 📖 Citation
 
 ```bibtex
-@misc{roots2027,
-  title     = {ROOTS: Structuring Peer-Review Critique into an
-               Entailment-Checked Research Taxonomy},
-  author    = {Waqar Ali and Haw-Shiuan Chang},
-  year      = {2026},
-  note      = {https://github.com/waqi786/roots}
+@misc{ali2026roots,
+  title  = {{ROOTS}: Structuring Peer-Review Critique into an
+            Entailment-Checked Research Taxonomy},
+  author = {Waqar Ali and Haw-Shiuan Chang},
+  year   = {2026},
+  note   = {System demonstration paper (draft)}
 }
 ```
 

@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use ROOTS, please cite the paper."
+title: "ROOTS: Structuring Peer-Review Critique into an Entailment-Checked Research Taxonomy"
+type: software
+authors:
+  - family-names: Ali
+    given-names: Waqar
+  - family-names: Chang
+    given-names: Haw-Shiuan
+license: MIT
+preferred-citation:
+  type: article
+  title: "ROOTS: Structuring Peer-Review Critique into an Entailment-Checked Research Taxonomy"
+  authors:
+    - family-names: Ali
+      given-names: Waqar
+    - family-names: Chang
+      given-names: Haw-Shiuan
+  year: 2026
+  notes: "System demonstration paper (draft): paper/ROOT_DRAFT.pdf"

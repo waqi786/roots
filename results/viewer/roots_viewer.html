@@ -664,7 +664,7 @@ header{min-width:0;overflow:hidden}
 </header>
 <nav id="resbar" aria-label="Guide, paper and dashboard">
   <button type="button" class="rb primary" id="guideBtn" data-guide title="How to use this tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>How to use</button>
-  <a class="rb paper" href="https://github.com/waqi786/roots/blob/main/paper/ROOT_DRAFT.pdf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Read the ROOTS Paper (draft)</a>
+  <a class="rb paper" href="https://github.com/waqi786/roots/blob/main/paper/ROOT_DRAFT.pdf" target="_blank" rel="noopener noreferrer" title="The ROOTS system demonstration paper (draft)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Read the ROOTS Paper (draft)</a>
   <button type="button" class="rb hot" data-dash="conf" title="What the whole conference looks like: criticism, ratings, rebuttal, disagreement, withdrawals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Conference insights</button>
   </nav>
 <main>
@@ -723,7 +723,7 @@ header{min-width:0;overflow:hidden}
         <li>The <b>Suggestions</b> tab lists nearby topics (3 to 9 steps away on the tree) whose description is very similar to the selected paper or topic, and whose papers received higher or lower mean ratings, plus the most similar papers.</li>
         <li>Colour the tree by a criticism (for example limited novelty or missing baselines) to see where reviewers raise it most often.</li>
       </ul>
-      <div class="glinks"><a class="rb primary paper" href="https://github.com/waqi786/roots/blob/main/paper/ROOT_DRAFT.pdf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Read the ROOTS Paper (draft)</a><button type="button" class="rb" data-dash="conf">Open Conference insights</button></div><h3>Demo video</h3><p>A short video that walks through ROOTS.</p><div class="glinks"><span class="rb soon" title="The demo video will be linked here"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>Demo video: coming soon</span></div>
+      <div class="glinks"><a class="rb primary paper" href="https://github.com/waqi786/roots/blob/main/paper/ROOT_DRAFT.pdf" target="_blank" rel="noopener noreferrer" title="The ROOTS system demonstration paper (draft)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Read the ROOTS Paper (draft)</a><button type="button" class="rb" data-dash="conf">Open Conference insights</button></div><h3>Demo video</h3><p>A short video that walks through ROOTS.</p><div class="glinks"><span class="rb soon" title="The demo video will be linked here"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>Demo video: coming soon</span></div>
     </div>
   </div>
 </div>
@@ -787,7 +787,7 @@ const papersListHTML = i => { const MAX = 40, list = topicPapers(i, MAX), n = D.
       + (paperUrl(c) ? `<a class="plink2" href="${esc(paperUrl(c))}" target="_blank" rel="noopener noreferrer" title="Open the original paper (OpenReview)">&#8599;</a>` : "") + `</div>`).join("")
     + (n > list.length ? `<div class="rn2">Showing ${list.length} of ${n} papers. Click a subtopic on the tree (or in Children below) to narrow down.</div>` : ""); };
 const resBlock = () => `<div class="resblock"><div class="rhd">Guide</div><div class="rbtns"><button type="button" class="rb" data-guide>How to use this tool</button>`
-    + `<a class="rb paper" href="https://github.com/waqi786/roots/blob/main/paper/ROOT_DRAFT.pdf" target="_blank" rel="noopener noreferrer">Read the ROOTS Paper (draft)</a><button type="button" class="rb" data-dash="conf">Conference insights</button></div></div>`;
+    + `<a class="rb paper" href="https://github.com/waqi786/roots/blob/main/paper/ROOT_DRAFT.pdf" target="_blank" rel="noopener noreferrer" title="The ROOTS system demonstration paper (draft)">Read the ROOTS Paper (draft)</a><button type="button" class="rb" data-dash="conf">Conference insights</button></div></div>`;
 /* ======================= tree structure ======================= */
 const par = Int32Array.from(D.par), kids = Array.from({length: N}, () => []);
 let root = 0; for (let i = 0; i < N; i++) par[i] < 0 ? (root = i) : kids[par[i]].push(i);
