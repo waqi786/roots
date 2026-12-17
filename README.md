@@ -105,7 +105,7 @@ One self-contained HTML file: zoomable radial and linear tree, **40 colour measu
 
 </div>
 
-The viewer accompanies the ROOTS system demonstration paper ([`paper/ROOT_DRAFT.pdf`](paper/ROOT_DRAFT.pdf)); its **Read the ROOTS Paper (draft)** button opens that paper. Download [`results/viewer/roots_viewer.html`](results/viewer/roots_viewer.html) and open it in Chrome, Edge, Safari or Firefox: it is one self-contained file (37 MB) that works offline, phones included.
+The viewer accompanies the ROOTS system demonstration paper. Download [`results/viewer/roots_viewer.html`](results/viewer/roots_viewer.html) and open it in Chrome, Edge, Safari or Firefox: it is one self-contained file (37 MB) that works offline, phones included.
 
 - **Tree:** every reviewed ICLR 2027 submission in one 16-level topic tree. Click a topic to zoom into its branch, colour the tree by any of 40 measures, search titles, keywords or `#id`.
 - **Side panel:** the topic's description, its path from the root, suggestions (nearby higher- and lower-rated topics and the most similar papers), every measure, and an insights view of what reviewers criticise and praise in it.

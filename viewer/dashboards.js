@@ -96,7 +96,7 @@
     const P = v => (100 * (v - lo) / (hi - lo)).toFixed(2) + "%";
     return `<div class="tblwrap" style="max-height:none"><table class="dt atab"><tr><th>${esc(o.area || "Research area")}</th><th>Papers</th><th>${esc(o.vname)}</th><th>vs ICLR</th><th>95% CI (dashed = all ICLR ${esc(o.fmt(o.ref))})</th></tr>`
       + rows.map(r => { const d = r.v - o.ref, sig = r.lo > o.ref || r.hi < o.ref;
-        return `<tr data-tip="<b>${esc(r.label)}</b><br>${esc(o.vname)}: <b>${o.fmt(r.v)}</b><br>95% CI ${o.fmt(r.lo)} to ${o.fmt(r.hi)}<br>${r.size.toLocaleString()} papers${sig ? "<br>differs from all ICLR" : "<br>not different from all ICLR"}">`
+        return `<tr data-tip="<b>${esc(r.label)}</b><br>${esc(o.vname)}: <b>${o.fmt(r.v)}</b><br>95% CI ${o.fmt(r.lo)} to ${o.fmt(r.hi)}<br>${r.size.toLocaleString()} papers${sig ? "<br>differs from all ICLR" : "<br>close to all ICLR"}">`
           + `<td class="l" data-node="${r.node}" title="Open on the tree">${esc(r.label)}</td><td class="n">${r.size.toLocaleString()}</td><td class="n"><b>${o.fmt(r.v)}</b></td>`
           + `<td class="n"><span class="dif ${sig ? (d > 0 ? "up" : "dn") : ""}">${o.dfmt(d)}</span></td>`
           + `<td class="bc"><div class="ab"><u class="ref" style="left:${P(o.ref)}"></u><i class="ci" style="left:${P(r.lo)};width:calc(${P(r.hi)} - ${P(r.lo)})"></i><b class="pt" style="left:${P(r.v)};background:${sig ? (d > 0 ? o.hiCol : o.loCol) : PURPLE}"></b></div></td></tr>`; }).join("")
@@ -178,7 +178,7 @@
         forest(sp.map(r => ({name: r.name, v: r.v, lo: r.lo, hi: r.hi, color: r.lo > 0 ? RED : (r.hi < 0 ? BLUE : PURPLE), tip: `<b>${esc(r.name)}</b><br>${sg(r.v)} rating spread<br>95% CI ${r.lo.toFixed(3)} to ${r.hi.toFixed(3)}<br>p = ${pf(r.p)}`})), {ref: 0, xl: "Change in rating spread", fmt: v => sg(v), left: 130}));
       h += card("How much do the reviewers of one paper disagree?", "Share of all papers in each band of rating spread (standard deviation of the reviewers' ratings). For example 0.577 means one of three reviewers is one step away from the other two.",
         vbars(bn.map(b => ({label: b.bin, vals: [{name: `${b.n.toLocaleString()} papers`, v: b.v, color: b.bin.startsWith("0 ") ? GREEN : PURPLE}]})), {yl: "Share of papers", fmt: v => (100 * v).toFixed(1) + "%", yfmt: v => (100 * v).toFixed(0) + "%"}));
-      return h + `</div><div class="note">The spread is computed per paper, so it does not depend on how many papers an area has. "Most divided" is the highest mean, not a test against every other area; the dot colour shows which areas differ from ICLR as a whole.</div>`;
+      return h + `</div><div class="note">The spread is computed per paper, so it does not depend on how many papers an area has. The dot colour shows which areas differ from ICLR as a whole.</div>`;
     },
     withdrawn() {
       const w = C().withdrawn || {}, ar = w.areas || [], pr = w.profile || [], hs = w.hist || [], c = w.cmp || {};
@@ -206,7 +206,7 @@
       h += card("Side by side", "Means per paper. Welch t-test p-values (all papers in each group).",
         `<div class="tblwrap" style="max-height:none"><table class="dt" style="min-width:0"><tr><th>Measure</th><th>Withdrawn</th><th>Active</th><th>p</th></tr>`
         + rows.map(([k, n, f]) => `<tr><td>${n}</td><td class="n" style="color:${RED};font-weight:700">${f(c[k].w)}</td><td class="n" style="color:${BLUE};font-weight:700">${f(c[k].a)}</td><td class="n">${pf(c[k].p)}</td></tr>`).join("") + `</table></div>`);
-      return h + `</div><div class="note">These are descriptive differences, not causes. The withdrawal odds ratios that control for all tags at once are in the <b>Rebuttal &amp; withdrawal</b> tab.</div>`;
+      return h + `</div><div class="note">The withdrawal odds ratios that control for all tags at once are in the <b>Rebuttal &amp; withdrawal</b> tab.</div>`;
     },
     heatmap() {
       const hm = C().heatmap || {}, cats = hm.cats || [], nw = hm.n_weak || 0;

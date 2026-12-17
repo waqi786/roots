@@ -17,8 +17,8 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 os.environ.setdefault("PROJ", ROOT)
 from treelib import Hier, level_partitions  # noqa: E402
 
-PAPER = "https://github.com/waqi786/roots/blob/main/paper/ROOT_DRAFT.pdf"   # the draft paper (upload it to paper/ROOT_DRAFT.pdf)
-DEMO = ""   # demo video link: put the URL here when the video exists and rebuild; empty = "coming soon"
+PAPER = ""   # link to the paper PDF (e.g. https://github.com/waqi786/roots/blob/main/paper/ROOT_DRAFT.pdf); empty = no paper button
+DEMO = ""   # link to the demo video; empty = no demo video section
 OUT = os.path.join(ROOT, "results", "viewer", "roots_viewer.html")
 p = lambda *a: os.path.join(ROOT, *a)
 
@@ -171,19 +171,19 @@ rep("How to use ROOTS, the ICLR 2027 Research Atlas</h2>", "How to use ROOTS for
 rep("Could not load the atlas (", "Could not load ROOTS (")
 DOC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>'
 PLAY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>'
-DEMO_BTN = (f'<a class="rb primary" href="{DEMO}" target="_blank" rel="noopener noreferrer">{PLAY_ICON}Watch the demo video</a>' if DEMO
-            else f'<span class="rb soon" title="The demo video will be linked here">{PLAY_ICON}Demo video: coming soon</span>')
+PAPER_A = lambda cls: (f'<a class="{cls}" href="{PAPER}" target="_blank" rel="noopener noreferrer" title="The ROOTS system demonstration paper">{DOC_ICON}Read the ROOTS Paper</a>' if PAPER else "")
+DEMO_SEC = (f'<h3>Demo video</h3><p>A short video that walks through ROOTS.</p><div class="glinks"><a class="rb primary" href="{DEMO}" target="_blank" rel="noopener noreferrer">{PLAY_ICON}Watch the demo video</a></div>' if DEMO else "")
 old_bar = t[t.index('<nav id="resbar"'):t.index("</nav>") + 6]
 t = t.replace(old_bar, f'''<nav id="resbar" aria-label="Guide, paper and dashboard">
   <button type="button" class="rb primary" id="guideBtn" data-guide title="How to use this tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>How to use</button>
-  <a class="rb paper" href="{PAPER}" target="_blank" rel="noopener noreferrer" title="The ROOTS system demonstration paper (draft)">{DOC_ICON}Read the ROOTS Paper (draft)</a>
+  {PAPER_A("rb paper")}
   <button type="button" class="rb hot" data-dash="conf" title="What the whole conference looks like: criticism, ratings, rebuttal, disagreement, withdrawals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Conference insights</button>
   </nav>''')
 rep('<div class="glinks"><a class="rb primary paper" href="__PAPER_URL__" target="_blank" rel="noopener noreferrer">Read the ROOTS paper (draft)</a></div>',
-    f'<div class="glinks"><a class="rb primary paper" href="{PAPER}" target="_blank" rel="noopener noreferrer" title="The ROOTS system demonstration paper (draft)">{DOC_ICON}Read the ROOTS Paper (draft)</a><button type="button" class="rb" data-dash="conf">Open Conference insights</button></div>'
-    f'<h3>Demo video</h3><p>A short video that walks through ROOTS.</p><div class="glinks">{DEMO_BTN}</div>')
+    f'<div class="glinks">{PAPER_A("rb primary paper")}<button type="button" class="rb primary" data-dash="conf">Open Conference insights</button></div>'
+    f'{DEMO_SEC}')
 rep('+ `<a class="rb paper" href="__PAPER_URL__" target="_blank" rel="noopener noreferrer">Read the ROOTS paper</a></div></div>`;',
-    f'+ `<a class="rb paper" href="{PAPER}" target="_blank" rel="noopener noreferrer" title="The ROOTS system demonstration paper (draft)">Read the ROOTS Paper (draft)</a><button type="button" class="rb" data-dash="conf">Conference insights</button></div></div>`;')
+    f'+ `{PAPER_A("rb paper")}<button type="button" class="rb" data-dash="conf">Conference insights</button></div></div>`;')
 rep("review scores, withdrawals, rebuttal activity, description quality, or how often reviewers raise each kind of criticism or praise.",
     "review scores, withdrawals, rebuttal activity, reviewer disagreement, or how often reviewers raise each kind of criticism or praise.")
 rep("review scores, withdrawals, rebuttal activity, description quality or any criticism and praise category.",
@@ -194,6 +194,9 @@ rep("<h3>Suggestions</h3>", """<h3>Conference insights</h3>
       </ul>
       <h3>Suggestions</h3>""")
 assert "__PAPER_URL__" not in t
+# suggestion cards: show the match without the low-match label
+rep('${weak ? \'<span class="tag w">weak match</span>\' : ""}', "")
+rep('${best[5] ? " The text match is weak, so treat it as a loose suggestion." : ""}', "")
 # Insights tab: no description-scoring section; keep the numbering continuous
 a = t.index('  const dq = [["entail_min", "Entailed by both children"]'); b = t.index('  if (!p) h += insSec(7, "Sub-topics: rating against size")')
 t = t[:a] + t[b:]

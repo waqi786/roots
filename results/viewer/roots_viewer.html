@@ -664,7 +664,7 @@ header{min-width:0;overflow:hidden}
 </header>
 <nav id="resbar" aria-label="Guide, paper and dashboard">
   <button type="button" class="rb primary" id="guideBtn" data-guide title="How to use this tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>How to use</button>
-  <a class="rb paper" href="https://github.com/waqi786/roots/blob/main/paper/ROOT_DRAFT.pdf" target="_blank" rel="noopener noreferrer" title="The ROOTS system demonstration paper (draft)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Read the ROOTS Paper (draft)</a>
+  
   <button type="button" class="rb hot" data-dash="conf" title="What the whole conference looks like: criticism, ratings, rebuttal, disagreement, withdrawals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Conference insights</button>
   </nav>
 <main>
@@ -723,7 +723,7 @@ header{min-width:0;overflow:hidden}
         <li>The <b>Suggestions</b> tab lists nearby topics (3 to 9 steps away on the tree) whose description is very similar to the selected paper or topic, and whose papers received higher or lower mean ratings, plus the most similar papers.</li>
         <li>Colour the tree by a criticism (for example limited novelty or missing baselines) to see where reviewers raise it most often.</li>
       </ul>
-      <div class="glinks"><a class="rb primary paper" href="https://github.com/waqi786/roots/blob/main/paper/ROOT_DRAFT.pdf" target="_blank" rel="noopener noreferrer" title="The ROOTS system demonstration paper (draft)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Read the ROOTS Paper (draft)</a><button type="button" class="rb" data-dash="conf">Open Conference insights</button></div><h3>Demo video</h3><p>A short video that walks through ROOTS.</p><div class="glinks"><span class="rb soon" title="The demo video will be linked here"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>Demo video: coming soon</span></div>
+      <div class="glinks"><button type="button" class="rb primary" data-dash="conf">Open Conference insights</button></div>
     </div>
   </div>
 </div>
@@ -787,7 +787,7 @@ const papersListHTML = i => { const MAX = 40, list = topicPapers(i, MAX), n = D.
       + (paperUrl(c) ? `<a class="plink2" href="${esc(paperUrl(c))}" target="_blank" rel="noopener noreferrer" title="Open the original paper (OpenReview)">&#8599;</a>` : "") + `</div>`).join("")
     + (n > list.length ? `<div class="rn2">Showing ${list.length} of ${n} papers. Click a subtopic on the tree (or in Children below) to narrow down.</div>` : ""); };
 const resBlock = () => `<div class="resblock"><div class="rhd">Guide</div><div class="rbtns"><button type="button" class="rb" data-guide>How to use this tool</button>`
-    + `<a class="rb paper" href="https://github.com/waqi786/roots/blob/main/paper/ROOT_DRAFT.pdf" target="_blank" rel="noopener noreferrer" title="The ROOTS system demonstration paper (draft)">Read the ROOTS Paper (draft)</a><button type="button" class="rb" data-dash="conf">Conference insights</button></div></div>`;
+    + `<button type="button" class="rb" data-dash="conf">Conference insights</button></div></div>`;
 /* ======================= tree structure ======================= */
 const par = Int32Array.from(D.par), kids = Array.from({length: N}, () => []);
 let root = 0; for (let i = 0; i < N; i++) par[i] < 0 ? (root = i) : kids[par[i]].push(i);
@@ -1512,7 +1512,7 @@ function topicCard(r, kind, rank, base) {
     + `<div class="meta"><span class="rank">${rank}</span><span class="score">${f3(v)}</span>`
     + `<span class="delta ${dcls}">${d > 0 ? "▲ " : d < 0 ? "▼ " : ""}${sgn(d)}</span>`
     + `<span class="tag">L${maxDepth - depth[i]}</span><span class="tag">${hops} hops</span><span class="tag">cos ${sim.toFixed(2)}</span>`
-    + `<span class="tag">${D.np[i]} papers</span>${weak ? '<span class="tag w">weak match</span>' : ""}</div>`
+    + `<span class="tag">${D.np[i]} papers</span></div>`
     + `<div class="ctext">${titleHTML(i)}</div><div class="bar"><i style="width:${w}%"></i></div></div>`;
 }
 function relCard(r, rank) {
@@ -1556,7 +1556,7 @@ function renderSuggestions(i) {
   if (s.hi.length || s.lo.length) h += `<div class="ring">${ringChart(s)}<div class="cap">Centre = ${p ? "parent topic" : "this topic's"} score. Closer dot = more similar topic. Click a dot to find it on the tree.</div></div>`;
   if (best && best[1] > 0) {
     h += `<div class="msg good">💡 Reframing this ${p ? "paper" : "topic"} toward <b>topic #${esc(D.id[best[0]])}</b> (level ${maxDepth - depth[best[0]]}) could raise the score by <b>${sgn(best[1])}</b>. `
-      + `It is ${best[4]} hops away on the tree and more similar than ${Math.round(best[3] * 100)}% of all paper-topic pairs.${best[5] ? " The text match is weak, so treat it as a loose suggestion." : ""}</div>`;
+      + `It is ${best[4]} hops away on the tree and more similar than ${Math.round(best[3] * 100)}% of all paper-topic pairs.</div>`;
   } else if (s.hi.length) {
     h += `<div class="msg warn">⭐ No nearby topic scores higher than the ${p ? "parent topic" : "current topic"}. This framing is already at a local best.</div>`;
   } else {
@@ -2011,7 +2011,7 @@ window.TopicCompass = { select: (id, o) => select(idIndex.get(String(id)), o || 
     const P = v => (100 * (v - lo) / (hi - lo)).toFixed(2) + "%";
     return `<div class="tblwrap" style="max-height:none"><table class="dt atab"><tr><th>${esc(o.area || "Research area")}</th><th>Papers</th><th>${esc(o.vname)}</th><th>vs ICLR</th><th>95% CI (dashed = all ICLR ${esc(o.fmt(o.ref))})</th></tr>`
       + rows.map(r => { const d = r.v - o.ref, sig = r.lo > o.ref || r.hi < o.ref;
-        return `<tr data-tip="<b>${esc(r.label)}</b><br>${esc(o.vname)}: <b>${o.fmt(r.v)}</b><br>95% CI ${o.fmt(r.lo)} to ${o.fmt(r.hi)}<br>${r.size.toLocaleString()} papers${sig ? "<br>differs from all ICLR" : "<br>not different from all ICLR"}">`
+        return `<tr data-tip="<b>${esc(r.label)}</b><br>${esc(o.vname)}: <b>${o.fmt(r.v)}</b><br>95% CI ${o.fmt(r.lo)} to ${o.fmt(r.hi)}<br>${r.size.toLocaleString()} papers${sig ? "<br>differs from all ICLR" : "<br>close to all ICLR"}">`
           + `<td class="l" data-node="${r.node}" title="Open on the tree">${esc(r.label)}</td><td class="n">${r.size.toLocaleString()}</td><td class="n"><b>${o.fmt(r.v)}</b></td>`
           + `<td class="n"><span class="dif ${sig ? (d > 0 ? "up" : "dn") : ""}">${o.dfmt(d)}</span></td>`
           + `<td class="bc"><div class="ab"><u class="ref" style="left:${P(o.ref)}"></u><i class="ci" style="left:${P(r.lo)};width:calc(${P(r.hi)} - ${P(r.lo)})"></i><b class="pt" style="left:${P(r.v)};background:${sig ? (d > 0 ? o.hiCol : o.loCol) : PURPLE}"></b></div></td></tr>`; }).join("")
@@ -2093,7 +2093,7 @@ window.TopicCompass = { select: (id, o) => select(idIndex.get(String(id)), o || 
         forest(sp.map(r => ({name: r.name, v: r.v, lo: r.lo, hi: r.hi, color: r.lo > 0 ? RED : (r.hi < 0 ? BLUE : PURPLE), tip: `<b>${esc(r.name)}</b><br>${sg(r.v)} rating spread<br>95% CI ${r.lo.toFixed(3)} to ${r.hi.toFixed(3)}<br>p = ${pf(r.p)}`})), {ref: 0, xl: "Change in rating spread", fmt: v => sg(v), left: 130}));
       h += card("How much do the reviewers of one paper disagree?", "Share of all papers in each band of rating spread (standard deviation of the reviewers' ratings). For example 0.577 means one of three reviewers is one step away from the other two.",
         vbars(bn.map(b => ({label: b.bin, vals: [{name: `${b.n.toLocaleString()} papers`, v: b.v, color: b.bin.startsWith("0 ") ? GREEN : PURPLE}]})), {yl: "Share of papers", fmt: v => (100 * v).toFixed(1) + "%", yfmt: v => (100 * v).toFixed(0) + "%"}));
-      return h + `</div><div class="note">The spread is computed per paper, so it does not depend on how many papers an area has. "Most divided" is the highest mean, not a test against every other area; the dot colour shows which areas differ from ICLR as a whole.</div>`;
+      return h + `</div><div class="note">The spread is computed per paper, so it does not depend on how many papers an area has. The dot colour shows which areas differ from ICLR as a whole.</div>`;
     },
     withdrawn() {
       const w = C().withdrawn || {}, ar = w.areas || [], pr = w.profile || [], hs = w.hist || [], c = w.cmp || {};
@@ -2121,7 +2121,7 @@ window.TopicCompass = { select: (id, o) => select(idIndex.get(String(id)), o || 
       h += card("Side by side", "Means per paper. Welch t-test p-values (all papers in each group).",
         `<div class="tblwrap" style="max-height:none"><table class="dt" style="min-width:0"><tr><th>Measure</th><th>Withdrawn</th><th>Active</th><th>p</th></tr>`
         + rows.map(([k, n, f]) => `<tr><td>${n}</td><td class="n" style="color:${RED};font-weight:700">${f(c[k].w)}</td><td class="n" style="color:${BLUE};font-weight:700">${f(c[k].a)}</td><td class="n">${pf(c[k].p)}</td></tr>`).join("") + `</table></div>`);
-      return h + `</div><div class="note">These are descriptive differences, not causes. The withdrawal odds ratios that control for all tags at once are in the <b>Rebuttal &amp; withdrawal</b> tab.</div>`;
+      return h + `</div><div class="note">The withdrawal odds ratios that control for all tags at once are in the <b>Rebuttal &amp; withdrawal</b> tab.</div>`;
     },
     heatmap() {
       const hm = C().heatmap || {}, cats = hm.cats || [], nw = hm.n_weak || 0;
