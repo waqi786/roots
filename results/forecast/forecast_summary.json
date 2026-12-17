@@ -1,0 +1,94 @@
+{
+ "sha256": "e31c2b6c6d60720213e14151da08c68238c150aafbcbfc0b966b18259b67e50a",
+ "matches_published": true,
+ "decision_counts": {
+  "reject": 22056,
+  "accept": 10895,
+  "withdrawn": 925,
+  "desk_reject": 540,
+  "missing": 10
+ },
+ "scored": 32951,
+ "real_accept_rate": 0.33064246912081574,
+ "assumed_accept_rate": 0.32,
+ "scores": [
+  {
+   "model": "M1_raw_mean",
+   "auc": 0.9142828726011456,
+   "auc_ci_lo": 0.911215848265213,
+   "auc_ci_hi": 0.9171877269001192,
+   "accuracy": 0.8538435859306243,
+   "precision": 0.7591881981751514,
+   "recall": 0.8171638366223039,
+   "f1": 0.7871098930244895,
+   "brier": 0.10833262223444509,
+   "auc_oral_spotlight_vs_poster": null
+  },
+  {
+   "model": "M2_confidence_weighted",
+   "auc": 0.9155062802299059,
+   "auc_ci_lo": 0.9125061055565972,
+   "auc_ci_hi": 0.9185470112018278,
+   "accuracy": 0.8543898515978271,
+   "precision": 0.7707611688427036,
+   "recall": 0.7965121615419918,
+   "f1": 0.7834251151033674,
+   "brier": 0.10623780475288157,
+   "auc_oral_spotlight_vs_poster": null
+  },
+  {
+   "model": "M3_tree_calibrated",
+   "auc": 0.9139913642157149,
+   "auc_ci_lo": 0.9108492203871992,
+   "auc_ci_hi": 0.9169775843176152,
+   "accuracy": 0.8496252010561136,
+   "precision": 0.7736822705492076,
+   "recall": 0.7706287287746673,
+   "f1": 0.7721524808019498,
+   "brier": 0.1078873836941944,
+   "auc_oral_spotlight_vs_poster": null
+  },
+  {
+   "model": "M4_multi_dimension",
+   "auc": 0.8942625184706524,
+   "auc_ci_lo": 0.8908201418577482,
+   "auc_ci_hi": 0.8976470209504576,
+   "accuracy": 0.8253467269582107,
+   "precision": 0.7363870493009566,
+   "recall": 0.7348324919687931,
+   "f1": 0.7356089493269629,
+   "brier": 0.12184015764430821,
+   "auc_oral_spotlight_vs_poster": null
+  },
+  {
+   "model": "M5_multi_dimension_tree_calibrated",
+   "auc": 0.8940241561260976,
+   "auc_ci_lo": 0.8905488973989024,
+   "auc_ci_hi": 0.897391118088408,
+   "accuracy": 0.8280780552942247,
+   "precision": 0.7411916620549714,
+   "recall": 0.737586048646168,
+   "f1": 0.7393844596770485,
+   "brier": 0.1220626833430943,
+   "auc_oral_spotlight_vs_poster": null
+  }
+ ],
+ "paired_tests": {
+  "M3_tree_calibrated minus M1_raw_mean": {
+   "auc_difference": -0.00029150838543068325,
+   "ci95": [
+    -0.0012387850428800863,
+    0.0005810203403294189
+   ],
+   "share_of_boots_above_0": 0.2655
+  },
+  "M5_multi_dimension_tree_calibrated minus M4_multi_dimension": {
+   "auc_difference": -0.00023836234455476557,
+   "ci95": [
+    -0.00044480320595674804,
+    -4.102580623264466e-05
+   ],
+   "share_of_boots_above_0": 0.009
+  }
+ }
+}

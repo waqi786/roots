@@ -85,7 +85,8 @@ One self-contained HTML file: zoomable radial and linear tree, **40 colour measu
 | 📉 Rating model R² | **0.213** |
 | 📌 Rating signal at every tested level | **15 of 15**, permutation p = 0.001 |
 | 🔁 Area profiles, split-half replication | **r = 0.82 to 0.98** |
-| 🔒 Forecast SHA-256 | `e31c2b6c...b67e50a` |
+| ✅ ICLR 2027 decisions | **10,895 accepted / 22,056 rejected** (33.1%) |
+| 🔒 Pre-registered forecast | hash **matched**; AUC **0.914** (tree-calibrated) |
 
 </div>
 
@@ -342,8 +343,8 @@ SHA-256 turns a file into a 64-character fingerprint. Changing even one byte giv
 | Step | When | What |
 |:---:|:---|:---|
 | 1 | 30 Nov 2026 | Forecast file written once; its SHA-256 saved in [`results/forecast/SHA256.txt`](results/forecast/SHA256.txt) and [`forecast_commitment.json`](results/forecast/forecast_commitment.json). The pipeline never rewrites it: if a commitment exists, `s09` keeps it unchanged. |
-| 2 | before decisions | Only the hash is published; the file stays private (`*acceptance_forecast*.csv` is in `.gitignore`). |
-| 3 | after decisions | The original file is released unchanged in `results/forecast/`. |
+| 2 | before decisions | Only the hash was published; the file stayed private. |
+| 3 | 17 Dec 2026 | The original file was released unchanged in [`results/forecast/`](results/forecast/iclr2027_acceptance_forecast.csv). |
 | 4 | anyone | Computes the SHA-256 of the released file and compares it with the hash below. |
 
 **Committed hash** (first recorded in this repository on 7 December 2026, re-checked against the file on the cluster on 15 December 2026):
@@ -370,6 +371,27 @@ PowerShell prints the hash in capital letters; that is the same hash. The file m
 | OpenTimestamps proof [`SHA256.txt.ots`](results/forecast/SHA256.txt.ots) | Bitcoin block time | Bitcoin blockchain |
 
 The Internet Archive snapshot is the simplest check: open it and compare the hash with the one above. Neither ROOTS nor its authors can change an archived snapshot or its date.
+
+### Result (scored 17 December 2026)
+
+The official decisions were read from OpenReview on 17 December 2026 ([`results/decisions/iclr2027_decisions.csv`](results/decisions/iclr2027_decisions.csv)) and the forecast file is now released unchanged as [`results/forecast/iclr2027_acceptance_forecast.csv`](results/forecast/iclr2027_acceptance_forecast.csv).
+
+- **Hash check: MATCH.** The released file has SHA-256 `e31c2b6c...b67e50a`, the committed hash.
+- Of the 34,426 forecast papers, **10,895 were accepted** and **22,056 rejected** (real acceptance rate **33.1%**, close to the assumed 32%); 925 were withdrawn and 540 desk-rejected after the snapshot, and 10 had no record. The **32,951** accepted or rejected papers are scored.
+
+| Model | AUC (95% CI) | Accuracy | Precision | Recall | F1 | Brier |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|
+| M1 raw mean | 0.914 (0.911-0.917) | 85.4% | 75.9% | 81.7% | 0.787 | 0.108 |
+| M2 confidence weighted | 0.916 (0.913-0.919) | 85.4% | 77.1% | 79.7% | 0.783 | 0.106 |
+| M3 tree calibrated | 0.914 (0.911-0.917) | 85.0% | 77.4% | 77.1% | 0.772 | 0.108 |
+| M4 multi dimension | 0.894 (0.891-0.898) | 82.5% | 73.6% | 73.5% | 0.736 | 0.122 |
+| M5 multi dimension tree calibrated | 0.894 (0.891-0.897) | 82.8% | 74.1% | 73.8% | 0.739 | 0.122 |
+
+All five scores rank accepted above rejected papers well (AUC 0.89 to 0.92). Paired bootstrap on the AUC: M3 minus M1 = -0.0003 (95% CI -0.0012 to +0.0006); M5 minus M4 = -0.0002 (95% CI -0.0004 to -0.0000). OpenReview had not yet published oral / spotlight / poster tiers, so that AUC is not computed.
+
+<p align="center"><img src="results/forecast/fig_forecast_roc.png" width="560" alt="ROC curves of the five pre-registered forecast models"></p>
+
+Files: [`forecast_scores.csv`](results/forecast/forecast_scores.csv), [`forecast_summary.json`](results/forecast/forecast_summary.json), [`fig_forecast_roc.pdf`](results/forecast/fig_forecast_roc.pdf). Re-run: `python dec16/score_forecast.py results/forecast/iclr2027_acceptance_forecast.csv results/decisions/iclr2027_decisions.csv results/forecast`. The viewer shows the decisions on the tree (colour **Accepted share**) and in **Conference insights, Acceptance decisions**.
 
 ### A matching hash shows the file is unchanged, not that the forecast is right
 

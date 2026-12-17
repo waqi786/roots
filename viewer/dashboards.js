@@ -75,7 +75,7 @@
   }
   function vbars(groups, o) {   // groups: [{label, vals:[{name,v,color,hatch}]}]
     const W = 620, H = 330, x0 = 60, x1 = W - 12, y0 = 18, y1 = H - 62;
-    const all = groups.flatMap(g => g.vals.map(v => v.v)); const hi = Math.max(...all) * 1.22, lo = 0;
+    const all = groups.flatMap(g => g.vals.map(v => v.v)); const hi = o.max || Math.max(...all) * 1.22, lo = 0;
     const gw = (x1 - x0) / groups.length, n = groups[0].vals.length, bw = Math.min(46, gw * 0.78 / n);
     let s = axis(x0, x1, y0, y1, lo, hi, 4, null, null, o.yl, o.yfmt);
     groups.forEach((g, gi) => { const cx = x0 + gw * (gi + 0.5);
@@ -83,7 +83,7 @@
         s += `<rect x="${x}" y="${y}" width="${bw - 2}" height="${y1 - y}" fill="${v.color}" stroke="#000" stroke-width="1.3" data-tip="<b>${esc(v.name)}</b><br>${esc(g.label)}: <b>${(o.fmt || (z => z.toFixed(3)))(v.v)}</b>"/>`;
         const tx = x + (bw - 2) / 2, lab = (o.fmt || (z => z.toFixed(3)))(v.v);
         s += bw < 34 ? `<text transform="translate(${tx + 3.5},${y - 5}) rotate(-90)" font-size="10" font-weight="700" fill="var(--text)">${lab}</text>`
-                     : `<text x="${tx}" y="${y - 5}" font-size="10" font-weight="700" text-anchor="middle" fill="var(--text)">${lab}</text>`; });
+                     : (y - y0 < 16 ? `<text x="${tx}" y="${y + 15}" font-size="10" font-weight="700" text-anchor="middle" fill="#fff">${lab}</text>` : `<text x="${tx}" y="${y - 5}" font-size="10" font-weight="700" text-anchor="middle" fill="var(--text)">${lab}</text>`); });
       s += `<text x="${cx}" y="${y1 + 17}" font-size="11.5" font-weight="650" text-anchor="middle" fill="var(--text)">${esc(g.label)}</text>`; });
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.yl || "bars")}">${s}</svg>` + (o.legend ? legend(o.legend) : "");
   }
@@ -98,7 +98,7 @@
       + rows.map(r => { const d = r.v - o.ref, sig = r.lo > o.ref || r.hi < o.ref;
         return `<tr data-tip="<b>${esc(r.label)}</b><br>${esc(o.vname)}: <b>${o.fmt(r.v)}</b><br>95% CI ${o.fmt(r.lo)} to ${o.fmt(r.hi)}<br>${r.size.toLocaleString()} papers${sig ? "<br>differs from all ICLR" : "<br>close to all ICLR"}">`
           + `<td class="l" data-node="${r.node}" title="Open on the tree">${esc(r.label)}</td><td class="n">${r.size.toLocaleString()}</td><td class="n"><b>${o.fmt(r.v)}</b></td>`
-          + `<td class="n"><span class="dif ${sig ? (d > 0 ? "up" : "dn") : ""}">${o.dfmt(d)}</span></td>`
+          + `<td class="n"><span class="dif ${sig ? (d > 0 ? (o.upc || "up") : (o.dnc || "dn")) : ""}">${o.dfmt(d)}</span></td>`
           + `<td class="bc"><div class="ab"><u class="ref" style="left:${P(o.ref)}"></u><i class="ci" style="left:${P(r.lo)};width:calc(${P(r.hi)} - ${P(r.lo)})"></i><b class="pt" style="left:${P(r.v)};background:${sig ? (d > 0 ? o.hiCol : o.loCol) : PURPLE}"></b></div></td></tr>`; }).join("")
       + `</table></div>`;
   }
@@ -208,6 +208,50 @@
         + rows.map(([k, n, f]) => `<tr><td>${n}</td><td class="n" style="color:${RED};font-weight:700">${f(c[k].w)}</td><td class="n" style="color:${BLUE};font-weight:700">${f(c[k].a)}</td><td class="n">${pf(c[k].p)}</td></tr>`).join("") + `</table></div>`);
       return h + `</div><div class="note">The withdrawal odds ratios that control for all tags at once are in the <b>Rebuttal &amp; withdrawal</b> tab.</div>`;
     },
+    accept() {
+      const a = C().accept || {}, ar = a.areas || [], f = a.forecast || {};
+      if (!ar.length) return `<div class="note bad">No decision data in this file.</div>`;
+      const pc = v => (100 * v).toFixed(1) + "%", top = ar[0], low = ar[ar.length - 1], nd = (a.n_acc || 0) + (a.n_rej || 0);
+      const nsig = ar.filter(r => r.lo > a.rate || r.hi < a.rate).length;
+      let h = `<p class="dlead">The official ICLR 2027 decisions (OpenReview, ${esc(a.date || "")}) on the ROOTS tree. <b>${(a.n_acc || 0).toLocaleString()}</b> papers were accepted and <b>${(a.n_rej || 0).toLocaleString()}</b> rejected. Shares below are of decided papers (accepted or rejected); withdrawn and desk-rejected papers are left out. Choose <b>Accepted share</b> in the colour menu to see it on every topic of the tree.</p><div class="kpis">`
+        + kpi("Accepted", pc(a.rate), `${(a.n_acc || 0).toLocaleString()} of ${nd.toLocaleString()} decided papers`, GREEN)
+        + kpi("Rejected", (a.n_rej || 0).toLocaleString(), `${(a.n_wd || 0).toLocaleString()} withdrawn and ${(a.n_desk || 0).toLocaleString()} desk-rejected not counted`, RED)
+        + kpi("Mean rating", a.rating ? `${a.rating.a.toFixed(2)} vs ${a.rating.r.toFixed(2)}` : "", "accepted vs rejected", BLUE)
+        + kpi("Forecast AUC", num(f.auc) ? f.auc.toFixed(3) : "", `ROOTS tree-calibrated rating, made 30 November`, PURPLE)
+        + kpi("Highest acceptance", pc(top.v), esc(top.label), ORANGE)
+        + kpi("Lowest acceptance", pc(low.v), esc(low.label), BROWN)
+        + `</div><div class="dgrid">`;
+      h += `<div class="dcard wide"><h4>Accepted share by research area</h4><div class="sub">Green dot = accepted more often than ICLR as a whole, red = less often, purple = no clear difference (Wilson 95% CI covers the dashed line). ${nsig} of ${ar.length} areas differ. Papers = decided papers in the area. Click an area name to open it on the tree.</div>`
+        + areaTable(ar, {vname: "Accepted", ref: a.rate, fmt: pc, dfmt: v => (v >= 0 ? "+" : "") + (100 * v).toFixed(1) + " pts", hiCol: GREEN, loCol: RED, upc: "dn", dnc: "up"}) + `</div>`;
+      const bn = a.bins || [];
+      h += card("Accepted share by mean review rating", "Share of decided papers accepted in each band of mean rating (ICLR 2027 scale 1-4). Hover a bar for the number of papers.",
+        vbars(bn.map(b => ({label: b.bin, vals: [{name: `${b.n.toLocaleString()} papers, 95% CI ${pc(b.lo)} to ${pc(b.hi)}`, v: b.v, color: b.v >= 0.5 ? GREEN : (b.v >= 0.15 ? ORANGE : RED)}]})),
+          {yl: "Accepted share", fmt: pc, yfmt: v => (100 * v).toFixed(0) + "%", max: 1}));
+      const rb = a.rebut || [];
+      h += card("Rebuttal and acceptance", "Accepted share for papers with and without an author response, and when a reviewer wrote that they raise the score.",
+        hbar(rb.map((r, k) => ({name: r.name, v: r.v, color: [RED, BLUE, ORANGE, GREEN][k], tip: `<b>${esc(r.name)}</b><br>accepted <b>${pc(r.v)}</b><br>95% CI ${pc(r.lo)} to ${pc(r.hi)}<br>${r.n.toLocaleString()} decided papers`})),
+          {fmt: pc, xl: "Accepted share", left: 230, rh: 34}));
+      h += card("What the reviews said: accepted vs rejected", "Mean share of a paper's reviews that raise each point. Sorted by the gap; the number on the right is accepted minus rejected.",
+        dumbbell(a.profile || [], {names: ["Rejected", "Accepted"], cols: [RED, GREEN], fmt: v => (100 * v).toFixed(1) + "%", dfmt: v => (100 * v).toFixed(1) + " pts", xl: "Share of reviews that raise the point", left: 150}));
+      if (f.roc) {
+        const W = 620, H = 360, x0 = 70, x1 = W - 20, y0 = 16, y1 = H - 56, X = v => x0 + v * (x1 - x0), Y = v => y1 - v * (y1 - y0);
+        let s = axis(x0, x1, y0, y1, 0, 1, 4, null, "False positive rate (rejected papers ranked above the cut)", "True positive rate", v => v.toFixed(2));
+        [0, 0.25, 0.5, 0.75, 1].forEach(v => { s += `<text x="${X(v)}" y="${y1 + 17}" font-size="11" text-anchor="middle" fill="var(--muted)">${v.toFixed(2)}</text>`; });
+        s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" stroke="var(--text)" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+        const pts = [[0, 0]].concat(f.roc).concat([[1, 1]]);
+        s += `<path d="M${pts.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join("L")}L${X(1)},${Y(0)}L${X(0)},${Y(0)}Z" fill="rgba(106,61,154,.14)"/>`;
+        s += `<polyline points="${pts.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" ")}" fill="none" stroke="${PURPLE}" stroke-width="3"/>`;
+        s += `<text x="${X(0.55)}" y="${Y(0.3)}" font-size="15" font-weight="800" fill="${PURPLE}">AUC ${f.auc.toFixed(3)}</text><text x="${X(0.55)}" y="${Y(0.3) + 18}" font-size="11.5" fill="var(--text)">95% CI ${f.lo.toFixed(3)} to ${f.hi.toFixed(3)}</text>`;
+        const c = f.cm || {};
+        h += card("Did the pre-registered forecast get it right?", `On 30 November, before any decision, ROOTS ranked every active paper by its tree-calibrated rating and marked the top 32% as accept. The forecast file was locked with a SHA-256 hash that was made public; the file we score today has the same hash${f.match ? " (checked)" : ""}. Scored on ${(f.n || 0).toLocaleString()} decided papers.`,
+          `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ROC curve of the forecast">${s}</svg>`
+          + `<div class="tblwrap" style="max-height:none;margin-top:8px"><table class="dt" style="min-width:0"><tr><th></th><th>Really accepted</th><th>Really rejected</th></tr>`
+          + `<tr><td><b>Forecast: accept</b></td><td class="n" style="color:${GREEN};font-weight:800">${(c.tp || 0).toLocaleString()}</td><td class="n" style="color:${RED};font-weight:700">${(c.fp || 0).toLocaleString()}</td></tr>`
+          + `<tr><td><b>Forecast: reject</b></td><td class="n" style="color:${RED};font-weight:700">${(c.fn || 0).toLocaleString()}</td><td class="n" style="color:${GREEN};font-weight:800">${(c.tn || 0).toLocaleString()}</td></tr></table></div>`
+          + `<div class="dleg"><span>Accuracy <b>&nbsp;${pc(f.acc)}</b></span><span>Precision <b>&nbsp;${pc(f.prec)}</b></span><span>Recall <b>&nbsp;${pc(f.rec)}</b></span><span>F1 <b>&nbsp;${f.f1.toFixed(3)}</b></span></div>`);
+      }
+      return h + `</div><div class="note">Decisions were read from the official Decision notes on OpenReview. The forecast file, its hash and the scoring script are in <span class="tsrc">results/forecast/</span> and <span class="tsrc">dec16/score_forecast.py</span>.</div>`;
+    },
     heatmap() {
       const hm = C().heatmap || {}, cats = hm.cats || [], nw = hm.n_weak || 0;
       const lim = Math.max(...(hm.lift || []).flat().map(v => Math.abs(v)), 0.1);
@@ -224,7 +268,7 @@
 
   /* ---------------- dialog ---------------- */
   const TABS = {
-    conf: {title: "Conference insights: ICLR 2027 through ROOTS", tabs: [["overview", "Overview"], ["rating", "What costs points"], ["rebuttal", "Rebuttal & withdrawal"], ["disagree", "Disagreement"], ["withdrawn", "Withdrawn vs active"], ["heatmap", "Critique heatmap"]], R: CONF}
+    conf: {title: "Conference insights: ICLR 2027 through ROOTS", tabs: [["overview", "Overview"], ["rating", "What costs points"], ["rebuttal", "Rebuttal & withdrawal"], ["disagree", "Disagreement"], ["accept", "Acceptance decisions"], ["withdrawn", "Withdrawn vs active"], ["heatmap", "Critique heatmap"]], R: CONF}
   };
   let cur = {d: "conf", t: "overview"};
   const dash = $("dash");

@@ -5,6 +5,8 @@ Inputs (all in this repository):
   results/results.json, results/tables/   numbers for the Conference insights dashboard
   src/atlas_template.html                 the atlas page (canvas tree, search, side panel, guide)
   viewer/dashboards.js                    the Conference insights dashboard
+  results/decisions/iclr2027_decisions.csv  official ICLR 2027 decisions (OpenReview, 17 December 2026)
+  results/forecast/                       the pre-registered acceptance forecast and its scores
 Run from the repository root:  python viewer/make_viewer.py
 """
 import base64, gzip, json, os, sys
@@ -145,11 +147,80 @@ withdrawn = {"n_w": int(wd_.sum()), "n_a": int((~wd_).sum()), "share": float(wd_
              "areas": area_rows(lambda s: (lambda k, n: (*wilson(k, n), n))(int((wd_ & s).sum()), int(s.sum()))), "profile": prof, "hist": hist,
              "cmp": {k: two(k) for k in ["avg_rating", "rating_std", "n_reviews", "avg_confidence", "review_words", "author_response", "n_comments", "crowdedness"]}}
 
+# ================================================================== acceptance decisions (OpenReview, 17 December 2026)
+DEC = pd.read_csv(p("results", "decisions", "iclr2027_decisions.csv"))
+ids = A["cmp"]["ids"]; assert len(ids) == N
+dmap = dict(zip(DEC.forum, DEC.decision)); dec_ = np.array([dmap.get(f, "missing") for f in ids])
+acc_ = dec_ == "accept"; rej_ = dec_ == "reject"; dd_ = acc_ | rej_
+yv = np.where(acc_, 1.0, np.where(rej_, 0.0, np.nan))
+# colour measure: share of decided papers (accept or reject) that were accepted, for every topic
+par = np.array(A["par"]); sm = np.zeros(len(par)); ct = np.zeros(len(par))
+for i in np.where(dd_)[0]:
+    v = int(i)
+    while v != -1:
+        sm[v] += yv[i]; ct[v] += 1; v = int(par[v])
+acc_node = [None if ct[v] == 0 else round(float(sm[v] / ct[v]), 4) for v in range(len(par))]
+new_sc = {}
+for k, v in A["sc"].items():
+    new_sc[k] = v
+    if k == "avg_rating":
+        new_sc["accepted"] = acc_node
+A["sc"] = new_sc; A["meta"]["labels"]["accepted"] = "Accepted share"; NKEYS = len(A["sc"])
+
+def prof_two(ga, gb):
+    out = []
+    for c in [c for c in PS if c.startswith("crit_") or c.startswith("praise_")]:
+        x, y = PS[c][ga], PS[c][gb]; x, y = x[np.isfinite(x)], y[np.isfinite(y)]
+        tag = c[5:] if c.startswith("crit_") else "s_" + c[7:]
+        out.append({"name": nice(tag), "type": "weakness" if c.startswith("crit_") else "strength", "w": float(x.mean()), "a": float(y.mean()),
+                    "p": max(float(stats.ttest_ind(x, y, equal_var=False).pvalue), 1e-300)})
+    pv = np.array([r["p"] for r in out]); o = np.argsort(pv); q = np.empty_like(pv); m_ = len(pv)
+    q[o] = np.minimum.accumulate((pv[o] * m_ / np.arange(1, m_ + 1))[::-1])[::-1]
+    for r, qq in zip(out, q):
+        r["q"] = float(min(qq, 1.0))
+    return sorted(out, key=lambda r: -(r["w"] - r["a"]))
+
+
+arate = float(acc_.sum() / dd_.sum())
+rbins = [{"bin": lb, **dict(zip(["v", "lo", "hi"], wilson(int(((bi == k) & acc_).sum()), max(int(((bi == k) & dd_).sum()), 1)))), "n": int(((bi == k) & dd_).sum())}
+         for k, lb in enumerate(BLAB)]
+ACC_BINS = [(1.0, 2.0), (2.0, 2.5), (2.5, 2.75), (2.75, 3.0), (3.0, 3.25), (3.25, 3.5), (3.5, 4.01)]
+fine = []
+for a, b in ACC_BINS:
+    s_ = dd_ & (rat_ >= a) & (rat_ < b); k_ = int((s_ & acc_).sum()); n_ = int(s_.sum())
+    if n_:
+        v, lo, hi = wilson(k_, n_); fine.append({"bin": f"{a:g}-{min(b, 4):g}", "v": v, "lo": lo, "hi": hi, "n": n_})
+def grp(mask, name):
+    k_, n_ = int((mask & acc_).sum()), int((mask & dd_).sum()); v, lo, hi = wilson(k_, n_)
+    return {"name": name, "v": v, "lo": lo, "hi": hi, "n": n_}
+rebut = [grp(PS["author_response"] == 0, "No author response"), grp(PS["author_response"] == 1, "Authors responded"),
+         grp((PS["author_response"] == 1) & (PS["raise_signal"] == 0), "Responded, no reviewer raised"), grp(PS["raise_signal"] == 1, "A reviewer said they raise the score")]
+FC = pd.read_csv(p("results", "forecast", "iclr2027_acceptance_forecast.csv"))
+FS = json.load(open(p("results", "forecast", "forecast_summary.json")))
+m3 = [r for r in FS["scores"] if r["model"] == "M3_tree_calibrated"][0]
+J = FC.merge(DEC[["forum", "decision"]], on="forum"); J = J[J.decision.isin(["accept", "reject"])]
+yy = (J.decision == "accept").values.astype(int); ss = J["M3_tree_calibrated"].values
+o = np.argsort(-ss, kind="stable"); tp = np.cumsum(yy[o]) / yy.sum(); fp = np.cumsum(1 - yy[o]) / (1 - yy).sum()
+pick = np.unique(np.linspace(0, len(o) - 1, 120).astype(int))
+pk = J["M3_tree_calibrated_predict_accept"].values
+cm = {"tp": int(((pk == 1) & (yy == 1)).sum()), "fp": int(((pk == 1) & (yy == 0)).sum()), "fn": int(((pk == 0) & (yy == 1)).sum()), "tn": int(((pk == 0) & (yy == 0)).sum())}
+accept = {"n_acc": int(acc_.sum()), "n_rej": int(rej_.sum()), "n_wd": int((dec_ == "withdrawn").sum()), "n_desk": int((dec_ == "desk_reject").sum()),
+          "rate": arate, "date": "17 December 2026",
+          "areas": area_rows(lambda s: (lambda k, n: (*wilson(k, n), n))(int((acc_ & s).sum()), max(int((dd_ & s).sum()), 1))),
+          "bins": fine, "profile": prof_two(acc_, rej_), "rebut": rebut,
+          "rating": {"a": float(np.nanmean(rat_[acc_])), "r": float(np.nanmean(rat_[rej_]))},
+          "forecast": {"auc": m3["auc"], "lo": m3["auc_ci_lo"], "hi": m3["auc_ci_hi"], "acc": m3["accuracy"], "prec": m3["precision"], "rec": m3["recall"], "f1": m3["f1"],
+                       "n": int(len(J)), "sha": FS["sha256"], "match": bool(FS["matches_published"]), "cm": cm,
+                       "roc": [[round(float(fp[i]), 4), round(float(tp[i]), 4)] for i in pick]}}
+for r in accept["areas"]:
+    r["size"] = int((dd_ & (anc == r["node"])).sum())
+print(f"accept {accept['n_acc']} reject {accept['n_rej']} rate {arate:.3f}; areas {accept['areas'][-1]['v']:.3f}-{accept['areas'][0]['v']:.3f}; forecast AUC {m3['auc']:.4f}")
+
 conf = {"data": dict(R["data"], snapshot="19 November 2026, 22:31 UTC"),
         "key": {"r2": R["critique"]["rating_model_r2"], "n_reviews": R["critique"]["rating_model_n"], "icc": R["mixed_model"]["ICC"], "icc_p": R["mixed_model"]["p"]},
         "prevalence": sorted(prevalence, key=lambda x: (x["type"] != "weakness", -x["v"])), "coef": coef,
         "discussion": {k: R["discussion"][k] for k in ["share_with_author_response", "share_with_reviewer_reply", "share_with_raise_signal", "share_with_keep_signal", "edited_reviews_share"]},
-        "raise": logit("raise_signal_logit.csv"), "withdraw": logit("withdrawal_logit.csv"), "heatmap": heat, "disagree": disagree, "withdrawn": withdrawn}
+        "raise": logit("raise_signal_logit.csv"), "withdraw": logit("withdrawal_logit.csv"), "heatmap": heat, "disagree": disagree, "withdrawn": withdrawn, "accept": accept}
 extra = clean({"conf": conf})
 print(f"measures {NKEYS}; disagreement areas {disagree['areas'][-1]['v']:.3f}-{disagree['areas'][0]['v']:.3f}; withdrawn {100 * withdrawn['share']:.1f}%")
 
@@ -177,7 +248,7 @@ old_bar = t[t.index('<nav id="resbar"'):t.index("</nav>") + 6]
 t = t.replace(old_bar, f'''<nav id="resbar" aria-label="Guide, paper and dashboard">
   <button type="button" class="rb primary" id="guideBtn" data-guide title="How to use this tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>How to use</button>
   {PAPER_A("rb paper")}
-  <button type="button" class="rb hot" data-dash="conf" title="What the whole conference looks like: criticism, ratings, rebuttal, disagreement, withdrawals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Conference insights</button>
+  <button type="button" class="rb hot" data-dash="conf" title="What the whole conference looks like: criticism, ratings, rebuttal, disagreement, acceptance decisions, withdrawals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Conference insights</button>
   </nav>''')
 rep('<div class="glinks"><a class="rb primary paper" href="__PAPER_URL__" target="_blank" rel="noopener noreferrer">Read the ROOTS paper (draft)</a></div>',
     f'<div class="glinks">{PAPER_A("rb primary paper")}<button type="button" class="rb primary" data-dash="conf">Open Conference insights</button></div>'
@@ -185,12 +256,12 @@ rep('<div class="glinks"><a class="rb primary paper" href="__PAPER_URL__" target
 rep('+ `<a class="rb paper" href="__PAPER_URL__" target="_blank" rel="noopener noreferrer">Read the ROOTS paper</a></div></div>`;',
     f'+ `{PAPER_A("rb paper")}<button type="button" class="rb" data-dash="conf">Conference insights</button></div></div>`;')
 rep("review scores, withdrawals, rebuttal activity, description quality, or how often reviewers raise each kind of criticism or praise.",
-    "review scores, withdrawals, rebuttal activity, reviewer disagreement, or how often reviewers raise each kind of criticism or praise.")
+    "review scores, acceptance decisions, withdrawals, rebuttal activity, reviewer disagreement, or how often reviewers raise each kind of criticism or praise.")
 rep("review scores, withdrawals, rebuttal activity, description quality or any criticism and praise category.",
-    "review scores, withdrawals, rebuttal activity, reviewer disagreement or any criticism and praise category.")
+    "review scores, acceptance decisions, withdrawals, rebuttal activity, reviewer disagreement or any criticism and praise category.")
 rep("<h3>Suggestions</h3>", """<h3>Conference insights</h3>
       <ul>
-        <li>Press <b>Conference insights</b> for the whole conference at once: what reviewers criticise and praise, which criticism costs rating points, which criticism the rebuttal can fix, where reviewers disagree, how withdrawn papers differ, and a critique heatmap of the research areas. Click an area name there to open it on the tree.</li>
+        <li>Press <b>Conference insights</b> for the whole conference at once: what reviewers criticise and praise, which criticism costs rating points, which criticism the rebuttal can fix, where reviewers disagree, which areas and papers were accepted (and how well the pre-registered forecast did), how withdrawn papers differ, and a critique heatmap of the research areas. Click an area name there to open it on the tree.</li>
       </ul>
       <h3>Suggestions</h3>""")
 assert "__PAPER_URL__" not in t
@@ -202,6 +273,7 @@ a = t.index('  const dq = [["entail_min", "Entailed by both children"]'); b = t.
 t = t[:a] + t[b:]
 rep('if (!p) h += insSec(7, "Sub-topics: rating against size")', 'if (!p) h += insSec(6, "Sub-topics: rating against size")')
 rep('h += insSec(p ? 7 : 8, "Tree context")', 'h += insSec(p ? 6 : 7, "Tree context")')
+rep('rangeStrip("calibrated_rating", "Calibrated rating", i)', 'rangeStrip("calibrated_rating", "Calibrated rating", i) + rangeStrip("accepted", "Accepted share", i)')
 rep('$("sub").textContent = `${M.n_papers.toLocaleString()} papers · 51 metrics`;', '$("sub").textContent = `${M.n_papers.toLocaleString()} papers · ${KEYS.length} measures`;')
 
 # dashboard dialog, extra data and the hook the dashboard uses to open a topic
