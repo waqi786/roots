@@ -631,6 +631,8 @@ table.atab td.bc{width:34%;min-width:170px}
 @media (orientation:portrait) and (max-width:1024px){ header{grid-template-columns:auto minmax(0,1fr)} .search{grid-column:1/-1;order:0} }
 @media (max-width:760px) and (orientation:landscape){ #app{grid-template-rows:auto auto minmax(0,1fr)} }
 header{min-width:0;overflow:hidden}
+#hits{position:fixed!important;top:60px;left:0;z-index:320;max-height:min(70vh,600px);overflow:auto}
+.hits-head{position:sticky;top:0;z-index:1;background:var(--soft2);padding:8px 12px;font-size:12px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line)}
 .tools{flex:0 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .tools::-webkit-scrollbar{display:none}
 .tools>*{flex:none}
@@ -664,6 +666,8 @@ header{min-width:0;overflow:hidden}
 </header>
 <nav id="resbar" aria-label="Guide, paper and dashboard">
   <button type="button" class="rb primary" id="guideBtn" data-guide title="How to use this tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>How to use</button>
+  <a class="rb hot paper" href="https://waqi786.github.io/blossom-topic-compass/ROOTS_draft.pdf" target="_blank" rel="noopener noreferrer" title="The ROOTS paper (draft): how the method works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Read the ROOTS Paper</a>
+  <a class="rb hot" href="https://github.com/waqi786/roots" target="_blank" rel="noopener noreferrer" title="The ROOTS code on GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>Code</a>
   
   <button type="button" class="rb hot" data-dash="conf" title="What the whole conference looks like: criticism, ratings, rebuttal, disagreement, acceptance decisions, withdrawals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Conference insights</button>
   </nav>
@@ -723,7 +727,7 @@ header{min-width:0;overflow:hidden}
         <li>The <b>Suggestions</b> tab lists nearby topics (3 to 9 steps away on the tree) whose description is very similar to the selected paper or topic, and whose papers received higher or lower mean ratings, plus the most similar papers.</li>
         <li>Colour the tree by a criticism (for example limited novelty or missing baselines) to see where reviewers raise it most often.</li>
       </ul>
-      <div class="glinks"><button type="button" class="rb primary" data-dash="conf">Open Conference insights</button></div>
+      <div class="glinks"><a class="rb primary paper" href="https://waqi786.github.io/blossom-topic-compass/ROOTS_draft.pdf" target="_blank" rel="noopener noreferrer" title="The ROOTS paper (draft): how the method works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Read the ROOTS Paper</a><a class="rb primary" href="https://github.com/waqi786/roots" target="_blank" rel="noopener noreferrer" title="The ROOTS code on GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>Code</a><button type="button" class="rb primary" data-dash="conf">Open Conference insights</button></div>
     </div>
   </div>
 </div>
@@ -787,7 +791,7 @@ const papersListHTML = i => { const MAX = 40, list = topicPapers(i, MAX), n = D.
       + (paperUrl(c) ? `<a class="plink2" href="${esc(paperUrl(c))}" target="_blank" rel="noopener noreferrer" title="Open the original paper (OpenReview)">&#8599;</a>` : "") + `</div>`).join("")
     + (n > list.length ? `<div class="rn2">Showing ${list.length} of ${n} papers. Click a subtopic on the tree (or in Children below) to narrow down.</div>` : ""); };
 const resBlock = () => `<div class="resblock"><div class="rhd">Guide</div><div class="rbtns"><button type="button" class="rb" data-guide>How to use this tool</button>`
-    + `<button type="button" class="rb" data-dash="conf">Conference insights</button></div></div>`;
+    + `<a class="rb paper" href="https://waqi786.github.io/blossom-topic-compass/ROOTS_draft.pdf" target="_blank" rel="noopener noreferrer" title="The ROOTS paper (draft): how the method works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Read the ROOTS Paper</a><a class="rb" href="https://github.com/waqi786/roots" target="_blank" rel="noopener noreferrer" title="The ROOTS code on GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>Code</a><button type="button" class="rb" data-dash="conf">Conference insights</button></div></div>`;
 /* ======================= tree structure ======================= */
 const par = Int32Array.from(D.par), kids = Array.from({length: N}, () => []);
 let root = 0; for (let i = 0; i < N; i++) par[i] < 0 ? (root = i) : kids[par[i]].push(i);
@@ -1760,19 +1764,24 @@ function runSearch() {
   if (!v) { hits.style.display = "none"; return; }
   const idm = v.match(/^#?(\d+)$/); const res = [];
   if (idm && idIndex.has(idm[1])) res.push(idIndex.get(idm[1]));
-  const lab = [], txt = [];
-  for (let i = 0; i < N && lab.length < 40; i++) {
+  const pL = [], pT = [], tL = [], tT = []; let nP = 0, nT = 0;
+  for (let i = 0; i < N; i++) {
     if (res.includes(i)) continue;
-    const L = D.label[i].toLowerCase();
-    if (L.includes(v)) lab.push(i); else if (txt.length < 40 && lowerTxt[i].includes(v)) txt.push(i);
+    const inL = D.label[i].toLowerCase().includes(v), inT = !inL && lowerTxt[i].includes(v);
+    if (!inL && !inT) continue;
+    if (isPaper(i)) { nP++; (inL ? pL : pT).length < 60 && (inL ? pL : pT).push(i); } else { nT++; (inL ? tL : tT).length < 30 && (inL ? tL : tT).push(i); }
   }
-  hitList = res.concat(lab, txt).slice(0, 40); hitOn = 0;
+  hitList = res.concat(pL, pT).slice(0, 60).concat(tL, tT).slice(0, 80); hitOn = 0;
   const re = new RegExp(v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig");
-  hits.innerHTML = hitList.length ? hitList.map((i, k) => `<div class="hit ${k === 0 ? "on" : ""}" data-k="${k}"><span class="kind ${isPaper(i) ? "paper" : "topic"}">${isPaper(i) ? "Paper" : "Topic"}</span>`
+  const head = `<div class="hits-head">${nP.toLocaleString()} paper${nP === 1 ? "" : "s"} &middot; ${nT.toLocaleString()} topic${nT === 1 ? "" : "s"} match${nP > 60 ? " &middot; first 60 papers shown" : ""}</div>`;
+  hits.innerHTML = hitList.length ? head + hitList.map((i, k) => `<div class="hit ${k === 0 ? "on" : ""}" data-k="${k}"><span class="kind ${isPaper(i) ? "paper" : "topic"}">${isPaper(i) ? "Paper" : "Topic"}</span>`
     + `<span class="t">${esc(D.label[i]).replace(re, m => `<mark>${m}</mark>`)}${paperUrl(i) ? ` <a class="plink2" href="${esc(paperUrl(i))}" target="_blank" rel="noopener noreferrer" title="Open the original paper (OpenReview)">&#8599;</a>` : ""}</span><span class="sc">${f3(valOf(i, M.score_field))}</span></div>`).join("")
     : `<div class="hits-empty">No paper or topic matches “${esc(q.value)}”</div>`;
+  const r = q.getBoundingClientRect(), w = Math.min(Math.max(r.width, 440), innerWidth - 16);
+  hits.style.top = (r.bottom + 6) + "px"; hits.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px"; hits.style.width = w + "px";
   hits.style.display = "block";
 }
+addEventListener("resize", () => { if (hits.style.display === "block") runSearch(); });
 function chooseHit(k) { const i = hitList[k]; if (i === undefined) return; hits.style.display = "none"; q.blur(); S.tab = "sug"; select(i, {frame: true}); }
 q.addEventListener("input", () => { $("kbd").style.display = q.value ? "none" : ""; clearTimeout(qT); qT = setTimeout(runSearch, 110); });
 q.addEventListener("focus", () => { if (q.value.trim()) runSearch(); });

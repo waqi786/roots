@@ -27,7 +27,7 @@
 
 <br>
 
-[📄 Paper (draft)](paper/ROOT_DRAFT.pdf) &nbsp;·&nbsp; [🌐 Viewer](results/viewer/roots_viewer.html) &nbsp;·&nbsp; [📊 Results](results/) &nbsp;·&nbsp; [🖼️ Figures](results/figures/) &nbsp;·&nbsp; [🚀 Quick Start](#-how-to-run)
+[📄 Paper (draft)](https://waqi786.github.io/blossom-topic-compass/ROOTS_draft.pdf) &nbsp;·&nbsp; [🌐 Live tool](https://roots-iclr2027.vercel.app) &nbsp;·&nbsp; [🖥️ Viewer file](results/viewer/roots_viewer.html) &nbsp;·&nbsp; [📊 Results](results/) &nbsp;·&nbsp; [🖼️ Figures](results/figures/) &nbsp;·&nbsp; [🚀 Quick Start](#-how-to-run)
 
 <br>
 

@@ -19,8 +19,10 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 os.environ.setdefault("PROJ", ROOT)
 from treelib import Hier, level_partitions  # noqa: E402
 
-PAPER = ""   # link to the paper PDF (e.g. https://github.com/waqi786/roots/blob/main/paper/ROOT_DRAFT.pdf); empty = no paper button
+PAPER = "https://waqi786.github.io/blossom-topic-compass/ROOTS_draft.pdf"   # link to the paper PDF (e.g. https://github.com/waqi786/roots/blob/main/paper/ROOT_DRAFT.pdf); empty = no paper button
 DEMO = ""   # link to the demo video; empty = no demo video section
+CODE = "https://github.com/waqi786/roots"   # code repository
+FORM = ""   # questionnaire (Google Form); empty = no button
 OUT = os.path.join(ROOT, "results", "viewer", "roots_viewer.html")
 p = lambda *a: os.path.join(ROOT, *a)
 
@@ -242,19 +244,25 @@ rep("How to use ROOTS, the ICLR 2027 Research Atlas</h2>", "How to use ROOTS for
 rep("Could not load the atlas (", "Could not load ROOTS (")
 DOC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>'
 PLAY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>'
-PAPER_A = lambda cls: (f'<a class="{cls}" href="{PAPER}" target="_blank" rel="noopener noreferrer" title="The ROOTS system demonstration paper">{DOC_ICON}Read the ROOTS Paper</a>' if PAPER else "")
+PAPER_A = lambda cls: (f'<a class="{cls}" href="{PAPER}" target="_blank" rel="noopener noreferrer" title="The ROOTS paper (draft): how the method works">{DOC_ICON}Read the ROOTS Paper</a>' if PAPER else "")
+CODE_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>'
+FORM_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>'
+CODE_A = lambda cls: (f'<a class="{cls}" href="{CODE}" target="_blank" rel="noopener noreferrer" title="The ROOTS code on GitHub">{CODE_ICON}Code</a>' if CODE else "")
+FORM_A = lambda cls: (f'<a class="{cls}" href="{FORM}" target="_blank" rel="noopener noreferrer" title="Tell us what you think: a 2-3 minute questionnaire">{FORM_ICON}Give feedback</a>' if FORM else "")
 DEMO_SEC = (f'<h3>Demo video</h3><p>A short video that walks through ROOTS.</p><div class="glinks"><a class="rb primary" href="{DEMO}" target="_blank" rel="noopener noreferrer">{PLAY_ICON}Watch the demo video</a></div>' if DEMO else "")
 old_bar = t[t.index('<nav id="resbar"'):t.index("</nav>") + 6]
 t = t.replace(old_bar, f'''<nav id="resbar" aria-label="Guide, paper and dashboard">
   <button type="button" class="rb primary" id="guideBtn" data-guide title="How to use this tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>How to use</button>
-  {PAPER_A("rb paper")}
+  {PAPER_A("rb hot paper")}
+  {CODE_A("rb hot")}
+  {FORM_A("rb hot")}
   <button type="button" class="rb hot" data-dash="conf" title="What the whole conference looks like: criticism, ratings, rebuttal, disagreement, acceptance decisions, withdrawals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Conference insights</button>
   </nav>''')
 rep('<div class="glinks"><a class="rb primary paper" href="__PAPER_URL__" target="_blank" rel="noopener noreferrer">Read the ROOTS paper (draft)</a></div>',
-    f'<div class="glinks">{PAPER_A("rb primary paper")}<button type="button" class="rb primary" data-dash="conf">Open Conference insights</button></div>'
+    f'<div class="glinks">{PAPER_A("rb primary paper")}{CODE_A("rb primary")}{FORM_A("rb primary")}<button type="button" class="rb primary" data-dash="conf">Open Conference insights</button></div>'
     f'{DEMO_SEC}')
 rep('+ `<a class="rb paper" href="__PAPER_URL__" target="_blank" rel="noopener noreferrer">Read the ROOTS paper</a></div></div>`;',
-    f'+ `{PAPER_A("rb paper")}<button type="button" class="rb" data-dash="conf">Conference insights</button></div></div>`;')
+    f'+ `{PAPER_A("rb paper")}{CODE_A("rb")}{FORM_A("rb")}<button type="button" class="rb" data-dash="conf">Conference insights</button></div></div>`;')
 rep("review scores, withdrawals, rebuttal activity, description quality, or how often reviewers raise each kind of criticism or praise.",
     "review scores, acceptance decisions, withdrawals, rebuttal activity, reviewer disagreement, or how often reviewers raise each kind of criticism or praise.")
 rep("review scores, withdrawals, rebuttal activity, description quality or any criticism and praise category.",
@@ -275,6 +283,35 @@ rep('if (!p) h += insSec(7, "Sub-topics: rating against size")', 'if (!p) h += i
 rep('h += insSec(p ? 7 : 8, "Tree context")', 'h += insSec(p ? 6 : 7, "Tree context")')
 rep('rangeStrip("calibrated_rating", "Calibrated rating", i)', 'rangeStrip("calibrated_rating", "Calibrated rating", i) + rangeStrip("accepted", "Accepted share", i)')
 rep('$("sub").textContent = `${M.n_papers.toLocaleString()} papers · 51 metrics`;', '$("sub").textContent = `${M.n_papers.toLocaleString()} papers · ${KEYS.length} measures`;')
+
+
+# search: the result list was clipped by the header (overflow hidden); show it as a floating list under the box, papers first, with match counts
+a = t.index("function runSearch() {"); b = t.index("function chooseHit(k)")
+t = t[:a] + r"""function runSearch() {
+  const v = q.value.trim().toLowerCase();
+  if (!v) { hits.style.display = "none"; return; }
+  const idm = v.match(/^#?(\d+)$/); const res = [];
+  if (idm && idIndex.has(idm[1])) res.push(idIndex.get(idm[1]));
+  const pL = [], pT = [], tL = [], tT = []; let nP = 0, nT = 0;
+  for (let i = 0; i < N; i++) {
+    if (res.includes(i)) continue;
+    const inL = D.label[i].toLowerCase().includes(v), inT = !inL && lowerTxt[i].includes(v);
+    if (!inL && !inT) continue;
+    if (isPaper(i)) { nP++; (inL ? pL : pT).length < 60 && (inL ? pL : pT).push(i); } else { nT++; (inL ? tL : tT).length < 30 && (inL ? tL : tT).push(i); }
+  }
+  hitList = res.concat(pL, pT).slice(0, 60).concat(tL, tT).slice(0, 80); hitOn = 0;
+  const re = new RegExp(v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig");
+  const head = `<div class="hits-head">${nP.toLocaleString()} paper${nP === 1 ? "" : "s"} &middot; ${nT.toLocaleString()} topic${nT === 1 ? "" : "s"} match${nP > 60 ? " &middot; first 60 papers shown" : ""}</div>`;
+  hits.innerHTML = hitList.length ? head + hitList.map((i, k) => `<div class="hit ${k === 0 ? "on" : ""}" data-k="${k}"><span class="kind ${isPaper(i) ? "paper" : "topic"}">${isPaper(i) ? "Paper" : "Topic"}</span>`
+    + `<span class="t">${esc(D.label[i]).replace(re, m => `<mark>${m}</mark>`)}${paperUrl(i) ? ` <a class="plink2" href="${esc(paperUrl(i))}" target="_blank" rel="noopener noreferrer" title="Open the original paper (OpenReview)">&#8599;</a>` : ""}</span><span class="sc">${f3(valOf(i, M.score_field))}</span></div>`).join("")
+    : `<div class="hits-empty">No paper or topic matches “${esc(q.value)}”</div>`;
+  const r = q.getBoundingClientRect(), w = Math.min(Math.max(r.width, 440), innerWidth - 16);
+  hits.style.top = (r.bottom + 6) + "px"; hits.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px"; hits.style.width = w + "px";
+  hits.style.display = "block";
+}
+addEventListener("resize", () => { if (hits.style.display === "block") runSearch(); });
+""" + t[b:]
+rep("<h3>Suggestions</h3>", "<h3>Suggestions</h3>")
 
 # dashboard dialog, extra data and the hook the dashboard uses to open a topic
 DASH = '''<div id="dash" role="dialog" aria-modal="true" aria-labelledby="dtitle" aria-hidden="true">
@@ -365,6 +402,8 @@ table.atab td.bc{width:34%;min-width:170px}
 @media (orientation:portrait) and (max-width:1024px){ header{grid-template-columns:auto minmax(0,1fr)} .search{grid-column:1/-1;order:0} }
 @media (max-width:760px) and (orientation:landscape){ #app{grid-template-rows:auto auto minmax(0,1fr)} }
 header{min-width:0;overflow:hidden}
+#hits{position:fixed!important;top:60px;left:0;z-index:320;max-height:min(70vh,600px);overflow:auto}
+.hits-head{position:sticky;top:0;z-index:1;background:var(--soft2);padding:8px 12px;font-size:12px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line)}
 .tools{flex:0 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .tools::-webkit-scrollbar{display:none}
 .tools>*{flex:none}
