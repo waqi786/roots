@@ -384,7 +384,8 @@ table.dt td.n{text-align:right;font-family:var(--mono);white-space:nowrap}
 .hm td.l{white-space:nowrap;padding-right:8px;font-weight:600;cursor:pointer;color:var(--text)}
 .hm td.l:hover{color:var(--accent);text-decoration:underline}
 .hm th{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:650;font-size:11px;padding:4px 0;color:var(--muted);height:110px;text-align:left}
-.hm th.sep,.hm td.sep{border-left:3px solid var(--text)}
+.hm td.sep{border-left:3px solid var(--text)}
+.hm th.sep{border-right:3px solid var(--text)}
 #dtip{position:fixed;z-index:400;pointer-events:none;background:#0f172a;color:#fff;font-size:12px;line-height:1.5;padding:8px 10px;border-radius:9px;opacity:0;transition:opacity .12s;max-width:340px;box-shadow:var(--shadow)}
 .pill2{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;background:var(--soft2);color:var(--muted)}
 table.atab{min-width:560px}

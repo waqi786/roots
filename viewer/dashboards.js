@@ -255,13 +255,13 @@
     heatmap() {
       const hm = C().heatmap || {}, cats = hm.cats || [], nw = hm.n_weak || 0;
       const lim = Math.max(...(hm.lift || []).flat().map(v => Math.abs(v)), 0.1);
-      const color = v => { const a = Math.min(1, Math.abs(v) / lim); return v >= 0 ? `rgba(198,40,40,${0.08 + 0.85 * a})` : `rgba(31,79,160,${0.08 + 0.85 * a})`; };
-      let h = `<p class="dlead">For each of the <b>${(hm.areas || []).length}</b> research areas at tree level ${hm.level}, how much more (red) or less (blue) often reviewers raise each point than in the rest of ICLR. Number = lift (rate inside / rate outside). &#9679; = significant after FDR correction. Click an area name to open it on the tree.</p>`;
+      const color = (v, k) => { const a = Math.min(1, Math.abs(v) / lim), bad = k < nw ? v >= 0 : v < 0; return bad ? `rgba(198,40,40,${0.08 + 0.85 * a})` : `rgba(31,79,160,${0.08 + 0.85 * a})`; };
+      let h = `<p class="dlead">For each of the <b>${(hm.areas || []).length}</b> research areas at tree level ${hm.level}, how much more or less often reviewers raise each point than in the rest of ICLR. <b>Red = worse</b> (more criticism or less praise), <b>blue = better</b> (less criticism or more praise). Number = lift (rate inside / rate outside). &#9679; = significant after FDR correction. Click an area name to open it on the tree.</p>`;
       h += `<div class="dcard hm"><table><tr><th style="writing-mode:horizontal-tb;transform:none;height:auto"></th>` + cats.map((c, k) => `<th class="${k === nw ? "sep" : ""}">${esc(c.replace("s_", "+ ").replace("_", " "))}</th>`).join("") + `</tr>`
         + (hm.areas || []).map((a, i) => `<tr><td class="l" data-node="${a.node}" title="Open on the tree">${esc(a.label)} <span class="pill2">${a.size.toLocaleString()}</span></td>`
           + cats.map((c, k) => { const v = hm.lift[i][k], q = hm.q[i][k], L = Math.pow(2, v);
-            return `<td class="c ${k === nw ? "sep" : ""}" style="background:${color(v)};color:${Math.abs(v) > lim * 0.55 ? "#fff" : "var(--text)"}" data-tip="<b>${esc(a.label)}</b><br>${esc(c)}: lift <b>${L.toFixed(2)}&times;</b><br>FDR q = ${q < 1e-4 ? q.toExponential(1) : q.toFixed(4)}">${L.toFixed(1)}${q < 0.05 ? "&#9679;" : ""}</td>`; }).join("") + `</tr>`).join("") + `</table>`
-        + `<div class="dleg"><span><i style="background:rgba(198,40,40,.8)"></i>raised more often</span><span><i style="background:rgba(31,79,160,.8)"></i>raised less often</span><span>&#9679; significant (q &lt; 0.05)</span><span>left of the black line: weaknesses, right: strengths</span></div></div>`;
+            return `<td class="c ${k === nw ? "sep" : ""}" style="background:${color(v, k)};color:${Math.abs(v) > lim * 0.55 ? "#fff" : "var(--text)"}" data-tip="<b>${esc(a.label)}</b><br>${esc(c)}: lift <b>${L.toFixed(2)}&times;</b><br>FDR q = ${q < 1e-4 ? q.toExponential(1) : q.toFixed(4)}">${L.toFixed(1)}${q < 0.05 ? "&#9679;" : ""}</td>`; }).join("") + `</tr>`).join("") + `</table>`
+        + `<div class="dleg"><span><i style="background:rgba(198,40,40,.8)"></i>worse: more criticism / less praise</span><span><i style="background:rgba(31,79,160,.8)"></i>better: less criticism / more praise</span><span>&#9679; significant (q &lt; 0.05)</span><span>left of the black line: weaknesses, right: strengths</span></div></div>`;
       return h;
     }
   };
