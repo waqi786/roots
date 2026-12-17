@@ -22,7 +22,7 @@ from treelib import Hier, level_partitions  # noqa: E402
 PAPER = "https://waqi786.github.io/blossom-topic-compass/ROOTS_draft.pdf"   # link to the paper PDF (e.g. https://github.com/waqi786/roots/blob/main/paper/ROOT_DRAFT.pdf); empty = no paper button
 DEMO = ""   # link to the demo video; empty = no demo video section
 CODE = "https://github.com/waqi786/roots"   # code repository
-FORM = ""   # questionnaire (Google Form); empty = no button
+FORM = "https://forms.gle/vZPGzwBqRpAu48iu5"   # questionnaire (Google Form); empty = no button
 OUT = os.path.join(ROOT, "results", "viewer", "roots_viewer.html")
 p = lambda *a: os.path.join(ROOT, *a)
 
@@ -248,14 +248,14 @@ PAPER_A = lambda cls: (f'<a class="{cls}" href="{PAPER}" target="_blank" rel="no
 CODE_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>'
 FORM_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>'
 CODE_A = lambda cls: (f'<a class="{cls}" href="{CODE}" target="_blank" rel="noopener noreferrer" title="The ROOTS code on GitHub">{CODE_ICON}Code</a>' if CODE else "")
-FORM_A = lambda cls: (f'<a class="{cls}" href="{FORM}" target="_blank" rel="noopener noreferrer" title="Tell us what you think: a 2-3 minute questionnaire">{FORM_ICON}Give feedback</a>' if FORM else "")
+FORM_A = lambda cls: (f'<a class="{cls}" href="{FORM}" target="_blank" rel="noopener noreferrer" title="Help us improve ROOTS: a short questionnaire, 2-3 minutes">{FORM_ICON}Share feedback (2 min)</a>' if FORM else "")
 DEMO_SEC = (f'<h3>Demo video</h3><p>A short video that walks through ROOTS.</p><div class="glinks"><a class="rb primary" href="{DEMO}" target="_blank" rel="noopener noreferrer">{PLAY_ICON}Watch the demo video</a></div>' if DEMO else "")
 old_bar = t[t.index('<nav id="resbar"'):t.index("</nav>") + 6]
 t = t.replace(old_bar, f'''<nav id="resbar" aria-label="Guide, paper and dashboard">
   <button type="button" class="rb primary" id="guideBtn" data-guide title="How to use this tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>How to use</button>
   {PAPER_A("rb hot paper")}
   {CODE_A("rb hot")}
-  {FORM_A("rb hot")}
+  {FORM_A("rb primary")}
   <button type="button" class="rb hot" data-dash="conf" title="What the whole conference looks like: criticism, ratings, rebuttal, disagreement, acceptance decisions, withdrawals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Conference insights</button>
   </nav>''')
 rep('<div class="glinks"><a class="rb primary paper" href="__PAPER_URL__" target="_blank" rel="noopener noreferrer">Read the ROOTS paper (draft)</a></div>',
