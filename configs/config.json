@@ -1,5 +1,5 @@
 {
- "project": "ROOTS: Structuring Peer-Review Critique into an Entailment-Checked Research Taxonomy",
+ "project": "ROOTS experiment: leaf-aware merging (alpha = 0.5, w_sem = 0.75)",
  "seed": 42,
  "raw_csv": "data/raw/ICLR2027_ALL_DATA.csv",
  "statuses": [
@@ -45,5 +45,7 @@
  "chain_su_cap": 150,
  "gpus": 4,
  "paper_url": "https://github.com/waqi786/roots",
- "summary_prompt": "level_aware"
+ "summary_prompt": "default",
+ "leaf_aware": true,
+ "leaf_alpha": 0.5
 }

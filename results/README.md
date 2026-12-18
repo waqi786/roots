@@ -1,13 +1,9 @@
-# results/
+# ROOTS results: leaf-aware experiment (branch `leaf-aware`)
 
-Published outputs of the ROOTS run over all 40,768 reviewed ICLR 2027 submissions (level-aware description prompt).
+This branch holds the **leaf-aware** experiment, kept for reference. The tool and the main results use the **level-aware** run on `main`.
 
-| Path | Contents |
-|:---|:---|
-| `viewer/roots_viewer.html` | Interactive ROOTS viewer in one self-contained file (tree, 40 colour measures, search, side panel, Conference insights) |
-| `figures/` | Figures, 900 dpi PNG and vector PDF |
-| `tables/` | Result tables as CSV: review tags, criticism-rating model, rebuttal and withdrawal models, disagreement model, area profiles, replication, mixed model |
-| `tree/` | `tree_main.npz` (the 16-level tree), `topic_descriptions.csv` (every topic description), `node_critique_summaries.json` |
-| `results.json` | Headline numbers |
-| `data_manifest.json` | Size of the data snapshot |
-| `forecast/` | SHA-256 commitment of the acceptance forecast |
+- Tree: leaf-aware merging (each node matched on 0.5 x its description embedding + 0.5 x the mean of its papers), w_sem = 0.75.
+- Descriptions: default prompt (no level-aware guidance).
+- Run finished on 18 December 2026; all 16 stages completed.
+
+Compared with level-aware, the top labels are more specific but fit their whole branch less well (mean entailment over levels 0.40 vs 0.74), while LLM navigation accuracy is a little higher (0.74 vs 0.71). See `results.json`.

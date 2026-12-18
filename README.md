@@ -1,3 +1,5 @@
+> **Branch `leaf-aware`:** this branch holds the leaf-aware experiment (tree and results in `results/`, settings in `configs/config.json`). The live tool and the main results use the level-aware run on [`main`](https://github.com/waqi786/roots/tree/main).
+
 <div align="center">
 
 <h1>
