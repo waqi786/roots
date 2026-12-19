@@ -1,5 +1,5 @@
 {
- "project": "ROOTS: Structuring Peer-Review Critique into an Entailment-Checked Research Taxonomy",
+ "project": "ROOTS experiment: w_sem = 0.5 with level-aware descriptions",
  "seed": 42,
  "raw_csv": "data/raw/ICLR2027_ALL_DATA.csv",
  "statuses": [
@@ -12,7 +12,7 @@
  ],
  "alt_encoder": "allenai/specter2_base",
  "alt_encoder_fallback": "thenlper/gte-base",
- "w_sem": 0.75,
+ "w_sem": 0.5,
  "kw_min_df": 5,
  "knn": 30,
  "block_max": 2048,

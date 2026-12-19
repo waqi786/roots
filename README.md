@@ -1,3 +1,5 @@
+> **Branch `w05-level-aware`:** this branch holds the w_sem = 0.5 + level-aware experiment (tree and results in `results/`, settings in `configs/config.json`, comparison in `results/comparison/`). The live tool and the main results use the level-aware run (w_sem = 0.75) on [`main`](https://github.com/waqi786/roots/tree/main).
+
 <div align="center">
 
 <h1>
