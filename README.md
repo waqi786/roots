@@ -116,6 +116,24 @@ Rebuild: `python viewer/make_viewer.py`.
 
 ---
 
+## 📈 Hype Trend Tab
+
+The viewer has a **Hype Trend** tab (button in the header, or the last tab of Conference insights). It shows which ICLR topics grew or shrank from ICLR 2023 to ICLR 2027, without building new topics.
+
+- **Data:** every accepted or rejected paper of ICLR 2023, 2024, 2025 and 2026 from OpenReview (31,788 papers, `hype/fetch_iclr_past.py`), and the 32,951 accepted or rejected ICLR 2027 papers.
+- **Placement:** the same rule as ROOTS-Shift for NeurIPS. Each paper goes to the level-1 topic of the ICLR 2027 tree with the highest score `0.5 · cos(paper, topic sentence) + 0.5 · cos(paper, mean of the topic's own 2027 papers)` (all-mpnet-base-v2 on "title. abstract", abstracts cut at 650 characters as in the atlas), and counts for every topic above it. ICLR 2027 papers are placed the same way with leave-one-out. A 2027 paper lands back in its own sub-field (level 8) 68% of the time, against 0.6% by chance.
+- **Trends:** for every topic at every level: share of ICLR per year, slope of log2 share with a bootstrap 95% CI, a label (rising, new, stable, declining), and the **hype score** = growth in share per year.
+- **Hype penalty** (160 sub-fields, level 8, ratings z-scored within each year):
+
+| Measure | Spearman rho | 95% CI | Noise baseline (years shuffled) |
+|:---|---:|:---:|:---:|
+| Growth 2026 to 2027 vs ICLR 2027 rating | **-0.17** | -0.33 to -0.01 | -0.17 to 0.16 |
+| 5-year hype score vs ICLR 2027 rating | -0.12 | -0.27 to 0.03 | -0.14 to 0.19 |
+
+  Sub-fields that grew fastest in the last year got lower ratings. Inside one sub-field over the years, share and rating do not move together (median rho 0.10, noise -0.10 to 0.10).
+- **In the tab:** the fastest growing and declining topics with a sparkline and hype score, one scatter of growth against rating, a search box for a topic or a paper title, and a deep link: `?paper=<OpenReview id>` opens the trend of that paper's topic.
+- **Files:** code in `hype/` (fetch, embed, place and analyse, figures), results in `results/hype/` (tab data, penalty tables, topic trends, all placements, 900-dpi figures).
+
 ## 🔄 Pipeline Overview
 
 <div align="center">

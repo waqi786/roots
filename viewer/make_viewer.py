@@ -7,6 +7,7 @@ Inputs (all in this repository):
   viewer/dashboards.js                    the Conference insights dashboard
   results/decisions/iclr2027_decisions.csv  official ICLR 2027 decisions (OpenReview, 17 December 2026)
   results/forecast/                       the pre-registered acceptance forecast and its scores
+  results/hype/hype_view.json             topic trends ICLR 2023-2027 for the Hype Trend tab (hype/hype.py)
 Run from the repository root:  python viewer/make_viewer.py
 """
 import base64, gzip, json, os, sys
@@ -224,6 +225,9 @@ conf = {"data": dict(R["data"], snapshot="19 November 2026, 22:31 UTC"),
         "discussion": {k: R["discussion"][k] for k in ["share_with_author_response", "share_with_reviewer_reply", "share_with_raise_signal", "share_with_keep_signal", "edited_reviews_share"]},
         "raise": logit("raise_signal_logit.csv"), "withdraw": logit("withdrawal_logit.csv"), "heatmap": heat, "disagree": disagree, "withdrawn": withdrawn, "accept": accept}
 extra = clean({"conf": conf})
+HYPE = p("results", "hype", "hype_view.json")
+if os.path.exists(HYPE):
+    extra["hype"] = clean(json.load(open(HYPE)))
 print(f"measures {NKEYS}; disagreement areas {disagree['areas'][-1]['v']:.3f}-{disagree['areas'][0]['v']:.3f}; withdrawn {100 * withdrawn['share']:.1f}%")
 
 # ================================================================== page
@@ -257,6 +261,7 @@ t = t.replace(old_bar, f'''<nav id="resbar" aria-label="Guide, paper and dashboa
   {CODE_A("rb hot")}
   {FORM_A("rb primary")}
   <button type="button" class="rb hot" data-dash="conf" title="What the whole conference looks like: criticism, ratings, rebuttal, disagreement, acceptance decisions, withdrawals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Conference insights</button>
+  <button type="button" class="rb hot" data-dash="conf" data-dtab="hype" title="Which ICLR topics are growing or fading, 2023 to 2027, and how that relates to review scores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>Hype Trend</button>
   </nav>''')
 rep('<div class="glinks"><a class="rb primary paper" href="__PAPER_URL__" target="_blank" rel="noopener noreferrer">Read the ROOTS paper (draft)</a></div>',
     f'<div class="glinks">{PAPER_A("rb primary paper")}{CODE_A("rb primary")}{FORM_A("rb primary")}<button type="button" class="rb primary" data-dash="conf">Open Conference insights</button></div>'
@@ -270,6 +275,7 @@ rep("review scores, withdrawals, rebuttal activity, description quality or any c
 rep("<h3>Suggestions</h3>", """<h3>Conference insights</h3>
       <ul>
         <li>Press <b>Conference insights</b> for the whole conference at once: what reviewers criticise and praise, which criticism costs rating points, which criticism the rebuttal can fix, where reviewers disagree, which areas and papers were accepted (and how well the pre-registered forecast did), how withdrawn papers differ, and a critique heatmap of the research areas. Click an area name there to open it on the tree.</li>
+        <li>Press <b>Hype Trend</b> to see which topics grew or shrank from ICLR 2023 to ICLR 2027, each topic's hype score, and whether fast-growing topics get lower review scores. Type a topic or a paper title to see its trend. A link ending in <b>?paper=</b> plus an OpenReview id opens the trend of that paper's topic.</li>
       </ul>
       <h3>Suggestions</h3>""")
 assert "__PAPER_URL__" not in t
@@ -336,6 +342,44 @@ rep("    DATA = JSON.parse(txt); window.CMP = DATA.cmp || {}; delete DATA.cmp;",
     } catch (e) { window.EXTRA = null; }""")
 rep("/* ======================= search ======================= */", "window.ROOTS_SELECT = id => { select(+id, {frame: true}); };\n/* ======================= search ======================= */")
 
+HYCSS = r'''
+/* ================= Hype Trend tab ================= */
+.hybar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;position:relative;z-index:30}
+.hyseg{display:flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;flex:none}
+.hyseg button{border:0;border-right:1px solid var(--line2);background:var(--panel);color:var(--muted);padding:7px 11px;font-weight:650;cursor:pointer;font-size:12.5px;font-family:inherit}
+.hyseg button:last-child{border-right:0}
+.hyseg button.on{background:var(--accent);color:#fff}
+.hyseg button span{opacity:.8;font-weight:500;margin-left:2px}
+.hysearch{position:relative;z-index:30;flex:1 1 260px;min-width:0}
+#hyq{width:100%;box-sizing:border-box;border:1px solid var(--line2);background:var(--soft);color:var(--text);border-radius:10px;padding:8px 12px;font:inherit;font-size:13.5px;outline:none}
+#hyq:focus{border-color:var(--accent)}
+#hyhits{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:40;background:var(--panel);border:1px solid var(--line2);border-radius:10px;box-shadow:var(--shadow);max-height:320px;overflow:auto}
+.hyhit{padding:8px 12px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:baseline;line-height:1.35}
+.hyhit:last-child{border-bottom:0}
+.hyhit:hover{background:var(--soft2)} .hyhit.none{cursor:default;color:var(--muted)}
+.hyhit .kind{font-size:10px;font-weight:800;text-transform:uppercase;padding:1px 6px;border-radius:6px;flex:none;letter-spacing:.3px}
+.hyhit .kind.topic{background:var(--accent-soft);color:var(--accent)} .hyhit .kind.paper{background:var(--rel-soft);color:var(--rel)}
+.tpill{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 8px;border-radius:99px;color:#fff;background:var(--tc);vertical-align:middle;border:1px solid #000;letter-spacing:.2px}
+table.dt.hyt{min-width:0;width:100%}
+.hyt td{vertical-align:middle} .hyt tr[data-hyk]{cursor:pointer} .hyt tr[data-hyk]:hover td{background:var(--soft2)} .hyt tr.on td{background:var(--accent-soft)}
+.hyt td.l{font-weight:600;line-height:1.35}
+.hysub{margin-top:4px;font-size:11.5px;color:var(--muted);font-weight:500}
+.spk{display:block}
+.dcard.hyfocus{border:2px solid var(--tc);margin-bottom:16px}
+.hyfocus h4{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hypaper{font-size:12.5px;color:var(--muted);margin-bottom:8px;line-height:1.4}
+.hyrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0 6px}
+.hystat{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.hystat .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:700}
+.hystat .v{font-size:20px;font-weight:800;margin:2px 0} .hystat .v small{font-size:12px;font-weight:600;color:var(--muted)}
+.hystat .s{font-size:11.5px;color:var(--muted)}
+.hyact{margin-top:8px}
+.hychart{max-width:640px}
+.hyseg.hysx{display:flex;width:fit-content;margin:8px 0 2px}
+table.dt.hyt th{position:static}
+.hykpis{margin-top:2px}
+@media (max-width:640px){ .hykpis{grid-template-columns:1fr 1fr} .hykpis .kpi{padding:9px 10px} .hykpis .kpi .v{font-size:17px} .hyseg{width:100%} .hyseg button{flex:1;padding:7px 4px;font-size:12px} .spk{width:66px} .hyt th,.hyt td{padding:6px 5px} .hystat .v{font-size:17px} }
+'''
 CSS = r'''
 /* ================= Conference insights dashboard and header fit ================= */
 .rb.hot{border-color:var(--accent);color:var(--accent)}
@@ -414,7 +458,7 @@ header{min-width:0;overflow:hidden}
 @media (max-width:1180px){ #metric{width:clamp(130px,14vw,200px)} }
 @media (max-width:760px){ #resbar{flex-wrap:wrap!important;overflow-x:visible;row-gap:6px} #resbar .rb{font-size:12.5px} }
 '''
-rep("</style>\n</head>", CSS + "</style>\n</head>")
+rep("</style>\n</head>", CSS + HYCSS + "</style>\n</head>")
 rep("</body>\n</html>", "<script>\n" + open(p("viewer", "dashboards.js")).read() + "\n</script>\n</body>\n</html>")
 
 html = t.replace("__DATA__", gzb64(A)).replace("__EXTRA__", gzb64(extra))

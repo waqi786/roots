@@ -268,7 +268,7 @@
 
   /* ---------------- dialog ---------------- */
   const TABS = {
-    conf: {title: "Conference insights: ICLR 2027 through ROOTS", tabs: [["overview", "Overview"], ["rating", "What costs points"], ["rebuttal", "Rebuttal & withdrawal"], ["disagree", "Disagreement"], ["accept", "Acceptance decisions"], ["withdrawn", "Withdrawn vs active"], ["heatmap", "Critique heatmap"]], R: CONF}
+    conf: {title: "Conference insights: ICLR 2027 through ROOTS", tabs: [["overview", "Overview"], ["rating", "What costs points"], ["rebuttal", "Rebuttal & withdrawal"], ["disagree", "Disagreement"], ["accept", "Acceptance decisions"], ["withdrawn", "Withdrawn vs active"], ["heatmap", "Critique heatmap"], ["hype", "Hype Trend"]], R: CONF}
   };
   let cur = {d: "conf", t: "overview"};
   const dash = $("dash");
@@ -282,11 +282,140 @@
   function open(d, t) { cur = {d, t: t || "overview"}; render(); dash.classList.add("on"); dash.setAttribute("aria-hidden", "false"); }
   function close() { dash.classList.remove("on"); dash.setAttribute("aria-hidden", "true"); hideTip(); }
   document.addEventListener("click", e => {
-    const b = e.target.closest("[data-dash]"); if (b) { e.preventDefault(); if (!window.EXTRA) return; open(b.dataset.dash); return; }
+    const b = e.target.closest("[data-dash]"); if (b) { e.preventDefault(); if (!window.EXTRA) return; open(b.dataset.dash, b.dataset.dtab); return; }
     if (!dash.classList.contains("on")) return;
     const tb = e.target.closest("[data-dt]"); if (tb) { cur.t = tb.dataset.dt; render(); return; }
     const nd = e.target.closest("td[data-node]"); if (nd) { if (window.ROOTS_SELECT) { close(); window.ROOTS_SELECT(+nd.dataset.node); } return; }
     if (e.target === dash || e.target.closest("[data-dclose]")) close();
   });
   window.addEventListener("keydown", e => { if (dash.classList.contains("on")) { if (e.key === "Escape") { e.preventDefault(); close(); } e.stopPropagation(); } }, true);
+  /* ---------------- Hype Trend tab ---------------- */
+  const HY = () => EX().hype || null;
+  const HS = {lv: null, focus: null, paper: null, q: "", sx: "slope"};
+  const TCOLOR = {rising: GREEN, new: ORANGE, stable: BLUE, declining: RED};
+  const TNAME = {rising: "Rising", new: "New", stable: "Stable", declining: "Declining"};
+  const sp = v => v >= 10 ? v.toFixed(1) : v.toPrecision(2);
+  const pct = s => (s >= 0 ? "+" : "") + ((Math.pow(2, s) - 1) * 100).toFixed(0) + "%";
+  function hyLevel() { const h = HY(); if (!HS.lv) HS.lv = String(h.main_level); return h.levels[HS.lv]; }
+  function spark(sh, color, w = 96, hgt = 28) {
+    const lo = Math.min(...sh), hi = Math.max(...sh), r = (hi - lo) || hi || 1, n = sh.length;
+    const X = i => 4 + i * (w - 8) / (n - 1), Y = v => hgt - 4 - (v - lo) / r * (hgt - 8);
+    return `<svg class="spk" viewBox="0 0 ${w} ${hgt}" width="${w}" height="${hgt}" aria-hidden="true"><polyline fill="none" stroke="${color}" stroke-width="2.2" points="${sh.map((v, i) => X(i) + "," + Y(v)).join(" ")}"/>`
+      + sh.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="${i === n - 1 ? 3.2 : 2.2}" fill="${color}" stroke="#000" stroke-width="${i === n - 1 ? 1 : 0.6}"/>`).join("") + `</svg>`;
+  }
+  function trendPill(t) { return `<span class="tpill" style="--tc:${TCOLOR[t]}">${TNAME[t]}</span>`; }
+  function shareChart(L, k, years) {
+    const sh = L.sh[k], n = L.n[k], c = TCOLOR[L.trend[k]];
+    const W = 560, H = 230, x0 = 58, x1 = W - 16, y0 = 16, y1 = H - 46;
+    const [lo, hi] = nice(Math.min(...sh), Math.max(...sh), 0.18), Y = v => y1 - (v - lo) / (hi - lo) * (y1 - y0), X = i => x0 + (i + 0.5) / years.length * (x1 - x0);
+    let s = axis(x0, x1, y0, y1, lo, hi, 4, null, "ICLR year", "Share of papers (%)", v => v.toFixed(2));
+    years.forEach((y, i) => { s += `<text x="${X(i)}" y="${y1 + 17}" font-size="11.5" text-anchor="middle" fill="var(--muted)">${y}</text>`; });
+    s += `<polyline fill="none" stroke="${c}" stroke-width="2.8" points="${sh.map((v, i) => X(i) + "," + Y(v)).join(" ")}"/>`;
+    sh.forEach((v, i) => { s += `<circle cx="${X(i)}" cy="${Y(v)}" r="6" fill="${c}" stroke="#000" stroke-width="1.4" data-tip="<b>ICLR ${years[i]}</b><br>${v.toFixed(2)}% of papers<br>${n[i].toLocaleString()} papers"/>`
+      + `<text x="${X(i)}" y="${Y(v) - 11}" font-size="10.5" font-weight="700" text-anchor="middle" fill="var(--text)">${n[i].toLocaleString()}</text>`; });
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of papers per year">${s}</svg><div class="sub" style="margin-top:2px">Numbers above the dots = papers in this topic that year (accepted or rejected).</div>`;
+  }
+  function focusCard(h, L, k) {
+    const rz = L.rz[k], y = h.years, t = L.trend[k];
+    const rtxt = rz == null ? "n/a" : `${rz >= 0 ? "+" : ""}${rz.toFixed(2)} SD`;
+    const paper = HS.paper != null && typeof DATA !== "undefined" && DATA ? DATA.label[HS.paper] : "";
+    return `<div class="dcard hyfocus" id="hyfocus" style="--tc:${TCOLOR[t]}">`
+      + (paper ? `<div class="hypaper">Your paper: <b>${esc(paper)}</b></div>` : "")
+      + `<h4>${esc(L.label[k])} ${trendPill(t)}</h4>`
+      + `<div class="hyrow"><div class="hystat"><div class="k">Hype score</div><div class="v" style="color:${TCOLOR[t]}">${pct(L.slope[k])} <small>per year</small></div><div class="s">95% CI ${pct(L.lo[k])} to ${pct(L.hi[k])}</div></div>`
+      + `<div class="hystat"><div class="k">Share of ICLR</div><div class="v">${sp(L.sh[k][0])}% <small>to</small> ${sp(L.sh[k][y.length - 1])}%</div><div class="s">${y[0]} to ${y[y.length - 1]}</div></div>`
+      + `<div class="hystat"><div class="k">ICLR 2027 rating</div><div class="v">${rtxt}</div><div class="s">mean review score vs all ICLR 2027 papers</div></div></div>`
+      + `<div class="hychart">${shareChart(L, k, y)}</div>`
+      + `<div class="hyact"><button type="button" class="rb" data-hyopen="${L.node[k]}">Open this topic on the tree</button></div></div>`;
+  }
+  function hyRows(L, idx) {
+    return `<table class="dt hyt"><tr><th>Topic</th><th>2023 to 2027</th><th class="n">Hype score</th></tr>` + idx.map(k =>
+      `<tr data-hyk="${k}" class="${HS.focus === k ? "on" : ""}"><td class="l">${esc(L.label[k])}<div class="hysub">${trendPill(L.trend[k])} ${L.n[k][4].toLocaleString()} papers in 2027</div></td><td>${spark(L.sh[k], TCOLOR[L.trend[k]])}</td><td class="n" style="color:${TCOLOR[L.trend[k]]};font-weight:800">${pct(L.slope[k])}</td></tr>`).join("") + `</table>`;
+  }
+  function hyScatter(h, L) {
+    const W = 620, H = 380, x0 = 70, x1 = W - 18, y0 = 16, y1 = H - 56;
+    const ks = L.slope.map((_, k) => k).filter(k => L.rz[k] != null && L.size[k] >= 4);
+    const xv = HS.sx === "g" ? L.g : L.slope, xs = ks.map(k => xv[k]), ys = ks.map(k => L.rz[k]);   // x on a log2 scale, labelled in %
+    const [xl, xh] = nice(Math.min(...xs), Math.max(...xs), 0.08), [yl, yh] = nice(Math.min(...ys), Math.max(...ys), 0.1);
+    const X = v => x0 + (v - xl) / (xh - xl) * (x1 - x0), Y = v => y1 - (v - yl) / (yh - yl) * (y1 - y0);
+    let s = axis(x0, x1, y0, y1, yl, yh, 5, null, HS.sx === "g" ? "Growth in share from ICLR 2026 to 2027 (log scale)" : "Hype score: growth in share per year, 2023 to 2027 (log scale)", "ICLR 2027 rating (z)", v => v.toFixed(2));
+    for (let j = 0; j <= 5; j++) { const v = xl + (xh - xl) * j / 5; s += `<text x="${X(v)}" y="${y1 + 17}" font-size="11" text-anchor="middle" fill="var(--muted)">${pct(v)}</text>`; }
+    if (xl < 0 && xh > 0) s += `<line x1="${X(0)}" x2="${X(0)}" y1="${y0}" y2="${y1}" stroke="var(--text)" stroke-dasharray="4 3" stroke-width="1.2"/>`;
+    if (yl < 0 && yh > 0) s += `<line x1="${x0}" x2="${x1}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--text)" stroke-dasharray="4 3" stroke-width="1.2"/>`;
+    const mx = xs.reduce((a, b) => a + b, 0) / xs.length, my = ys.reduce((a, b) => a + b, 0) / ys.length;
+    const b = xs.reduce((a, v, i) => a + (v - mx) * (ys[i] - my), 0) / xs.reduce((a, v) => a + (v - mx) ** 2, 0);
+    s += `<line x1="${X(xl)}" x2="${X(xh)}" y1="${Y(my + b * (xl - mx))}" y2="${Y(my + b * (xh - mx))}" stroke="${PURPLE}" stroke-width="2.4"/>`;
+    ks.forEach((k, j) => { const on = HS.focus === k;
+      s += `<circle cx="${X(xs[j])}" cy="${Y(ys[j])}" r="${on ? 8 : 5}" fill="${TCOLOR[L.trend[k]]}" stroke="#000" stroke-width="${on ? 2.2 : 1.1}" data-hyk="${k}" style="cursor:pointer" data-tip="<b>${esc(L.label[k])}</b><br>hype score <b>${pct(L.slope[k])}</b> per year<br>2026 to 2027 <b>${pct(L.g[k])}</b><br>2027 rating z <b>${ys[j].toFixed(2)}</b><br>${TNAME[L.trend[k]]}"/>`; });
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Hype score against rating">${s}</svg>`
+      + `<div class="dleg">${Object.keys(TCOLOR).map(t => `<span><i style="background:${TCOLOR[t]}"></i>${TNAME[t]}</span>`).join("")}<span><i style="background:${PURPLE};height:3px;border-radius:0"></i>straight-line fit</span></div>`;
+  }
+  CONF.hype = function () {
+    const h = HY();
+    if (!h) return `<div class="note bad">The Hype Trend data is not in this build.</div>`;
+    const L = hyLevel(), y = h.years, K = L.slope.length, pen = h.penalty[String(h.main_level)] || {};
+    if (HS.focus != null && HS.focus >= K) HS.focus = null;
+    const ord = L.slope.map((_, k) => k).filter(k => L.n[k][4] >= 10 || L.size[k] >= 20);
+    const up = ord.slice().sort((a, b) => L.slope[b] - L.slope[a]).slice(0, 10), dn = ord.slice().sort((a, b) => L.slope[a] - L.slope[b]).slice(0, 10);
+    const cnt = t => L.trend.filter(x => x === t).length;
+    const lvBtn = (l, name) => `<button type="button" data-hylv="${l}" class="${HS.lv === String(l) ? "on" : ""}">${name} <span>${h.levels[String(l)].node.length}</span></button>`;
+    let s = `<p class="dlead">Which ICLR topics are growing and which are fading? We placed every accepted or rejected paper of <b>ICLR 2023 to 2026</b> on the ICLR 2027 ROOTS tree (no new topics) and followed each topic's share of the conference over five years. <b>Hype score</b> = how fast a topic's share grows per year. Type a topic or your paper title to see its trend.</p>`;
+    s += `<div class="hybar"><div class="hyseg">${lvBtn(10, "Broad areas")}${lvBtn(8, "Sub-fields")}${lvBtn(6, "Fine topics")}</div>`
+      + `<div class="hysearch"><input id="hyq" type="search" placeholder="Search a topic or your paper title" value="${esc(HS.q)}" autocomplete="off"><div id="hyhits"></div></div></div>`;
+    if (HS.missing) s += `<div class="note bad" style="margin-bottom:14px">The paper id ${esc(HS.missing)} is not one of the ICLR 2027 papers in ROOTS. Search for its title instead.</div>`;
+    if (HS.focus != null) s += focusCard(h, L, HS.focus);
+    const sig = (lo, hi) => (lo > 0 || hi < 0) ? "clear" : "not clear";
+    s += `<div class="kpis hykpis">`
+      + kpi("Hype penalty, last year", sg(pen.rho_growth26_27_vs_rating || 0, 2), `growth 2026 to 2027 vs 2027 rating, ${pen.topics || 0} sub-fields. 95% CI ${fx(pen.ci_g_lo, 2)} to ${fx(pen.ci_g_hi, 2)}`, PURPLE)
+      + kpi("Hype penalty, 5 years", sg(pen.rho_slope_vs_rating || 0, 2), `hype score vs 2027 rating. 95% CI ${fx(pen.ci_lo, 2)} to ${fx(pen.ci_hi, 2)} (${sig(pen.ci_lo, pen.ci_hi)})`, BLUE)
+      + kpi("Noise baseline", `${fx(pen.noise_g_yearshuffle_lo, 2)} to ${fx(pen.noise_g_yearshuffle_hi, 2)}`, "rho when the years of the papers are shuffled (95% range)", BROWN)
+      + kpi("Rising / declining", `${cnt("rising") + cnt("new")} / ${cnt("declining")}`, `of ${K} topics at this level (${cnt("new")} new)`, GREEN) + `</div>`;
+    s += `<div class="dgrid">` + card("Growing the fastest", "Topics whose share of ICLR grew the most per year, 2023 to 2027. Tap a row for its full trend.", hyRows(L, up))
+      + card("Declining the fastest", "Topics whose share of ICLR shrank the most per year.", hyRows(L, dn)) + `</div>`;
+    const rr = HS.sx === "g" ? pen.rho_growth26_27_vs_rating : pen.rho_slope_vs_rating;
+    s += `<div class="dgrid one" style="margin-top:14px">` + card(`Hype penalty: do faster-growing topics get lower ratings? (rho = ${sg(rr || 0, 2)} for the ${pen.topics || 0} sub-fields)`,
+      `Each dot is a topic at the chosen level. Right = growing faster. Up = higher mean review score at ICLR 2027 (z-scored within the year). Tap a dot to see its trend.`
+      + `<div class="hyseg hysx"><button type="button" data-hysx="g" class="${HS.sx === "g" ? "on" : ""}">Growth last year</button><button type="button" data-hysx="slope" class="${HS.sx === "slope" ? "on" : ""}">5-year hype score</button></div>`, hyScatter(h, L)) + `</div>`;
+    const w = (h.within || []).find(r => r.level === h.main_level) || {};
+    s += `<p class="note" style="margin-top:14px">How it works: each earlier paper goes to the level-1 topic with the highest score 0.5 &times; similarity to the topic sentence + 0.5 &times; similarity to the topic's own 2027 papers (all-mpnet-base-v2), then counts for every topic above it, the same rule as ROOTS-Shift for NeurIPS. Labels: <b>rising</b> or <b>declining</b> when the 95% bootstrap interval of the slope is above or below zero, <b>new</b> when the topic was under a quarter of its 2027 share in 2023-24. Ratings are z-scored within each year. Inside one sub-field over the years, its share and its mean rating do not move together (median rho ${fx(w.median_rho, 2)}, noise ${fx(w.noise_lo, 2)} to ${fx(w.noise_hi, 2)}), so the penalty is a difference between topics, not a change inside a topic.</p>`;
+    return s;
+  };
+  function hySearch(v) {
+    const box = document.getElementById("hyhits"); if (!box) return; HS.q = v; v = v.trim().toLowerCase();
+    if (v.length < 2) { box.innerHTML = ""; box.style.display = "none"; return; }
+    const h = HY(), L = hyLevel(), out = [];
+    L.label.forEach((n, k) => { if (out.length < 6 && n.toLowerCase().includes(v)) out.push(`<div class="hyhit" data-hyk="${k}"><span class="kind topic">Topic</span>${esc(n)}</div>`); });
+    if (typeof DATA !== "undefined" && DATA) {
+      if (!HS.low) HS.low = h.paper_topic.map((_, i) => DATA.label[i].toLowerCase());
+      let m = 0; for (let i = 0; i < HS.low.length && m < 8; i++) if (HS.low[i].includes(v)) { m++; out.push(`<div class="hyhit" data-hyp="${i}"><span class="kind paper">Paper</span>${esc(DATA.label[i])}</div>`); }
+    }
+    box.innerHTML = out.length ? out.join("") : `<div class="hyhit none">No topic or paper matches</div>`; box.style.display = "block";
+  }
+  function paperCol(i) { const h = HY(), c6 = h.paper_topic[i]; return HS.lv === "6" ? c6 : h.up[HS.lv][c6]; }
+  function hyFocus(k, paper) { HS.focus = k; HS.paper = paper == null ? null : paper; render(); const f = document.getElementById("hyfocus"); if (f) f.scrollIntoView({block: "start"}); }
+  document.addEventListener("click", e => {
+    if (!dash.classList.contains("on") || cur.t !== "hype") return;
+    const sx = e.target.closest("[data-hysx]"); if (sx) { HS.sx = sx.dataset.hysx; render(); const c = document.querySelector(".hysx"); if (c) c.scrollIntoView({block: "center"}); return; }
+    const lb = e.target.closest("[data-hylv]"); if (lb) { const old = HS.lv, k = HS.focus, pp = HS.paper; HS.lv = lb.dataset.hylv;
+      if (pp != null) HS.focus = paperCol(pp); else if (k != null) { HS.focus = null; } render(); return; }
+    const pk = e.target.closest("[data-hyp]"); if (pk) { const i = +pk.dataset.hyp; hyFocus(paperCol(i), i); return; }
+    const tk = e.target.closest("[data-hyk]"); if (tk) { hyFocus(+tk.dataset.hyk, null); return; }
+    const op = e.target.closest("[data-hyopen]"); if (op) { if (window.ROOTS_SELECT) { close(); window.ROOTS_SELECT(+op.dataset.hyopen); } return; }
+  });
+  document.addEventListener("input", e => { if (e.target && e.target.id === "hyq") hySearch(e.target.value); });
+  document.addEventListener("keydown", e => { if (e.target && e.target.id === "hyq" && e.key === "Enter") { const f = document.querySelector("#hyhits .hyhit[data-hyk],#hyhits .hyhit[data-hyp]"); if (f) f.click(); } });
+  /* deep link: ?paper=<openreview id> opens the Hype Trend tab on that paper's topic; ?hype or #hype opens the tab */
+  (function () {
+    const u = new URLSearchParams(location.search), pid = (u.get("paper") || "").trim();
+    if (!pid && !u.has("hype") && location.hash !== "#hype") return;
+    let n = 0; const t = setInterval(() => {
+      if (window.EXTRA && window.EXTRA.hype && window.CMP && typeof DATA !== "undefined" && DATA) {
+        clearInterval(t); HS.lv = String(HY().main_level);
+        const i = pid ? (window.CMP.ids || []).indexOf(pid) : -1;
+        if (i >= 0) { HS.focus = paperCol(i); HS.paper = i; }
+        HS.missing = pid && i < 0 ? pid : null;
+        open("conf", "hype"); const tb = document.querySelector("#dtabs .on"); if (tb) tb.scrollIntoView({inline: "center", block: "nearest"});
+      } else if (++n > 600) clearInterval(t);
+    }, 100);
+  })();
 })();
