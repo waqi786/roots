@@ -340,6 +340,14 @@ rep("    DATA = JSON.parse(txt); window.CMP = DATA.cmp || {}; delete DATA.cmp;",
       window.EXTRA = JSON.parse(await new Response(er.stream().pipeThrough(new DecompressionStream("gzip"))).text());
       document.getElementById("extra-data").textContent = "";
     } catch (e) { window.EXTRA = null; }""")
+rep("""function renderDetails(i) {
+  const path = []; for (let v = par[i]; v >= 0; v = par[v]) path.unshift(v);
+  let h = "";""", """function renderDetails(i) {
+  const path = []; for (let v = par[i]; v >= 0; v = par[v]) path.unshift(v);
+  let h = window.ROOTS_TREND ? window.ROOTS_TREND(i, isPaper(i) ? par[i] : i) : "";""")
+rep("""    + (!p ? `<div class="plinks"><button type="button" class="pbtn" data-t="det" data-scroll="papers">Papers in this topic (${D.np[i]}) &#8595;</button></div>` : "")""",
+    """    + `<div class="plinks">${!p ? `<button type="button" class="pbtn" data-t="det" data-scroll="papers">Papers in this topic (${D.np[i]}) &#8595;</button>` : ""}${window.ROOTS_TREND ? `<button type="button" class="pbtn" data-t="det" data-scroll="trend">${p ? "Topic trend 2023-2027" : "Five-year trend"} &#8595;</button>` : ""}</div>`""")
+rep("""if (b.dataset.scroll) { const el = $("papersList"),""", """if (b.dataset.scroll) { const el = $(b.dataset.scroll === "trend" ? "trendSec" : "papersList"),""")
 rep("/* ======================= search ======================= */", "window.ROOTS_SELECT = id => { select(+id, {frame: true}); };\n/* ======================= search ======================= */")
 
 HYCSS = r'''
@@ -376,6 +384,13 @@ table.dt.hyt{min-width:0;width:100%}
 .hyact{margin-top:8px}
 .hychart{max-width:640px}
 .hyseg.hysx{display:flex;width:fit-content;margin:8px 0 2px}
+.trendbox{margin:4px 0 6px}
+.tchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 6px}
+.tchip{font-size:12px;color:var(--muted);border:1px solid var(--line2);border-radius:99px;padding:2px 10px}
+.slegs{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px}
+.sleg{display:inline-flex;align-items:center;gap:6px;cursor:pointer;line-height:1.3}
+.sleg:hover{text-decoration:underline}
+.sleg svg{flex:none;width:14px!important;height:14px!important;display:inline-block}
 table.dt.hyt th{position:static}
 .hykpis{margin-top:2px}
 @media (max-width:640px){ .hykpis{grid-template-columns:1fr 1fr} .hykpis .kpi{padding:9px 10px} .hykpis .kpi .v{font-size:17px} .hyseg{width:100%} .hyseg button{flex:1;padding:7px 4px;font-size:12px} .spk{width:66px} .hyt th,.hyt td{padding:6px 5px} .hystat .v{font-size:17px} }

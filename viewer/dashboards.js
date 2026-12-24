@@ -291,7 +291,7 @@
   window.addEventListener("keydown", e => { if (dash.classList.contains("on")) { if (e.key === "Escape") { e.preventDefault(); close(); } e.stopPropagation(); } }, true);
   /* ---------------- Hype Trend tab ---------------- */
   const HY = () => EX().hype || null;
-  const HS = {lv: null, focus: null, paper: null, q: "", sx: "slope"};
+  const HS = {lv: null, focus: null, paper: null, q: "", sx: "slope", sk: "12"};
   const TCOLOR = {rising: GREEN, new: ORANGE, stable: BLUE, declining: RED};
   const TNAME = {rising: "Rising", new: "New", stable: "Stable", declining: "Declining"};
   const sp = v => v >= 10 ? v.toFixed(1) : v.toPrecision(2);
@@ -350,6 +350,68 @@
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Hype score against rating">${s}</svg>`
       + `<div class="dleg">${Object.keys(TCOLOR).map(t => `<span><i style="background:${TCOLOR[t]}"></i>${TNAME[t]}</span>`).join("")}<span><i style="background:${PURPLE};height:3px;border-radius:0"></i>straight-line fit</span></div>`;
   }
+  /* ---------------- trend curve for a selected topic (topic panel of the tree) ---------------- */
+  const YC = [PURPLE, BROWN, ORANGE, GREEN, BLUE], FCC = RED;
+  const TRC = ["", "rising", "new", "stable", "declining"];
+  window.ROOTS_TREND = function (i, v) {
+    const h = HY(); if (!h || !h.nodes) return "";
+    const Nd = h.nodes, isP = i !== v;
+    const PAR = typeof DATA !== "undefined" && DATA ? DATA.par : null;
+    if (isP && PAR) while (Nd.n[4][v - Nd.offset] < 50 && PAR[v] >= 0) v = PAR[v];   // a paper: use its smallest topic with 50+ papers
+    const k = v - Nd.offset; if (k < 0 || k >= Nd.tr.length) return "";
+    const ys = h.years, cnt = ys.map((_, j) => Nd.n[j][k]), sh = cnt.map((c, j) => 100 * c / Nd.totals[j]), f = Nd.fc[k];
+    if (cnt.every(c => c === 0)) return "";
+    const t = TRC[Nd.tr[k]] || "", col = t ? TCOLOR[t] : BLUE;
+    const w = 350, hh = 214, L = 46, R = 22, Tp = 14, B = 46, n = ys.length;
+    const mx = Math.max(...sh, f || 0) * 1.2 || 1, X = j => L + (w - L - R) * j / n, Y = x => Tp + (hh - Tp - B) * (1 - x / mx);
+    const st = mx / 4, dg = st < 0.1 ? 3 : st < 1 ? 2 : 1;
+    let g = `<svg viewBox="0 0 ${w} ${hh}" style="width:100%;max-width:440px;display:block" role="img" aria-label="Share of ICLR papers per year">`;
+    for (let q = 0; q <= 4; q++) { const tv = st * q; g += `<line x1="${L}" x2="${w - R}" y1="${Y(tv)}" y2="${Y(tv)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 6}" y="${Y(tv) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${tv.toFixed(dg)}</text>`; }
+    g += `<path d="M${L},${Tp} V${hh - B} H${w - R}" fill="none" stroke="var(--text)" stroke-width="1.6"/>`;
+    g += `<polygon fill="${col}" fill-opacity=".14" points="${X(0)},${hh - B} ${sh.map((x, j) => X(j) + "," + Y(x)).join(" ")} ${X(n - 1)},${hh - B}"/>`;
+    g += `<polyline fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" points="${sh.map((x, j) => X(j) + "," + Y(x)).join(" ")}"/>`;
+    if (f != null) g += `<line x1="${X(n - 1)}" y1="${Y(sh[n - 1])}" x2="${X(n)}" y2="${Y(f)}" stroke="${FCC}" stroke-width="2.6" stroke-dasharray="5 4"/><circle cx="${X(n)}" cy="${Y(f)}" r="6" fill="${FCC}" stroke="#000" stroke-width="1.3"><title>rough guess for ICLR ${ys[n - 1] + 1}: ${f.toFixed(2)}%</title></circle>`;
+    sh.forEach((x, j) => { g += `<circle cx="${X(j)}" cy="${Y(x)}" r="6" fill="${YC[j]}" stroke="#000" stroke-width="1.3"><title>ICLR ${ys[j]}: ${x.toFixed(2)}% (${cnt[j]} papers)</title></circle>`; });
+    [...ys, (ys[n - 1] + 1) + "*"].forEach((y, j) => { g += `<text x="${X(j)}" y="${hh - B + 18}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${j < n ? YC[j] : FCC}">${y}</text><text x="${X(j)}" y="${hh - B + 34}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${j < n ? "n=" + cnt[j].toLocaleString() : (f != null ? f.toFixed(2) + "%" : "")}</text>`; });
+    g += `<text transform="translate(13,${(hh - B + Tp) / 2}) rotate(-90)" text-anchor="middle" font-size="11" font-weight="600" fill="var(--muted)">% of the year's papers</text></svg>`;
+    const sl = Nd.sl[k];
+    const chips = (t ? `<span class="tpill" style="--tc:${col}">${TNAME[t]}</span>` : "") + (sl != null ? ` <span class="tchip">hype score <b style="color:${col}">${pct(sl)}</b> per year</span>` : "");
+    const few = cnt[n - 1] < 20 ? `<div class="pt-hint" style="color:var(--down)">Few papers here, so this curve is noisy. A topic higher up the path gives a steadier trend.</div>` : "";
+    return `<div class="sec n" id="trendSec">Five years at ICLR${isP ? " (this paper's topic)" : ""}</div><div class="trendbox">${isP ? `<div class="pt-hint" style="margin-bottom:6px">Topic: <b class="crumb" data-i="${v}" style="cursor:pointer;text-decoration:underline">${esc(DATA.label[v].split(":")[0])}</b></div>` : ""}${chips ? `<div class="tchips">${chips}</div>` : ""}${g}${few}`
+      + `<div class="pt-hint" style="margin-top:4px">Share of each year's accepted or rejected ICLR papers that fall in this ${isP ? "paper's topic" : "topic"}. n = papers placed here that year (ICLR 2023 to 2026 placed on this tree, same rule as ROOTS-Shift). Red point = rough damped-trend guess for ${ys[n - 1] + 1}.</div></div>`;
+  };
+
+  /* ---------------- stacked area: where ICLR papers went ---------------- */
+  const SPAL = [RED, ORANGE, BLUE, GREEN, PURPLE, BROWN];
+  function fillOf(j) { const st = Math.floor(j / SPAL.length) % 4; return st === 0 ? SPAL[j % SPAL.length] : `url(#hs${j})`; }
+  function patDefs(m) {
+    let d = "";
+    for (let j = SPAL.length; j < m; j++) { const c = SPAL[j % SPAL.length], st = Math.floor(j / SPAL.length) % 4;
+      const mark = st === 1 ? `<path d="M-2,2 l4,-4 M0,8 l8,-8 M6,10 l4,-4" stroke="#000" stroke-width="1.3"/>` : st === 2 ? `<path d="M-2,6 l4,4 M0,0 l8,8 M6,-2 l4,4" stroke="#000" stroke-width="1.3"/>` : `<circle cx="4" cy="4" r="1.5" fill="#000"/>`;
+      d += `<pattern id="hs${j}" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="${c}"/>${mark}</pattern>`; }
+    return `<defs>${d}</defs>`;
+  }
+  function stackArea(h) {
+    const S2 = h.stack && h.stack[HS.sk]; if (!S2) return "";
+    const ys = h.years, n = ys.length, m = S2.label.length;
+    const ordr = S2.label.map((_, j) => j).sort((a, b) => S2.sh[b][n - 1] - S2.sh[a][n - 1]);
+    const sm = innerWidth < 640, W = sm ? 400 : 760, H = sm ? 300 : 360, x0 = sm ? 40 : 52, x1 = W - (sm ? 24 : 20), y0 = 14, y1 = H - 40, X = j => x0 + (x1 - x0) * j / (n - 1), Y = v => y1 - v / 100 * (y1 - y0);
+    const tot = ys.map((_, j) => ordr.reduce((s, q) => s + S2.sh[q][j], 0));
+    let s = patDefs(m), base = ys.map(() => 0), labels = "";
+    ordr.forEach((q, r) => {
+      const lo = base.slice(), hi = base.map((b, j) => b + 100 * S2.sh[q][j] / tot[j]); base = hi;
+      const pts = hi.map((v, j) => X(j) + "," + Y(v)).concat(lo.map((v, j) => X(j) + "," + Y(v)).reverse()).join(" ");
+      const tip = `<b>${esc(S2.label[q])}</b><br>` + ys.map((y, j) => `${y}: <b>${(100 * S2.sh[q][j] / tot[j]).toFixed(1)}%</b>`).join("<br>") + `<br>${TNAME[S2.trend[q]]} &middot; tap to open on the tree`;
+      s += `<polygon points="${pts}" fill="${fillOf(r)}" stroke="#000" stroke-width="1" data-hyopen="${S2.node[q]}" data-tip="${tip}" style="cursor:pointer"/>`;
+      ys.forEach((y, j) => { const th = hi[j] - lo[j]; if (th >= (m <= 5 ? 5 : sm ? 9 : 6.5)) { const xx = j === 0 ? X(j) + 18 : j === n - 1 ? X(j) - 18 : X(j);
+        labels += `<text x="${xx}" y="${Y((hi[j] + lo[j]) / 2) + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" stroke="#000" stroke-width="2.4" paint-order="stroke" pointer-events="none">${th.toFixed(0)}%</text>`; } });
+    });
+    for (let q = 0; q <= 4; q++) { const v = 25 * q; s += `<text x="${x0 - 7}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}%</text>`; }
+    ys.forEach((y, j) => { s += `<text x="${X(j)}" y="${y1 + 20}" text-anchor="middle" font-size="12" font-weight="700" fill="${YC[j]}">${y}</text>`; });
+    s += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="none" stroke="#000" stroke-width="1.6"/>`;
+    const leg = ordr.map((q, r) => `<span class="sleg" data-hyopen="${S2.node[q]}" title="Open on the tree"><svg width="14" height="14"><rect x=".5" y=".5" width="13" height="13" rx="2" fill="${fillOf(r)}" stroke="#000"/></svg>${esc(S2.label[q])} <span class="tpill" style="--tc:${TCOLOR[S2.trend[q]]}">${TNAME[S2.trend[q]]}</span></span>`).join("");
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Stacked area of topic shares per year">${s}${labels}</svg><div class="slegs">${leg}</div>`;
+  }
   CONF.hype = function () {
     const h = HY();
     if (!h) return `<div class="note bad">The Hype Trend data is not in this build.</div>`;
@@ -372,6 +434,9 @@
       + kpi("Rising / declining", `${cnt("rising") + cnt("new")} / ${cnt("declining")}`, `of ${K} topics at this level (${cnt("new")} new)`, GREEN) + `</div>`;
     s += `<div class="dgrid">` + card("Growing the fastest", "Topics whose share of ICLR grew the most per year, 2023 to 2027. Tap a row for its full trend.", hyRows(L, up))
       + card("Declining the fastest", "Topics whose share of ICLR shrank the most per year.", hyRows(L, dn)) + `</div>`;
+    if (h.stack) s += `<div class="dgrid one" style="margin-top:14px">` + card("Where ICLR papers went, 2023 to 2027",
+      "Share of each year's accepted or rejected ICLR papers in the top groups of the tree, stacked to 100%. Tap an area or a name to open it on the tree.",
+      `<div class="hyseg hysx">${[["13", "5 groups"], ["12", "10 groups"], ["11", "20 groups"]].map(([l, nm]) => `<button type="button" data-hysk="${l}" class="${HS.sk === l ? "on" : ""}">${nm}</button>`).join("")}</div>` + stackArea(h)) + `</div>`;
     const rr = HS.sx === "g" ? pen.rho_growth26_27_vs_rating : pen.rho_slope_vs_rating;
     s += `<div class="dgrid one" style="margin-top:14px">` + card(`Hype penalty: do faster-growing topics get lower ratings? (rho = ${sg(rr || 0, 2)} for the ${pen.topics || 0} sub-fields)`,
       `Each dot is a topic at the chosen level. Right = growing faster. Up = higher mean review score at ICLR 2027 (z-scored within the year). Tap a dot to see its trend.`
@@ -395,6 +460,7 @@
   function hyFocus(k, paper) { HS.focus = k; HS.paper = paper == null ? null : paper; render(); const f = document.getElementById("hyfocus"); if (f) f.scrollIntoView({block: "start"}); }
   document.addEventListener("click", e => {
     if (!dash.classList.contains("on") || cur.t !== "hype") return;
+    const sk = e.target.closest("[data-hysk]"); if (sk) { HS.sk = sk.dataset.hysk; render(); const c = document.querySelector("[data-hysk].on"); if (c) c.scrollIntoView({block: "center"}); return; }
     const sx = e.target.closest("[data-hysx]"); if (sx) { HS.sx = sx.dataset.hysx; render(); const c = document.querySelector(".hysx"); if (c) c.scrollIntoView({block: "center"}); return; }
     const lb = e.target.closest("[data-hylv]"); if (lb) { const old = HS.lv, k = HS.focus, pp = HS.paper; HS.lv = lb.dataset.hylv;
       if (pp != null) HS.focus = paperCol(pp); else if (k != null) { HS.focus = null; } render(); return; }

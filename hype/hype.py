@@ -301,6 +301,51 @@ view["up"] = {str(l): [TCOL[l][int(anc_at(int(n), l))] for n in TOPICS[L6]] for 
 json.dump(view, open(f"{OUT}/hype_view.json", "w"), separators=(",", ":"))
 print("saved", f"{OUT}/hype_view.json", os.path.getsize(f"{OUT}/hype_view.json") // 1024, "KB")
 
+# ---------------------------------------------------------------- every topic node: papers per year, label, forecast
+# (for the trend curve in the topic panel of the tree)
+NN = len(lev); cnt = np.zeros((NN, len(YEARS)), np.int64)
+for j, y in enumerate(YEARS):
+    np.add.at(cnt[:, j], L1[A[y]], 1)
+order = np.argsort(lev[N:], kind="stable") + N                     # children before parents
+for v in order:
+    if par[v] >= 0 and lev[v] < lev[par[v]]:
+        cnt[par[v]] += cnt[v]
+tot = np.array([len(A[y]) for y in YEARS], float)
+shr = (cnt + 0.5) / (tot + 0.5)                                    # smoothed share, only used for the log trend
+lab_of, slope_of_node = {}, {}
+for l, t in TR.items():
+    for nid, lb, sl in zip(t.node_id, t.trend, t.slope):
+        lab_of[int(nid)] = lb; slope_of_node[int(nid)] = sl
+
+
+def damped(sh3):
+    """ROOTS-Shift damped trend: last log share plus half of the 3-year log slope."""
+    yy = np.log(sh3); b = np.polyfit(np.arange(3), yy, 1)[0]
+    return float(np.exp(yy[-1] + 0.5 * b))
+
+
+fc = np.array([damped(shr[v, -3:]) if cnt[v, -1] > 0 else np.nan for v in range(N, NN)])
+# backtest on the sub-fields: forecast 2027 from 2023-2026 and compare with the real 2027 share
+sub = [int(v) for v in TOPICS[MAIN_LEVEL]]
+true27 = cnt[sub, -1] / tot[-1]
+bt = dict(damped=float(np.mean(np.abs(np.array([damped(shr[v, -4:-1]) for v in sub]) - true27)) * 100),
+          naive=float(np.mean(np.abs(cnt[sub, -2] / tot[-2] - true27)) * 100))
+print("forecast backtest on 2027, mean abs error in % points:", bt)
+CODE = {"rising": 1, "new": 2, "stable": 3, "declining": 4}
+view["nodes"] = dict(offset=int(N), totals=tot.astype(int).tolist(),
+                     n=[cnt[N:, j].astype(int).tolist() for j in range(len(YEARS))],
+                     tr=[CODE.get(lab_of.get(v, ""), 0) for v in range(N, NN)],
+                     sl=[None if v not in slope_of_node else round(float(slope_of_node[v]), 3) for v in range(N, NN)],
+                     fc=[None if not np.isfinite(x) else round(float(x) * 100, 3) for x in fc], backtest=bt)
+# stacked area: the 5, 10 and 20 top groups
+view["stack"] = {}
+for l in (13, 12, 11):
+    t = TR[l]
+    view["stack"][str(l)] = dict(node=t.node_id.astype(int).tolist(), label=t.label.tolist(), trend=t.trend.tolist(),
+                                 sh=np.round(np.stack([t[f"n_{y}"] / len(A[y]) for y in YEARS], 1) * 100, 3).tolist())
+json.dump(view, open(f"{OUT}/hype_view.json", "w"), separators=(",", ":"))
+print("saved", f"{OUT}/hype_view.json", os.path.getsize(f"{OUT}/hype_view.json") // 1024, "KB")
+
 # ---------------------------------------------------------------- release files (results/hype/)
 import shutil
 for f in ("hype_view.json", "hype_penalty_subfield.csv", "hype_penalty_within_topic.csv", "early_rating_vs_later_growth.csv",

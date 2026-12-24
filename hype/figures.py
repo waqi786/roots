@@ -70,3 +70,29 @@ for ax, part, title, col in ((axs[0], up, "Growing the fastest", COL["green"]), 
 fig.tight_layout()
 save(fig, "fig_hype_top_topics")
 print("figures saved in", FIG)
+
+# 3. stacked area: share of each year's papers in the 5 and 10 top groups (levels 13 and 12)
+import json as _json
+V = _json.load(open(f"{REL}/hype_view.json"))
+pal = [COL[c] for c in ("red", "orange", "blue", "green", "purple", "brown")]
+fig, axs = plt.subplots(1, 2, figsize=(14.5, 6.4))
+for ax, l, title in ((axs[0], "13", "Level 13: 5 top groups"), (axs[1], "12", "Level 12: 10 top groups")):
+    S2 = V["stack"][l]; yrs = V["years"]; sh = np.array(S2["sh"]); sh = sh / sh.sum(0, keepdims=True) * 100
+    o = np.argsort(-sh[:, -1]); base = np.zeros(len(yrs))
+    for r, q in enumerate(o):
+        top = base + sh[q]
+        ax.fill_between(yrs, base, top, facecolor=pal[r % 6], edgecolor="black", linewidth=1.0,
+                        hatch=None if r < 6 else "///", label=f"{S2['label'][q][:46]} ({S2['trend'][q]})")
+        for j, yy in enumerate(yrs):
+            if sh[q, j] >= 6:
+                xx = yy + (0.18 if j == 0 else -0.18 if j == len(yrs) - 1 else 0)
+                ax.text(xx, (base[j] + top[j]) / 2, f"{sh[q, j]:.0f}%", ha="center", va="center", fontsize=8.5, fontweight="bold", color="white",
+                        path_effects=[__import__("matplotlib.patheffects", fromlist=["withStroke"]).withStroke(linewidth=2.2, foreground="black")])
+        base = top
+    ax.set_xlim(yrs[0], yrs[-1]); ax.set_ylim(0, 100); ax.set_xticks(yrs); ax.set_yticks(range(0, 101, 25))
+    ax.set_xlabel("ICLR year", labelpad=6); ax.set_ylabel("% of that year's papers", labelpad=6); ax.set_title(title)
+    ax.legend(fontsize=7.6, frameon=True, edgecolor="black", loc="upper left", bbox_to_anchor=(0, -0.13), ncol=2 if l == "12" else 1)
+fig.suptitle("Where ICLR papers went, 2023 to 2027 (accepted or rejected papers placed on the ICLR 2027 ROOTS tree)", fontweight="bold", y=1.0)
+fig.tight_layout()
+save(fig, "fig_hype_stacked_area")
+print("stacked area saved")
