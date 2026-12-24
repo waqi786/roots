@@ -679,7 +679,7 @@ table.dt.hyt{min-width:0;width:100%}
 .trendbox{margin:4px 0 6px}
 .tchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 6px}
 .tchip{font-size:12px;color:var(--muted);border:1px solid var(--line2);border-radius:99px;padding:2px 10px}
-.slegs{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px}
+.frail{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 10px}.fstop{border:1.5px solid #000;border-radius:999px;padding:3px 10px;font:600 12px inherit;background:var(--panel,#fff);color:inherit;cursor:pointer}.fstop.on{background:#2f6fdf;color:#fff}.fsep{opacity:.6}.fctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.flab{font-size:12px;opacity:.75}.fctl .hyseg{margin:0}.slegs{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px}
 .sleg{display:inline-flex;align-items:center;gap:6px;cursor:pointer;line-height:1.3}
 .sleg:hover{text-decoration:underline}
 .sleg svg{flex:none;width:14px!important;height:14px!important;display:inline-block}
@@ -1623,6 +1623,7 @@ function renderSuggestions(i) {
 function renderDetails(i) {
   const path = []; for (let v = par[i]; v >= 0; v = par[v]) path.unshift(v);
   let h = window.ROOTS_TREND ? window.ROOTS_TREND(i, isPaper(i) ? par[i] : i) : "";
+  if (!isPaper(i) && window.ROOTS_SUBFLOW) h += window.ROOTS_SUBFLOW(i);
   if (path.length) {
     const lv = v => maxDepth - depth[v];
     const step = (v, n, kind) => `<div class="pt-step ${kind}"><div class="pt-rail"><span class="pt-dot">${kind === "here" ? "&#9733;" : n}</span></div>`
@@ -2262,7 +2263,7 @@ window.TopicCompass = { select: (id, o) => select(idIndex.get(String(id)), o || 
   window.addEventListener("keydown", e => { if (dash.classList.contains("on")) { if (e.key === "Escape") { e.preventDefault(); close(); } e.stopPropagation(); } }, true);
   /* ---------------- Hype Trend tab ---------------- */
   const HY = () => EX().hype || null;
-  const HS = {lv: null, focus: null, paper: null, q: "", sx: "slope", sk: "12"};
+  const HS = {lv: null, focus: null, paper: null, q: "", sx: "slope"};
   const TCOLOR = {rising: GREEN, new: ORANGE, stable: BLUE, declining: RED};
   const TNAME = {rising: "Rising", new: "New", stable: "Stable", declining: "Declining"};
   const sp = v => v >= 10 ? v.toFixed(1) : v.toPrecision(2);
@@ -2362,27 +2363,83 @@ window.TopicCompass = { select: (id, o) => select(idIndex.get(String(id)), o || 
       d += `<pattern id="hs${j}" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="${c}"/>${mark}</pattern>`; }
     return `<defs>${d}</defs>`;
   }
-  function stackArea(h) {
-    const S2 = h.stack && h.stack[HS.sk]; if (!S2) return "";
-    const ys = h.years, n = ys.length, m = S2.label.length;
-    const ordr = S2.label.map((_, j) => j).sort((a, b) => S2.sh[b][n - 1] - S2.sh[a][n - 1]);
-    const sm = innerWidth < 640, W = sm ? 400 : 760, H = sm ? 300 : 360, x0 = sm ? 40 : 52, x1 = W - (sm ? 24 : 20), y0 = 14, y1 = H - 40, X = j => x0 + (x1 - x0) * j / (n - 1), Y = v => y1 - v / 100 * (y1 - y0);
-    const tot = ys.map((_, j) => ordr.reduce((s, q) => s + S2.sh[q][j], 0));
-    let s = patDefs(m), base = ys.map(() => 0), labels = "";
-    ordr.forEach((q, r) => {
-      const lo = base.slice(), hi = base.map((b, j) => b + 100 * S2.sh[q][j] / tot[j]); base = hi;
-      const pts = hi.map((v, j) => X(j) + "," + Y(v)).concat(lo.map((v, j) => X(j) + "," + Y(v)).reverse()).join(" ");
-      const tip = `<b>${esc(S2.label[q])}</b><br>` + ys.map((y, j) => `${y}: <b>${(100 * S2.sh[q][j] / tot[j]).toFixed(1)}%</b>`).join("<br>") + `<br>${TNAME[S2.trend[q]]} &middot; tap to open on the tree`;
-      s += `<polygon points="${pts}" fill="${fillOf(r)}" stroke="#000" stroke-width="1" data-hyopen="${S2.node[q]}" data-tip="${tip}" style="cursor:pointer"/>`;
-      ys.forEach((y, j) => { const th = hi[j] - lo[j]; if (th >= (m <= 5 ? 5 : sm ? 9 : 6.5)) { const xx = j === 0 ? X(j) + 18 : j === n - 1 ? X(j) - 18 : X(j);
-        labels += `<text x="${xx}" y="${Y((hi[j] + lo[j]) / 2) + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" stroke="#000" stroke-width="2.4" paint-order="stroke" pointer-events="none">${th.toFixed(0)}%</text>`; } });
-    });
-    for (let q = 0; q <= 4; q++) { const v = 25 * q; s += `<text x="${x0 - 7}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}%</text>`; }
-    ys.forEach((y, j) => { s += `<text x="${X(j)}" y="${y1 + 20}" text-anchor="middle" font-size="12" font-weight="700" fill="${YC[j]}">${y}</text>`; });
-    s += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="none" stroke="#000" stroke-width="1.6"/>`;
-    const leg = ordr.map((q, r) => `<span class="sleg" data-hyopen="${S2.node[q]}" title="Open on the tree"><svg width="14" height="14"><rect x=".5" y=".5" width="13" height="13" rx="2" fill="${fillOf(r)}" stroke="#000"/></svg>${esc(S2.label[q])} <span class="tpill" style="--tc:${TCOLOR[S2.trend[q]]}">${TNAME[S2.trend[q]]}</span></span>`).join("");
-    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Stacked area of topic shares per year">${s}${labels}</svg><div class="slegs">${leg}</div>`;
+  /* ---------------- Topic Flow: a stacked area you can open, like ROOTS-Shift ---------------- */
+  const FL = {v: null, depth: 8, mode: "rel", col: "topic"};
+  let KIDS = null;
+  function kidsOf() {
+    if (KIDS || typeof DATA === "undefined" || !DATA) return KIDS;
+    KIDS = DATA.par.map(() => []); DATA.par.forEach((p, i) => { if (p >= 0) KIDS[p].push(i); }); return KIDS;
   }
+  function rootOf() { return DATA.par.findIndex(p => p < 0); }
+  function levOf(v) { return DATA.lev ? DATA.lev[v] : 0; }
+  function frontier(v, target) {                      // split the biggest topic until there are about `target` areas
+    const K = kidsOf(), sub = u => K[u].filter(c => levOf(c) >= 1);
+    let out = sub(v); if (!out.length) return [v];
+    for (let g = 0; g < 64 && out.length < target; g++) {
+      let best = -1, bn = -1; out.forEach((u, q) => { const nn = ncount(u)[4]; if (sub(u).length && nn > bn) { bn = nn; best = q; } });
+      if (best < 0) break; out.splice(best, 1, ...sub(out[best]));
+    }
+    return out;
+  }
+  function ncount(v) { const Nd = HY().nodes, k = v - Nd.offset; return Nd.n.map(a => a[k] || 0); }
+  function trendOf(v) { const Nd = HY().nodes; return TRC[Nd.tr[v - Nd.offset]] || "stable"; }
+  function shortName(v) { return String(DATA.label[v] || "").split(":")[0]; }
+  function flowSVG(v, depth, mode, col, small) {
+    const h = HY(), ys = h.years, n = ys.length, Nd = h.nodes, B = frontier(v, depth);
+    const C = B.map(ncount), sumY = ys.map((_, j) => C.reduce((s, c) => s + c[j], 0));
+    const val = (q, j) => mode === "rel" ? (sumY[j] ? 100 * C[q][j] / sumY[j] : 0) : 100 * C[q][j] / Nd.totals[j];
+    const ordr = B.map((_, q) => q).sort((a, b) => val(b, n - 1) - val(a, n - 1));
+    const top = mode === "rel" ? 100 : Math.max(...ys.map((_, j) => B.reduce((s, _, q) => s + val(q, j), 0))) * 1.08;
+    const sm = small || innerWidth < 640, W = sm ? 400 : 780, H = small ? 230 : sm ? 300 : 380;
+    const x0 = sm ? 40 : 54, x1 = W - (sm ? 24 : 22), y0 = 12, y1 = H - 36, X = j => x0 + (x1 - x0) * j / (n - 1), Y = q => y1 - q / top * (y1 - y0);
+    let s = patDefs(B.length), base = ys.map(() => 0), labs = "";
+    const kz = kidsOf();
+    ordr.forEach((q, r) => {
+      const lo = base.slice(), hi = base.map((b, j) => b + val(q, j)); base = hi;
+      const node = B[q], tr = trendOf(node), canOpen = !small && kz[node].some(c => levOf(c) >= 1);
+      const fill = col === "trend" ? TCOLOR[tr] : fillOf(r);
+      const pts = hi.map((y, j) => X(j) + "," + Y(y)).concat(lo.map((y, j) => X(j) + "," + Y(y)).reverse()).join(" ");
+      const tip = `<b>${esc(shortName(node))}</b><br>` + ys.map((y, j) => `${y}: <b>${val(q, j).toFixed(1)}%</b> (${C[q][j].toLocaleString()} papers)`).join("<br>")
+        + `<br>${TNAME[tr]}${Nd.sl[node - Nd.offset] != null ? `, hype score ${pct(Nd.sl[node - Nd.offset])} per year` : ""}<br>${small ? "" : canOpen ? "tap to open it" : "tap to see it on the tree"}`;
+      s += `<polygon class="fband" points="${pts}" fill="${fill}" stroke="#000" stroke-width="1" ${small ? "" : canOpen ? `data-flopen="${node}"` : `data-hyopen="${node}"`} data-tip="${tip}" style="cursor:${small ? "default" : "pointer"}"/>`;
+      ys.forEach((_, j) => { const th = (hi[j] - lo[j]) / top * 100; if (th >= (small ? 11 : sm ? 9 : 6.5)) { const xx = j === 0 ? X(j) + 18 : j === n - 1 ? X(j) - 18 : X(j);
+        labs += `<text x="${xx}" y="${(Y(hi[j]) + Y(lo[j])) / 2 + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" stroke="#000" stroke-width="2.4" paint-order="stroke" pointer-events="none">${val(q, j).toFixed(mode === "rel" ? 0 : 1)}%</text>`; } });
+    });
+    for (let q = 0; q <= 4; q++) { const y = top * q / 4; s += `<text x="${x0 - 7}" y="${Y(y) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${y.toFixed(mode === "rel" || top > 20 ? 0 : 1)}%</text>`; }
+    ys.forEach((y, j) => { s += `<text x="${X(j)}" y="${y1 + 19}" text-anchor="middle" font-size="12" font-weight="700" fill="${YC[j]}">${y}</text>`; });
+    s += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="none" stroke="#000" stroke-width="1.6"/>`;
+    const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Stacked area of topics per year">${s}${labs}</svg>`;
+    if (small) return svg;
+    const leg = ordr.map((q, r) => { const node = B[q], tr = trendOf(node), canOpen = kz[node].some(c => levOf(c) >= 1);
+      return `<span class="sleg" ${canOpen ? `data-flopen="${node}"` : `data-hyopen="${node}"`} title="${canOpen ? "Open this area" : "See it on the tree"}"><svg width="14" height="14"><rect x=".5" y=".5" width="13" height="13" rx="2" fill="${col === "trend" ? TCOLOR[tr] : fillOf(r)}" stroke="#000"/></svg>${esc(shortName(node))} <span class="tpill" style="--tc:${TCOLOR[tr]}">${TNAME[tr]}</span></span>`; }).join("");
+    return svg + `<div class="slegs">${leg}</div>`;
+  }
+  function flowRail(v) {
+    const path = []; for (let u = v; u >= 0; u = DATA.par[u]) path.unshift(u);
+    return `<div class="frail">` + path.map((u, k) => `<button type="button" class="fstop${u === v ? " on" : ""}" data-flgo="${u}">${k === 0 ? "All of ICLR" : esc(shortName(u))}</button>`).join(`<span class="fsep">&#8250;</span>`) + `</div>`;
+  }
+  function flowCard() {
+    if (!HY().nodes || typeof DATA === "undefined" || !DATA) return "";
+    if (FL.v == null) FL.v = rootOf();
+    const v = FL.v, seg = (attr, cur, opts) => `<div class="hyseg hysx">${opts.map(([val, nm]) => `<button type="button" ${attr}="${val}" class="${String(cur) === String(val) ? "on" : ""}">${nm}</button>`).join("")}</div>`;
+    const body = flowRail(v)
+      + `<div class="fctl"><span class="flab">Height</span>${seg("data-flmode", FL.mode, [["rel", "Share inside"], ["abs", "Share of ICLR"]])}`
+      + `<span class="flab">Areas</span>${seg("data-fldepth", FL.depth, [[4, "About 4"], [8, "About 8"], [16, "About 16"]])}`
+      + `<span class="flab">Colour</span>${seg("data-flcol", FL.col, [["topic", "Topic"], ["trend", "Trend"]])}`
+      + (v !== rootOf() ? `<button type="button" class="rb" data-hyopen="${v}">Open on the tree</button>` : "") + `</div>`
+      + flowSVG(v, FL.depth, FL.mode, FL.col, false);
+    return `<div class="dgrid one" style="margin-top:14px" id="flowcard">` + card(v === rootOf() ? "Topic flow: where ICLR papers went, 2023 to 2027" : `Topic flow inside: ${esc(shortName(v))}`,
+      "Each area is a topic of the ROOTS tree; its height is its share of that year's accepted or rejected papers. Tap an area to open the topics inside it, or use the path above to go back. Green, orange, blue and red in Trend colour = rising, new, stable, declining.", body) + `</div>`;
+  }
+  /* small sub-topic flow for the topic panel */
+  window.ROOTS_SUBFLOW = function (i) {
+    const h = HY(); if (!h || !h.nodes || typeof DATA === "undefined" || !DATA || i < h.nodes.offset || levOf(i) < 3) return "";
+    const B = frontier(i, 4); if (B.length < 2) return "";
+    const ys = h.years.length - 1, C = B.map(ncount), ord = B.map((_, q) => q).sort((a, b) => C[b][ys] - C[a][ys]);
+    return `<div class="sec n">How its sub-topics moved, 2023 to 2027</div><div class="trendbox">${flowSVG(i, 4, "rel", "topic", true)}`
+      + `<div class="slegs">${ord.map((q, r) => `<span class="sleg"><svg width="14" height="14"><rect x=".5" y=".5" width="13" height="13" rx="2" fill="${fillOf(r)}" stroke="#000"/></svg>${esc(shortName(B[q]))} <span class="tpill" style="--tc:${TCOLOR[trendOf(B[q])]}">${TNAME[trendOf(B[q])]}</span></span>`).join("")}</div>`
+      + `<div class="pt-hint" style="margin-top:4px">Share of this topic's papers in each of its sub-topics per year. To open them one by one, use Hype Trend &rsaquo; Topic flow.</div></div>`;
+  };
   CONF.hype = function () {
     const h = HY();
     if (!h) return `<div class="note bad">The Hype Trend data is not in this build.</div>`;
@@ -2405,9 +2462,7 @@ window.TopicCompass = { select: (id, o) => select(idIndex.get(String(id)), o || 
       + kpi("Rising / declining", `${cnt("rising") + cnt("new")} / ${cnt("declining")}`, `of ${K} topics at this level (${cnt("new")} new)`, GREEN) + `</div>`;
     s += `<div class="dgrid">` + card("Growing the fastest", "Topics whose share of ICLR grew the most per year, 2023 to 2027. Tap a row for its full trend.", hyRows(L, up))
       + card("Declining the fastest", "Topics whose share of ICLR shrank the most per year.", hyRows(L, dn)) + `</div>`;
-    if (h.stack) s += `<div class="dgrid one" style="margin-top:14px">` + card("Where ICLR papers went, 2023 to 2027",
-      "Share of each year's accepted or rejected ICLR papers in the top groups of the tree, stacked to 100%. Tap an area or a name to open it on the tree.",
-      `<div class="hyseg hysx">${[["13", "5 groups"], ["12", "10 groups"], ["11", "20 groups"]].map(([l, nm]) => `<button type="button" data-hysk="${l}" class="${HS.sk === l ? "on" : ""}">${nm}</button>`).join("")}</div>` + stackArea(h)) + `</div>`;
+    s += flowCard();
     const rr = HS.sx === "g" ? pen.rho_growth26_27_vs_rating : pen.rho_slope_vs_rating;
     s += `<div class="dgrid one" style="margin-top:14px">` + card(`Hype penalty: do faster-growing topics get lower ratings? (rho = ${sg(rr || 0, 2)} for the ${pen.topics || 0} sub-fields)`,
       `Each dot is a topic at the chosen level. Right = growing faster. Up = higher mean review score at ICLR 2027 (z-scored within the year). Tap a dot to see its trend.`
@@ -2431,12 +2486,13 @@ window.TopicCompass = { select: (id, o) => select(idIndex.get(String(id)), o || 
   function hyFocus(k, paper) { HS.focus = k; HS.paper = paper == null ? null : paper; render(); const f = document.getElementById("hyfocus"); if (f) f.scrollIntoView({block: "start"}); }
   document.addEventListener("click", e => {
     if (!dash.classList.contains("on") || cur.t !== "hype") return;
-    const sk = e.target.closest("[data-hysk]"); if (sk) { HS.sk = sk.dataset.hysk; render(); const c = document.querySelector("[data-hysk].on"); if (c) c.scrollIntoView({block: "center"}); return; }
     const sx = e.target.closest("[data-hysx]"); if (sx) { HS.sx = sx.dataset.hysx; render(); const c = document.querySelector(".hysx"); if (c) c.scrollIntoView({block: "center"}); return; }
     const lb = e.target.closest("[data-hylv]"); if (lb) { const old = HS.lv, k = HS.focus, pp = HS.paper; HS.lv = lb.dataset.hylv;
       if (pp != null) HS.focus = paperCol(pp); else if (k != null) { HS.focus = null; } render(); return; }
     const pk = e.target.closest("[data-hyp]"); if (pk) { const i = +pk.dataset.hyp; hyFocus(paperCol(i), i); return; }
     const tk = e.target.closest("[data-hyk]"); if (tk) { hyFocus(+tk.dataset.hyk, null); return; }
+    const fo = e.target.closest("[data-flopen],[data-flgo]"); if (fo) { FL.v = +(fo.dataset.flopen || fo.dataset.flgo); render(); const c = document.getElementById("flowcard"); if (c) c.scrollIntoView({block: "start"}); return; }
+    const fm = e.target.closest("[data-flmode],[data-fldepth],[data-flcol]"); if (fm) { if (fm.dataset.flmode) FL.mode = fm.dataset.flmode; if (fm.dataset.fldepth) FL.depth = +fm.dataset.fldepth; if (fm.dataset.flcol) FL.col = fm.dataset.flcol; render(); const c = document.getElementById("flowcard"); if (c) c.scrollIntoView({block: "start"}); return; }
     const op = e.target.closest("[data-hyopen]"); if (op) { if (window.ROOTS_SELECT) { close(); window.ROOTS_SELECT(+op.dataset.hyopen); } return; }
   });
   document.addEventListener("input", e => { if (e.target && e.target.id === "hyq") hySearch(e.target.value); });
