@@ -26,7 +26,7 @@ if os.path.exists(raw):
     R = pd.read_csv(raw, usecols=["id", "title"])
     titles = dict(zip(R.id.astype(str), R.title.astype(str)))
 for i in range(NP):
-    titles[str(A["id"][i])] = lab[i]
+    titles[str(A["cmp"]["ids"][i])] = lab[i]
 P["title"] = [titles.get(str(x), "") for x in P.id]
 
 # ---- mean 2027 rating under every topic (accepted + rejected 2027 papers), for the hype map
@@ -51,7 +51,28 @@ root = int([i for i in range(NP, N) if par[i] < 0][0])
 PP = dict(y=[YEARS.index(int(y)) for y in P.year], i=P.id.astype(str).tolist(), t=P.title.str.strip().tolist(),
           r=[None if pd.isna(x) else round(float(x), 2) for x in P.rating], l=P.level1_node.astype(int).tolist(),
           a=[""] * len(P), b=[""] * len(P), o=[-1] * len(P))
-D = dict(years=YEARS, tot=[int(x) for x in Nd["totals"]], root=root, nodes=nodes, grow={}, papers=PP, br={}, lost=[0] * 5)
+# ---- hype map points: exactly the topics, ratings and filter of the Hype Trend tab (hype/hype.py),
+# so the rho on this page is the same number: topic = lowest ancestor at or above the level, rating = mean z
+# rating of the 2027 accepted/rejected papers by their true tree position, topics with fewer than 4 submissions left out
+dec = pd.read_csv(f"{REPO}/results/decisions/iclr2027_decisions.csv").set_index("forum").decision.astype(str).str.lower()
+r27 = np.array([A["sc"]["avg_rating"][i] if A["sc"]["avg_rating"][i] is not None else np.nan for i in range(NP)], float)
+keep = np.array([dec.get(str(A["cmp"]["ids"][i]), "") in ("accept", "reject") for i in range(NP)])
+mu, sd = np.nanmean(r27[keep]), np.nanstd(r27[keep])
+z = np.where(keep, (r27 - mu) / sd, np.nan)
+HYP = {}
+for L in (8, 6):
+    Lv = H["levels"][str(L)]
+    HYP[L] = [dict(i=int(n), sl=round(float(sl), 4), r=round(float(mu + rz * sd), 4)) for n, sl, rz, sz in zip(Lv["node"], Lv["slope"], Lv["rz"], Lv["size"]) if rz is not None and sz >= 4]
+zs, zn, sz = np.zeros(N), np.zeros(N), np.zeros(N)
+for i in range(NP):
+    v = par[i]
+    while v >= 0:
+        sz[v] += 1
+        if np.isfinite(z[i]): zs[v] += z[i]; zn[v] += 1
+        v = par[v]
+HYP[11] = [dict(i=i, sl=round(float(Nd["sl"][i - off]), 4), r=round(float(mu + zs[i] / zn[i] * sd), 4)) for i in range(NP, N) if lev[i] == 11 and zn[i] and sz[i] >= 4]
+print("hype map points", {k: len(v) for k, v in HYP.items()})
+D = dict(years=YEARS, tot=[int(x) for x in Nd["totals"]], root=root, nodes=nodes, grow={}, papers=PP, br={}, lost=[0] * 5, hy=HYP)
 assert D["tot"] == [int((P.year == y).sum()) for y in YEARS], "paper totals differ from the Hype Trend tab"
 
 # ---- the page: ROOTS-Shift template, made ICLR
@@ -89,6 +110,9 @@ rep("[[12,'All of NeurIPS','the whole conference'],[10,'Group','5 very broad gro
     "[[16,'All of ICLR','the whole conference'],[13,'Group','5 very broad groups'],[12,'Large area','10 pairs of research areas'],[11,'Research area','20 areas, a good first stop'],[10,'Area','40 areas'],[9,'Theme','80 themes'],[8,'Sub-field','159 sub-fields, the size a research group works in'],[6,'Topic','637 topics (levels 6-7)'],[4,'Narrow topic','2,548 narrow topics (levels 4-5)'],[1,'First-layer topic','20,384 topics of about two 2027 submissions each'],[0,'Paper','40,768 ICLR 2027 submissions (the leaves)']]")
 rep("'165 sub-fields · growth 2021-2025 vs mean 2025 rating'", "'159 sub-fields · growth 2021-2025 vs mean 2025 rating'")
 
+rep("function drawHype(){\n  const pts=nodesAt(hyLv).filter(n=>n.sl!=null&&n.r!=null)",
+    "const HYP=L=>(D.hy[L]||[]).filter(h=>NODE[h.i]).map(h=>Object.assign({},NODE[h.i],{sl:h.sl,r:h.r}));\nfunction drawHype(){\n  const pts=HYP(hyLv)")
+rep("const hy=nodesAt(5).filter(x=>x.sl!=null&&x.r!=null);", "const hy=HYP(8);")
 # text that belongs to the NeurIPS data or to ROOTS-Grow
 rep("""Every accepted NeurIPS paper from 2021 to 2025 was placed on the NeurIPS 2025 ROOTS tree.""",
     """Every accepted or rejected ICLR paper from 2021 to 2025 was placed on the ICLR 2025 ROOTS tree.""")
