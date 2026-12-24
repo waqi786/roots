@@ -344,7 +344,7 @@ rep("""function renderDetails(i) {
   const path = []; for (let v = par[i]; v >= 0; v = par[v]) path.unshift(v);
   let h = "";""", """function renderDetails(i) {
   const path = []; for (let v = par[i]; v >= 0; v = par[v]) path.unshift(v);
-  let h = window.ROOTS_TREND ? window.ROOTS_TREND(i, isPaper(i) ? par[i] : i) : "";""")
+  let h = window.ROOTS_TREND ? window.ROOTS_TREND(i, isPaper(i) ? par[i] : i) : "";\n  if (!isPaper(i) && window.ROOTS_SUBFLOW) h += window.ROOTS_SUBFLOW(i);""")
 rep("""    + (!p ? `<div class="plinks"><button type="button" class="pbtn" data-t="det" data-scroll="papers">Papers in this topic (${D.np[i]}) &#8595;</button></div>` : "")""",
     """    + `<div class="plinks">${!p ? `<button type="button" class="pbtn" data-t="det" data-scroll="papers">Papers in this topic (${D.np[i]}) &#8595;</button>` : ""}${window.ROOTS_TREND ? `<button type="button" class="pbtn" data-t="det" data-scroll="trend">${p ? "Topic trend 2023-2027" : "Five-year trend"} &#8595;</button>` : ""}</div>`""")
 rep("""if (b.dataset.scroll) { const el = $("papersList"),""", """if (b.dataset.scroll) { const el = $(b.dataset.scroll === "trend" ? "trendSec" : "papersList"),""")
@@ -387,7 +387,7 @@ table.dt.hyt{min-width:0;width:100%}
 .trendbox{margin:4px 0 6px}
 .tchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 6px}
 .tchip{font-size:12px;color:var(--muted);border:1px solid var(--line2);border-radius:99px;padding:2px 10px}
-.slegs{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px}
+.frail{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 10px}.fstop{border:1.5px solid #000;border-radius:999px;padding:3px 10px;font:600 12px inherit;background:var(--panel,#fff);color:inherit;cursor:pointer}.fstop.on{background:#2f6fdf;color:#fff}.fsep{opacity:.6}.fctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.flab{font-size:12px;opacity:.75}.fctl .hyseg{margin:0}.slegs{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px}
 .sleg{display:inline-flex;align-items:center;gap:6px;cursor:pointer;line-height:1.3}
 .sleg:hover{text-decoration:underline}
 .sleg svg{flex:none;width:14px!important;height:14px!important;display:inline-block}

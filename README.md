@@ -131,7 +131,7 @@ The viewer has a **Hype Trend** tab (button in the header, or the last tab of Co
 | 5-year hype score vs ICLR 2027 rating | -0.12 | -0.27 to 0.03 | -0.14 to 0.19 |
 
   Sub-fields that grew fastest in the last year got lower ratings. Inside one sub-field over the years, share and rating do not move together (median rho 0.10, noise -0.10 to 0.10).
-- **In the tab:** the fastest growing and declining topics with a sparkline and hype score, a stacked area chart of where ICLR papers went (5, 10 or 20 top groups), one scatter of growth against rating, a search box for a topic or a paper title, and a deep link: `?paper=<OpenReview id>` opens the trend of that paper's topic.
+- **In the tab:** the fastest growing and declining topics with a sparkline and hype score, a Topic Flow stacked area chart of where ICLR papers went (about 4, 8 or 16 areas; tap an area to open the topics inside it, with a path to go back, share inside or share of ICLR, colour by topic or by trend), one scatter of growth against rating, a search box for a topic or a paper title, and a deep link: `?paper=<OpenReview id>` opens the trend of that paper's topic. Selecting a topic on the tree also shows how its sub-topics moved from 2023 to 2027.
 - **On the tree:** select any topic (or a paper) and press **Five-year trend** to see its share of ICLR from 2023 to 2027, the papers per year, its label and hype score, and a rough damped-trend guess for 2028 (as in ROOTS-Shift). For a paper, the curve is for its smallest topic with at least 50 papers in 2027.
 - **Files:** code in `hype/` (fetch, embed, place and analyse, figures), results in `results/hype/` (tab data, penalty tables, topic trends, all placements, 900-dpi figures).
 
