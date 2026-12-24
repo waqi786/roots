@@ -2426,7 +2426,7 @@ window.TopicCompass = { select: (id, o) => select(idIndex.get(String(id)), o || 
       + `<div class="fctl"><span class="flab">Height</span>${seg("data-flmode", FL.mode, [["rel", "Share inside"], ["abs", "Share of ICLR"]])}`
       + `<span class="flab">Areas</span>${seg("data-fldepth", FL.depth, [[4, "About 4"], [8, "About 8"], [16, "About 16"]])}`
       + `<span class="flab">Colour</span>${seg("data-flcol", FL.col, [["topic", "Topic"], ["trend", "Trend"]])}`
-      + (v !== rootOf() ? `<button type="button" class="rb" data-hyopen="${v}">Open on the tree</button>` : "") + `</div>`
+      + (v !== rootOf() ? `<button type="button" class="rb" data-hyopen="${v}">Open on the tree</button>` : "") + `<a class="rb" href="stacked.html" target="_blank" rel="noopener">Full Topic Flow page &#8599;</a></div>`
       + flowSVG(v, FL.depth, FL.mode, FL.col, false);
     return `<div class="dgrid one" style="margin-top:14px" id="flowcard">` + card(v === rootOf() ? "Topic flow: where ICLR papers went, 2023 to 2027" : `Topic flow inside: ${esc(shortName(v))}`,
       "Each area is a topic of the ROOTS tree; its height is its share of that year's accepted or rejected papers. Tap an area to open the topics inside it, or use the path above to go back. Green, orange, blue and red in Trend colour = rising, new, stable, declining.", body) + `</div>`;

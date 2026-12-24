@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ROOTS-Shift · Topic Flow 2021-2025</title>
+<style>
+:root{--bg:#0b0f15;--panel:#131922;--panel2:#1a222e;--line:#263040;--text:#e8edf3;--mute:#93a1b1;--acc:#7c6cf2;--max:1240px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+a{color:#a9b8ff}
+.top{position:sticky;top:0;z-index:30;background:rgba(19,25,34,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topin{max-width:var(--max);margin:0 auto;display:flex;align-items:center;gap:18px;padding:10px 20px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{flex:none;width:32px;height:32px;border-radius:9px;background:var(--acc);border:2px solid #000;display:grid;place-items:center;font-weight:800;color:#fff}
+.brand b{display:block;font-size:15px;line-height:1.2;white-space:nowrap}
+.brand small{display:block;color:var(--mute);font-size:12px;white-space:nowrap}
+.tabs{display:flex;gap:4px}
+.tab{background:none;border:0;color:var(--mute);padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600;font-size:13.5px;transition:background .15s,color .15s}
+.tab:hover{color:var(--text)}
+.tab.on{background:var(--text);color:#0b0f15}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:8px 13px;border-radius:10px;cursor:pointer;text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:border-color .15s}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.sm{padding:6px 11px;font-size:12.5px}
+.ml{margin-left:auto}
+main{max-width:var(--max);margin:0 auto;padding:18px 20px 40px}
+.page{display:none;animation:fade .35s ease}
+.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1.vt{font-size:26px;line-height:1.25;margin:20px 0 4px;letter-spacing:-.3px}
+.lead{color:#c3ccd6;font-size:14.5px;margin:0 0 14px;max-width:900px}
+.lead b{color:#fff}
+.lead .up{color:#4cc26b;font-weight:700}.lead .dn{color:#ef5a5a;font-weight:700}
+.note{color:var(--mute);font-size:12.5px;margin:-8px 0 12px}
+.note:empty{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.chartcard{padding:18px 18px 12px;position:relative}
+svg.ch{display:block;width:100%;user-select:none;overflow:visible}
+.band{cursor:pointer;stroke:#0b0f15;stroke-width:1.1;transition:opacity .2s}
+.band.dim{opacity:.22}
+.ax text{fill:var(--mute);font-size:12px}
+.ax line{stroke:var(--line)}
+.glab{font-size:12.5px;fill:var(--text);cursor:pointer;transition:opacity .2s}
+.glab.dim{opacity:.28}
+.glab .ib{cursor:pointer}
+.hint{display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);font-size:12px;margin-top:10px}
+.hint b{color:var(--text)}
+#tip{position:absolute;pointer-events:none;background:#06090d;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;width:max-content;max-width:280px;display:none;box-shadow:0 12px 30px #000a;z-index:5}
+#tip b{display:block;margin-bottom:6px;font-size:13px;line-height:1.3}
+#tip table{border-collapse:collapse}
+#tip td{padding:1px 10px 1px 0;font-variant-numeric:tabular-nums}
+#tip .h{color:var(--mute);margin-top:6px}
+.chip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;white-space:nowrap;border:1px solid #000;display:inline-block}
+.chip.gr{background:#2a3445;border-color:var(--line)}
+.rising{background:#2ca02c}.new{background:#ff7f0e}.stable{background:#1f77b4}.declining{background:#d62728}.faded{background:#8c564b}
+.legend{display:none;margin-top:12px;gap:8px;flex-direction:column}
+.lg{display:grid;grid-template-columns:12px 1fr auto 14px;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);cursor:pointer}
+.lg .sw{width:12px;height:12px;border-radius:3px;border:1.5px solid #000}
+.lg .t{font-size:13.5px;line-height:1.3}
+.lg .t small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.lg .go{color:var(--mute)}
+.menuwrap{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 8px);width:310px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 20px 50px #000c;z-index:20;display:none}
+.menu.on{display:block;animation:fade .2s ease}
+.menu .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--mute);font-weight:700;margin:12px 0 6px}
+.menu .lbl.first{margin-top:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;background:none;border:0;color:var(--mute);padding:7px 6px;cursor:pointer;font-size:12.5px}
+.seg button.on{background:#28324a;color:var(--text);font-weight:600}
+.search{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 14px;font-size:14px;outline:none}
+.search:focus{border-color:var(--acc)}
+.browse{margin-top:14px;padding:10px}
+.tn{display:grid;grid-template-columns:20px 1fr 72px 84px;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer}
+.tn:hover{background:var(--panel2)}
+.tn .car{color:var(--mute);font-size:11px;text-align:center;transition:transform .15s;cursor:pointer;padding:6px 0}
+.tn .car.open{transform:rotate(90deg)}
+.tn .nm{font-size:13.5px;line-height:1.3}
+.tn .nm small{display:block;color:var(--mute);font-size:12px}
+.tn .chip{justify-self:end}
+.sub{margin-left:18px;border-left:1px dashed var(--line);padding-left:6px}
+.gg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.gc{padding:18px}
+.gc .n{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;border:2px solid #000;margin-bottom:10px}
+.gc h3{margin:0 0 6px;font-size:16px}
+.gc p{margin:0;color:#c3ccd6;font-size:13.5px;line-height:1.6}
+.gc svg{margin-top:12px;width:100%;height:auto;border-radius:8px}
+.scrim{position:fixed;inset:0;background:rgba(3,6,10,.5);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(410px,92vw);background:var(--panel);border-left:1px solid var(--line);z-index:41;transform:translateX(105%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s linear .3s;overflow:auto;padding:18px 20px 30px}
+.drawer.on{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.drawer .x{position:absolute;right:14px;top:14px}
+.drawer h2{font-size:19px;line-height:1.3;margin:34px 0 10px}
+.drawer .sent{color:#c9d3de;font-size:13.5px;line-height:1.6;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+.yt{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 16px}
+.yt th{color:var(--mute);font-weight:600;text-align:right;padding:5px 6px;border-bottom:1px solid var(--line)}
+.yt th:first-child,.yt td:first-child{text-align:left}
+.yt td{text-align:right;padding:5px 6px;border-bottom:1px solid #1c2430;font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:4px 0 16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0;border-top:3px solid var(--kc,#7c6cf2)}
+.kpi .k{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--mute)}
+.kpi .v{font-size:19px;font-weight:700;color:#fff;margin-top:3px;line-height:1.2;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12.5px;color:#c3ccd6;margin-top:3px;line-height:1.35}
+.kpi.btnk{cursor:pointer;transition:transform .15s,border-color .15s}.kpi.btnk:hover{transform:translateY(-2px);border-color:var(--kc)}
+#sHyLv button{white-space:nowrap}
+.hlg{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:#c3ccd6;margin:0 2px 8px}
+.hlg i{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid #000;margin-right:5px;vertical-align:-1px}
+@media (max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1100px) and (min-width:761px){.brand small{display:none}.brand{flex:none}.tab{padding:7px 10px;white-space:nowrap;font-size:13px}.tabs{gap:0}#treeLink span{display:none}.topin{gap:10px}}
+@media (max-width:760px){.kpi .v{font-size:16px}#sHyLv{min-width:0!important;width:100%}#sHyLv button{font-size:12px;padding:7px 4px}}
+.hy{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+.pick h3{font-size:14px;margin:0 0 8px}
+.pick .it{padding:8px 10px;border-radius:10px;cursor:pointer;font-size:13px;line-height:1.3;border:1px solid transparent}
+.pick .it:hover{background:var(--panel2);border-color:var(--line)}
+.pick .it small{display:block;color:var(--mute);font-size:11.5px}
+.lvt{width:100%;border-collapse:collapse;font-size:13.5px}
+.lvt th,.lvt td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.lvt th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.lvt td:nth-child(2),.lvt td:nth-child(3){white-space:nowrap;font-variant-numeric:tabular-nums}
+.sec{margin-top:26px}
+.sec h2{font-size:18px;margin:0 0 10px}
+.ok{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ok .card{padding:14px 16px}.ok b{font-size:20px;display:block;color:#fff}.ok span{color:#c3ccd6;font-size:13px}
+@media (max-width:1000px){.hy{grid-template-columns:1fr}}
+@media (max-width:760px){.ok{grid-template-columns:1fr}}
+.foot{max-width:var(--max);margin:0 auto;color:var(--mute);font-size:12px;padding:0 20px 30px;line-height:1.6}
+.bnav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:35;background:rgba(19,25,34,.97);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.bnav button{flex:1;background:none;border:0;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:4px 0;cursor:pointer}
+.bnav button i{font-style:normal;font-size:17px;line-height:1}
+.bnav button.on{color:#fff}
+#tour{position:fixed;inset:0;z-index:60;display:none}
+#tour .spot{position:absolute;border-radius:14px;box-shadow:0 0 0 9999px rgba(3,6,10,.74);border:2px solid var(--acc);transition:all .35s cubic-bezier(.2,.8,.2,1)}
+#tour .pop{position:absolute;width:320px;max-width:calc(100vw - 24px);background:var(--panel);border:1px solid var(--acc);border-radius:14px;padding:14px 16px;box-shadow:0 16px 40px #000c;transition:all .35s cubic-bezier(.2,.8,.2,1)}
+#tour .st{font-size:11px;color:var(--mute);font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+#tour h4{margin:4px 0 6px;font-size:16px}
+#tour p{margin:0 0 12px;color:#c9d3de;font-size:13.5px;line-height:1.55}
+#tour .r{display:flex;gap:8px;justify-content:flex-end}
+@media (max-width:1000px){.brand small{display:none}.tab{padding:8px 11px}.gg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .tabs,.top .tl{display:none}.bnav{display:flex}
+  .topin{padding:10px 14px;gap:10px}main{padding:12px 14px 30px}
+  h1.vt{font-size:20px}.lead{font-size:14px}
+  .legend{display:flex}.chartcard{padding:12px 10px 10px}.hint{display:none}
+  .gg{grid-template-columns:1fr}
+  .foot{padding-bottom:90px}
+  .drawer{top:auto;left:0;width:100%;max-height:84vh;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(105%);padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+  .drawer::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:#39455a;margin:-6px auto 4px}
+  .menu{position:fixed;left:12px;right:12px;top:auto;bottom:calc(72px + env(safe-area-inset-bottom));width:auto}
+  .tn{grid-template-columns:20px 1fr 64px}.tn .chip{display:none}
+}
+
+/* ---------- tree rail */
+.railcard{padding:18px 20px 20px;background:linear-gradient(180deg,#151c27 0%,#10151d 100%)}
+.rhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute)}
+.rsub{font-size:13px;color:#c3ccd6;margin-top:3px}
+.rsub b{color:#fff}
+.rkey{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mute);white-space:nowrap}
+.kd{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-2px}
+.kd.here{background:var(--acc);box-shadow:0 0 0 3px #7c6cf255}
+.kd.show{border:2px solid #fff;background:radial-gradient(circle,#fff 0 2px,transparent 3px)}
+.kd.fut{border:2px solid #3a4658}
+.rail{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:start}
+.stop{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;background:none;border:0;padding:0 6px;cursor:default;min-width:0;color:inherit}
+.stop .tier{height:30px;display:flex;flex-direction:column;justify-content:flex-end;font-size:10.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--mute);line-height:1.25}
+.stop .tier em{font-style:normal;font-weight:600;letter-spacing:.3px;text-transform:none;opacity:.8}
+.stop .nd{position:relative;z-index:1;width:26px;height:26px;margin:8px 0 10px;border-radius:50%;display:grid;place-items:center;background:#0f141b;border:2px solid #3a4658;transition:transform .2s,box-shadow .2s}
+.stop::before,.stop::after{content:"";position:absolute;top:51px;height:3px;border-radius:2px;background:#2a3444}
+.stop::before{left:0;right:50%;background:var(--lc,#2a3444)}
+.stop::after{left:50%;right:0;background:var(--rc,#2a3444)}
+.stop:first-child::before,.stop:last-child::after{display:none}
+.stop .nm{font-size:13px;font-weight:600;line-height:1.35;color:#e8edf3;max-width:190px;overflow-wrap:anywhere}
+.stop .ct{font-size:12px;color:var(--mute);margin-top:2px}
+.stop.done,.stop.here{cursor:pointer}
+.stop.done .nd{background:var(--c);border-color:var(--c)}
+.stop.done .nd svg{display:block}
+.stop.done:hover .nd{transform:scale(1.12)}
+.stop.done:hover .nm{text-decoration:underline;text-decoration-color:var(--c);text-underline-offset:3px}
+.stop.here .nd{width:30px;height:30px;margin:6px 0 8px;background:var(--c);border-color:#fff;box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 30%,transparent)}
+.stop.here .tier{color:var(--c);filter:brightness(1.35)}
+.stop.here .nm{font-size:14px;color:#fff}
+.stop.show .nd{border-color:#fff;background:#0f141b}
+.stop.show .nd::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.stop.show .tier{color:#fff}
+.stop.show .nm{color:#fff;font-weight:700}
+.stop.skip .nd{width:14px;height:14px;margin:14px 0 16px;border-color:#3a4658}
+.stop.fut .nm,.stop.skip .nm{color:#7f8c9b;font-weight:500}
+.nd svg{display:none}
+/* ---------- title row */
+.titlerow{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin:22px 0 14px}
+.titlerow .tt{min-width:0;flex:1 1 auto}
+.titlerow .tools{margin-top:22px}
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#c3ccd6}
+.badge i{width:10px;height:10px;border-radius:3px;background:var(--c);display:inline-block;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.titlerow h1.vt{margin:6px 0 6px}
+.titlerow .lead{margin:0}
+.titlerow .menuwrap{flex:none}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 16px;align-items:stretch}
+.kpi{min-height:104px;display:flex;flex-direction:column;justify-content:flex-start}
+@media (max-width:1100px){.rkey{display:none}.stop .nm{font-size:12.5px}.stop .tier{font-size:10px}}
+@media (max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+ .railcard{padding:14px 14px 10px}.rhead{margin-bottom:8px}
+ .rail{grid-template-columns:1fr!important}
+ .stop{flex-direction:row;align-items:center;text-align:left;padding:0;min-height:56px;padding:4px 0;gap:12px;display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px}
+ .stop .nd,.stop.here .nd,.stop.skip .nd{grid-row:1/3;grid-column:1;justify-self:center;margin:0}
+ .stop .tier{grid-column:2;height:auto;display:block;font-size:10px;align-self:end}
+ .stop .tier em::before{content:" · "}
+ .stop .nm{align-self:start}
+ .stop .nm{grid-column:2;max-width:none;font-size:13.5px}
+ .stop .ct{display:none}
+ .stop::before,.stop::after{top:auto;height:auto;width:3px;left:13.5px;right:auto}
+ .stop::before{top:0;bottom:50%;background:var(--lc,#2a3444)}
+ .stop::after{top:50%;bottom:0;background:var(--rc,#2a3444)}
+ .stop.fut,.stop.skip{display:none}
+ .stop.lastv::after{display:none}
+ .rmore{font-size:12px;color:var(--mute);padding:6px 0 4px 42px}
+ .titlerow{flex-direction:column;align-items:stretch;gap:12px;margin-top:18px}
+ .titlerow .tools{margin-top:0}
+ .kpi{min-height:0}
+}
+
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+.tbtn{height:36px}
+.xmenu{width:270px;padding:8px}
+.mi{display:block;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 11px;cursor:pointer;font-size:13.5px;font-weight:600}
+.mi small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.mi:hover{background:var(--panel2)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#e8edf3;color:#0b0f15;font-weight:600;font-size:13.5px;padding:10px 16px;border-radius:12px;box-shadow:0 12px 30px #000a;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.yearbig{font-size:64px;font-weight:800;fill:#fff;opacity:.16;pointer-events:none}
+.pp h3{font-size:15px;margin:22px 0 4px}
+.pp .pnote{color:var(--mute);font-size:12px;margin:0 0 10px}
+.pp .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.pp .chips button{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
+.pp .chips button.on{background:var(--text);color:#0b0f15;border-color:var(--text);font-weight:700}
+.pp .pbar{display:flex;gap:8px;margin-bottom:8px}
+.pp input,.pp select{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:7px 10px;font:inherit;font-size:13px}
+.pp input{flex:1;min-width:0}
+.pl{list-style:none;margin:0;padding:0}
+.pl li{padding:9px 2px;border-bottom:1px solid var(--line)}
+.pl a{color:#e8edf3;text-decoration:none;font-weight:600;font-size:13.5px;line-height:1.35}
+.pl a:hover{color:#a9b8ff;text-decoration:underline}
+.pl .m{font-size:12px;color:var(--mute);margin-top:2px}
+.pl .m b{color:#c3ccd6;font-weight:600}
+@media (max-width:760px){.tools{display:flex;flex-wrap:nowrap;width:100%;gap:6px}.tools>*{flex:1 1 0;min-width:0}.tools .menuwrap{width:auto}.tools .menuwrap>.btn{width:100%}.tbtn{width:100%;justify-content:center;flex-direction:column;height:auto;padding:7px 2px;gap:2px;font-size:11.5px}.titlerow #menuBtn{width:100%;flex-direction:column;gap:2px;font-size:11.5px;padding:7px 2px}#menuWrap{flex:1 1 0!important;width:auto!important}.xmenu{right:auto;left:0}}
+
+/* ---------- cinematic tour */
+.cine{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 50% 0%,#17203a 0%,#0b0f15 60%);display:none;flex-direction:column;color:#e8edf3}
+.cine.on{display:flex;animation:fade .35s ease}
+.ctop{display:flex;align-items:center;gap:16px;padding:12px 18px;border-bottom:1px solid #ffffff12}
+.cbrand{display:flex;align-items:center;gap:10px;flex:none}.cbrand b{display:block;font-size:14px}.cbrand small{display:block;color:var(--mute);font-size:12px}
+.logo.sm{width:28px;height:28px;border-radius:8px;font-size:13px}
+.cchaps{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;justify-content:safe center}
+.cchaps button{flex:none;background:none;border:1px solid transparent;color:var(--mute);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.cchaps button:hover{color:#fff}.cchaps button.cur{background:#ffffff14;border-color:#ffffff26;color:#fff;font-weight:600}
+#cSvg{flex:1;min-height:0;width:100%;display:block;cursor:pointer}
+#cSvg text{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.ccap{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);width:min(900px,calc(100% - 32px));text-align:center;font-size:clamp(15px,2.1vw,21px);line-height:1.45;font-weight:500;color:#fff;background:#06090dcc;border:1px solid #ffffff1a;backdrop-filter:blur(6px);border-radius:16px;padding:14px 22px;box-shadow:0 16px 40px #000a;pointer-events:none}
+.ccap:empty{display:none}
+.ccap.in{animation:capin .45s ease}
+@keyframes capin{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.cend{position:absolute;left:50%;top:58%;transform:translateX(-50%);display:none;gap:10px}.cend.on{display:flex}
+.cctl{display:flex;align-items:center;gap:10px;padding:12px 18px 16px;border-top:1px solid #ffffff12;background:#0b0f15cc}
+.cbtn{background:#ffffff10;border:1px solid #ffffff1f;color:#fff;border-radius:10px;height:38px;min-width:38px;padding:0 10px;cursor:pointer;font-size:15px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.cbtn:hover{background:#ffffff1f}.cbtn.big{width:48px;height:48px;border-radius:50%;background:#fff;color:#0b0f15;font-size:16px}
+.cbtn.wide{font-size:13px;font-weight:600}.cbtn.on{background:var(--acc);border-color:var(--acc)}
+.ctrack{flex:1;display:flex;gap:4px;height:28px;align-items:center;min-width:60px}
+.cseg{height:6px;border-radius:3px;background:#ffffff22;cursor:pointer;position:relative;overflow:hidden;transition:height .15s}
+.cseg:hover,.cseg.cur{height:9px}.cseg i{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:3px}
+.ctime{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums;flex:none;min-width:84px;text-align:center}
+@media (max-width:760px){.cchaps{display:none}.ctop{justify-content:space-between}.cctl{flex-wrap:wrap;gap:8px;padding:10px 12px 14px}.ctrack{order:-1;flex:1 1 100%}.ctime{min-width:0}.ccap{bottom:128px;font-size:15px;padding:12px 14px}#cFull{display:none}.cbtn.wide{padding:0 8px}}
+
+#tip{max-width:300px}
+.pv{margin:9px 0 4px;padding:9px 10px 8px;background:#0b0f15;border:1px solid var(--line);border-radius:10px}
+.pvh{font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.pv ul{list-style:none;margin:8px 0 0;padding:0}.pv ul.many li{font-size:11px;padding:1px 0}
+.pv li{display:flex;align-items:flex-start;gap:7px;font-size:12px;line-height:1.3;padding:2px 0;color:#dfe6ee}
+.pv li i{flex:none;width:9px;height:9px;border-radius:2px;margin-top:3px;border:1px solid #000}
+.pv li span{flex:1;min-width:0}.pv li em{font-style:normal;color:#93a1b1;flex:none;font-variant-numeric:tabular-nums}
+.pvm{font-size:11px;color:var(--mute);margin-top:4px}
+.drawer .pv{margin:14px 0 4px}
+
+.ctop2{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px;flex-wrap:wrap}
+.cby{display:flex;align-items:center;gap:10px}.cbl{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--mute)}
+#sCol{min-width:230px}#sSty{display:none;min-width:240px}#sSty.on{display:flex}.cby{flex-wrap:wrap}
+.psearch{position:relative;flex:0 1 380px;min-width:220px}
+.psearch input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:9px 12px;font:inherit;font-size:13.5px}
+.psearch input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px #7c6cf233}
+.pres{position:absolute;right:0;left:0;top:calc(100% + 6px);background:#0d1219;border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px #000c;z-index:40;display:none;max-height:340px;overflow-y:auto}
+.pres.on{display:block}
+.pres button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 12px;cursor:pointer;font-size:13px;line-height:1.35;color:var(--text)}
+.pres button:hover,.pres button.act{background:var(--panel2)}.pres button small{display:block;color:var(--mute);font-size:11.5px}
+.pin{display:none;align-items:center;gap:10px;flex-wrap:wrap;background:#1a1530;border:1px solid #7c6cf266;border-radius:12px;padding:9px 12px;margin:0 0 12px;font-size:13px}
+.pin.on{display:flex}.pin b{color:#fff}.pin .pt{flex:1;min-width:200px;line-height:1.4}.pin small{color:#c3ccd6}
+.pin .btn{height:30px;font-size:12.5px}
+.band.hl{stroke:#fff!important;stroke-width:3.5!important}
+.pmark{pointer-events:none}
+.pmark circle.r{animation:pr 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pr{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(2.6)}}
+.cbar{display:none;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:#c3ccd6;margin:10px 2px 0}
+.cbar.on{display:flex}
+.cbar i{width:180px;height:12px;border-radius:6px;border:1px solid #000;background:linear-gradient(90deg,#2166ac,#67a9cf,#f4efe6,#ef8a62,#b2182b)}
+.cbar em{flex:1 1 100%;font-style:normal;color:var(--mute);font-size:11.5px}
+@media (max-width:760px){.ctop2{flex-direction:column;align-items:stretch}.cby{justify-content:space-between}#sCol{min-width:0;flex:1}.psearch{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<div class="top"><div class="topin">
+  <div class="brand"><div class="logo">R</div><div><b>ROOTS-Shift · Topic Flow</b><small>NeurIPS 2021-2025 on the 2025 ROOTS tree</small></div></div>
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-p="flow">Flow</button>
+    <button class="tab" data-p="grow">Who grew</button>
+    <button class="tab" data-p="hype">Hype map</button>
+    <button class="tab" data-p="browse">Browse topics</button>
+    <button class="tab" data-p="guide">Guide &amp; method</button>
+  </nav>
+  <a class="btn ml tl" href="index.html" id="treeLink">🌳 <span>Tree explorer</span></a>
+</div></div>
+
+<main>
+  <div id="viewHead">
+    <section class="card railcard" id="railCard">
+      <div class="rhead"><div><div class="eyebrow">Where you are in the tree</div><div class="rsub" id="rsub"></div></div>
+        <div class="rkey"><span><i class="kd here"></i>You are here</span><span><i class="kd show"></i>Shown in the chart</span><span><i class="kd fut"></i>Deeper levels</span></div></div>
+      <div class="rail" id="rail"></div>
+    </section>
+    <div class="titlerow">
+      <div class="tt"><div class="badge" id="badge"></div><h1 class="vt" id="vt"></h1><p class="lead" id="lead"></p></div>
+      <div class="tools">
+      <button class="btn sm tbtn" id="resetBtn" title="Back to the whole conference with default settings (R)">⟲ <span>Reset</span></button>
+      <button class="btn sm tbtn" id="playBtn" title="Watch a guided video tour of this view (P)">▶ <span>Play tour</span></button>
+      <button class="btn sm tbtn" id="shareBtn" title="Copy a link to this exact view">🔗 <span>Link</span></button>
+      <div class="menuwrap"><button class="btn sm tbtn" id="expBtn" title="Download">⤓ <span>Export</span></button>
+        <div class="menu xmenu" id="xmenu"><button class="mi" id="xPng">Chart as PNG image<small>high resolution, with title</small></button><button class="mi" id="xSvg">Chart as SVG<small>vector, for papers and slides</small></button><button class="mi" id="xCsv">Numbers as CSV<small>papers and shares per year for this view</small></button></div></div>
+      <div class="menuwrap" id="menuWrap">
+        <button class="btn sm tbtn" id="menuBtn">⚙ <span id="menuSum"></span></button>
+        <div class="menu" id="menu">
+          <div class="mg" data-g="flow"><div class="lbl first">Chart style</div><div class="seg" id="sStyle"><button data-v="flow" class="on">Stacked</button><button data-v="stream">Stream</button></div></div>
+          <div class="mg" data-g="flow"><div class="lbl">Height shows</div><div class="seg" id="sMode"><button data-v="rel" class="on">Share inside</button><button data-v="abs">% of all</button><button data-v="cnt">Papers</button></div></div>
+          <div class="mg"><div class="lbl">When you open an area, show</div><div class="seg" id="sDepth"><button data-v="tier" class="on">Next step</button><button data-v="1">1 level</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
+          <div class="mg" data-g="flow"><div class="lbl">Order of areas</div><div class="seg" id="sOrd"><button data-v="g" class="on">Growth</button><button data-v="s">Size</button></div></div>
+        </div>
+      </div>
+      </div>
+        </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="note" id="note"></div>
+  </div>
+
+  <section class="page on" id="p-flow">
+    <div class="card chartcard" id="flowCard">
+      <div class="ctop2">
+        <div class="cby"><span class="cbl">Colour shows</span><div class="seg" id="sCol"><button data-v="topic" class="on">Topic</button><button data-v="score">Review score</button></div><div class="seg" id="sSty" title="How the review score is drawn"><button data-v="year" class="on">Per year</button><button data-v="avg">Overall</button><button data-v="dots">Dots</button></div></div>
+        <div class="psearch"><input id="pq" type="search" placeholder="🔎 Find a paper by title" autocomplete="off" aria-label="Find a paper by title"><div class="pres" id="pres"></div></div>
+      </div>
+      <div class="pin" id="pin"></div>
+      <svg class="ch" id="svg"></svg><div id="tip"></div>
+      <div class="legend" id="legend"></div>
+      <div class="cbar" id="cbar"><span>Lower than the year's average (z ≤ -0.25)</span><i></i><span>Higher (z ≥ +0.25)</span><em>Area colour = mean reviewer rating of its papers in each year, as a z-score within that year (rating scales changed between years). Edge colour = topic. Dark slate = fewer than 3 rated papers that year.</em></div>
+      <div class="hint"><span><b>Height</b> = share of that year's papers</span><span><b>Click</b> an area to open the topics inside</span><span><b>ⓘ</b> next to a name shows its details</span></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-grow">
+    <div class="card chartcard"><svg class="ch" id="svg2"></svg></div>
+  </section>
+
+  <section class="page" id="p-hype">
+    <h1 class="vt" style="margin-top:4px">Hype map: does a growing topic get better reviews?</h1>
+    <p class="lead" id="hypeLead"></p>
+    <div class="row" style="margin-bottom:12px"><span style="color:var(--mute);font-size:12.5px">Show</span><div class="seg" id="sHyLv" style="min-width:300px"><button data-v="8">Areas (20)</button><button data-v="5" class="on">Sub-fields (165)</button><button data-v="3">Topics (660)</button></div></div>
+    <div class="hlg"><span><i style="background:#2ca02c"></i>rising</span><span><i style="background:#ff7f0e"></i>new / fast rising</span><span><i style="background:#1f77b4"></i>stable</span><span><i style="background:#d62728"></i>declining</span><span><i style="background:#8c564b"></i>faded</span><span style="color:#ef5a5a">━ trend line</span></div>
+    <div class="hy">
+      <div class="card chartcard" id="hyCard"><svg class="ch" id="svg3"></svg><div id="tip3" class="tip3" style="position:absolute;pointer-events:none;display:none;background:#06090d;border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:12.5px;max-width:260px;box-shadow:0 12px 30px #000a"></div>
+        <div class="hint"><span><b>Right</b> = growing faster</span><span><b>Up</b> = higher mean reviewer rating in 2025</span><span><b>Bigger dot</b> = more 2025 papers</span><span><b>Click</b> a dot for details</span></div></div>
+      <div class="card pick" style="padding:14px" id="picks"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-browse">
+    <h1 class="vt" style="margin-top:4px">Browse all topics</h1>
+    <p class="lead">Every topic of the NeurIPS 2025 ROOTS tree, from the five big groups down to the first layer. The small line is each topic's share of papers from 2021 to 2025. Choose a topic to see its flow.</p>
+    <input class="search" id="q" placeholder="Search a topic, e.g. diffusion, robotics, reasoning" autocomplete="off">
+    <div class="card browse" id="treeList"></div>
+  </section>
+
+  <section class="page" id="p-guide">
+    <h1 class="vt" style="margin-top:4px">Guide &amp; method</h1>
+    <p class="lead">Every accepted NeurIPS paper from 2021 to 2025 was placed on the NeurIPS 2025 ROOTS tree. Topic Flow shows how much of each year's papers went to each part of that tree, and lets you walk down the tree one area at a time.</p>
+    <div class="gg" id="guideCards"></div>
+    <div class="row" style="margin-top:16px"><button class="btn pri" id="tourBtn">▶ Take the 30-second tour</button><a class="btn" href="index.html">🌳 Open the tree explorer</a></div>
+    <div class="sec"><h2>The levels of the tree</h2>
+      <p class="lead">The ROOTS tree is built bottom-up: two similar papers are joined under one topic sentence, two topics under a broader one, and so on, so every level has about half as many nodes as the one below it. Topic Flow uses the names below.</p>
+      <div class="card" style="overflow-x:auto"><table class="lvt" id="lvTable"></table></div></div>
+    <div class="sec"><h2>How this helps researchers</h2><div class="gg" id="helpCards"></div></div>
+    <div class="sec"><h2>Method and checks</h2>
+      <p class="lead">Data: all accepted NeurIPS papers 2021-2025 from OpenReview (17,842) with their reviews. The tree is the NeurIPS 2025 ROOTS entailment tree (5,286 papers, leaf-aware alpha = 0.5, Blossom matching). An older paper is placed by its best leaf-aware score against the 2,643 first-layer topics (all-mpnet-base-v2 on title and abstract) and inherits every parent topic. A 2025 paper is placed the same way with itself left out.</p>
+      <div class="ok" id="checks"></div>
+      <p class="lead" style="margin-top:14px"><b>Limits.</b> The map is the 2025 tree, so a topic that existed only before 2025 has no node of its own; ROOTS-Grow builds new branches for those papers. First-layer topics hold about two 2025 papers each, so their numbers are noisy; higher levels are steadier. Ratings are compared within 2025 only, because review scales changed over the years.</p></div>
+  </section>
+</main>
+<div class="foot"><b>Method.</b> Each accepted paper is assigned to the first-layer topic with the highest leaf-aware ROOTS score (α = 0.5) and inherits all of that topic's ancestors in the NeurIPS 2025 tree. Papers from 2021-2024 whose best score is below 0.628 (the 5th percentile of the 2025 papers' leave-one-out scores) are older topics: ROOTS-Grow groups them into new nodes layer by layer (1,662 new nodes, levels 1-6) and grafts each new branch onto the 2025 tree; the new nodes are drawn hatched at their own level, and every count above them includes their papers. Trend labels come from a bootstrap test on the 2021-2025 slope of each topic's share. Code and data: <a href="https://github.com/waqi786/ROOTS-Shift" target="_blank" rel="noopener">github.com/waqi786/ROOTS-Shift</a></div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer"></aside>
+<div class="toast" id="toast"></div>
+<div class="cine" id="cine" role="dialog" aria-label="Guided video tour">
+  <div class="ctop"><div class="cbrand"><span class="logo sm">R</span><div><b>Guided tour</b><small id="cChap"></small></div></div>
+    <div class="cchaps" id="cChaps"></div><button class="cbtn" id="cClose" title="Close (Esc)">✕</button></div>
+  <svg id="cSvg"></svg>
+  <div class="ccap" id="cCap"></div>
+  <div class="cend" id="cEnd"><button class="btn pri" id="cExplore">Explore the chart</button><button class="btn" id="cReplay">⟲ Watch again</button></div>
+  <div class="cctl"><button class="cbtn" id="cPrev" title="Previous chapter (←)">⏮</button><button class="cbtn big" id="cPlay">❚❚</button><button class="cbtn" id="cNext" title="Next chapter (→)">⏭</button>
+    <div class="ctrack" id="cTrack"></div><span class="ctime" id="cTime"></span>
+    <button class="cbtn wide" id="cSpd" title="Speed">1×</button><button class="cbtn wide" id="cVoice" title="Read the captions aloud">🔊 Voice</button><button class="cbtn" id="cFull" title="Full screen (F)">⛶</button></div>
+</div>
+
+<nav class="bnav" id="bnav">
+  <button data-p="flow" class="on"><i>▤</i>Flow</button><button data-p="grow"><i>⇅</i>Who grew</button><button data-p="hype"><i>◉</i>Hype map</button><button data-p="browse"><i>☰</i>Browse</button><button data-p="guide"><i>?</i>Guide</button>
+</nav>
+<div id="tour"><div class="spot"></div><div class="pop"><div class="st"></div><h4></h4><p></p><div class="r"><button class="btn sm" id="tSkip">Skip</button><button class="btn sm" id="tBack">Back</button><button class="btn sm pri" id="tNext">Next</button></div></div></div>
+
+<script id="data" type="application/octet-stream">__DATA__</script>
+<script>
+(async function(){
+const b64=document.getElementById('data').textContent.trim();
+const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+const D=JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const Y=D.years,TOT=D.tot,NODE={},BYID={};
+D.nodes.forEach(n=>{NODE[n.i]=n;BYID[n.id]=n.i});
+const KIDS={};D.nodes.forEach(n=>{(KIDS[n.p]=KIDS[n.p]||[]).push(n.i)});
+const PAL=['#1f77b4','#ff7f0e','#2ca02c','#d62728','#9467bd','#8c564b','#e377c2','#17becf','#bcbd22','#3b5ba5','#e8743b','#19a979','#a05195','#d45087','#4e79a7','#59a14f','#f28e2b','#76b7b2'];
+const LOSTCOL='#8c564b',TCOL={rising:'#2ca02c',new:'#ff7f0e',stable:'#1f77b4',declining:'#d62728',faded:'#8c564b'};
+const NAVLV=[10,8,5,3,1];
+let colorBy='topic',scoreSty='year',hlP=-1,page='flow',style='flow',mode='rel',depth='tier',hyLv=5,ord='g',stack=[{type:'root'}],hover=null,prev=null,bandsNow=[],geoNow=null;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct=v=>v>=10?v.toFixed(0)+'%':v>=1?v.toFixed(1)+'%':v.toFixed(2)+'%';
+const ny=()=>{const v=stack[stack.length-1];return v.type==='old'?4:5};
+const slope=(c,n)=>{const s=c.slice(0,n).map((x,k)=>Math.log2((x+0.5)/(TOT[k]+1)));const m=s.reduce((a,b)=>a+b)/n,mk=(n-1)/2;let a=0,d=0;s.forEach((v,k)=>{a+=(k-mk)*(v-m);d+=(k-mk)*(k-mk)});return a/d};
+const desc=(i,lvl)=>{let cur=[i];while(cur.length&&NODE[cur[0]].l>lvl){const nx=[];cur.forEach(c=>(KIDS[c]||[]).forEach(k=>nx.push(k)));if(!nx.length)break;cur=nx}return cur};
+const areaName=a=>a==='far'?'Faded topics that rejoin only near the top':(NODE[a]?.n||'Area');
+const TIER={12:'All of NeurIPS',11:'Half of NeurIPS',10:'Group',9:'Large area',8:'Research area',7:'Theme',6:'Theme',5:'Sub-field',4:'Topic',3:'Topic',2:'Narrow topic',1:'First-layer topic'};
+const TIERS=[{l:12,n:'All of NeurIPS'},{l:10,n:'Groups',c:5},{l:8,n:'Research areas',c:20},{l:5,n:'Sub-fields',c:165},{l:3,n:'Topics',c:660},{l:1,n:'First-layer topics',c:2643}];
+const targetLv=l=>depth==='tier'?(NAVLV.find(x=>x<l)??1):Math.max(1,l-depth);
+const nodesAt=l=>D.nodes.filter(n=>n.l===l);
+const chain=i=>{const o=[];let v=i;while(v!=null&&NODE[v]){o.unshift(v);v=NODE[v].p>=0?NODE[v].p:null}return o};
+
+function nodeBand(i){const n=NODE[i];return{key:'n'+i,i,nw:n.nw,pf:{node:i},name:n.n||('Topic '+i),c:n.c,s:n.nw?'A new node built by ROOTS-Grow from older 2021-2024 papers that fit no first-layer topic of the 2025 tree. '+n.s:n.s,t:n.t,lvl:n.l,id:n.id,r:n.r,sl:n.sl,drill:n.l>1?{type:'node',i,name:n.n}:null}}
+const CHK='<svg viewBox="0 0 16 16" width="13" height="13"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function rail(){
+  colorPath();
+  const v=stack[stack.length-1],last=stack.length-1,colOf=x=>x.color||'#7c6cf2';let items=[],L=null,show=null;
+  if(v.type==='node'||v.type==='root'){
+    L=v.type==='node'?NODE[v.i].l:12;show=v.type==='node'?targetLv(L):10;
+    const lv=new Set(TIERS.map(t=>t.l));stack.forEach(x=>lv.add(x.type==='root'?12:NODE[x.i].l));lv.add(show);
+    [...lv].sort((a,b)=>b-a).forEach(l=>{const k=stack.findIndex(x=>(x.type==='root'?12:NODE[x.i].l)===l),cnt=l===12?1:D.nodes.filter(n=>n.l===l).length;
+      const st=k===last?'here':k>=0?'done':l===show?'show':(l<L&&l>show)?'skip':'fut';
+      const nm=k>=0?(k===0?'All accepted papers':stack[k].name):l===show?`${bandsNow.filter(b=>!isOld(b)).length} ${TIER[l].toLowerCase()}s in the chart`:`${cnt.toLocaleString()} in the tree`;
+      items.push({l,k,st,c:k>=0?colOf(stack[k]):'#ffffff',tier:l===12?'All of NeurIPS':l===1?'First layer':TIER[l],nm})});
+  }else{
+    stack.forEach((x,k)=>items.push({l:null,k,st:k===last?'here':'done',c:colOf(x),tier:x.type==='root'?'All of NeurIPS':x.type==='node'?TIER[NODE[x.i].l]:'Older topics',nm:k===0?'All accepted papers':(x.name||title(x))}));
+    items.push({l:null,k:-1,st:'show',c:'#fff',tier:'In the chart',nm:`${bandsNow.length} ${bandsNow.some(b=>b.drill)?'older-topic groups':'older-topic branches'}`});
+  }
+  const lit=it=>it.st==='done'||it.st==='here'||it.st==='show';
+  const el=$('#rail');el.style.setProperty('--n',items.length);
+  let lastVis=items.map((it,i)=>lit(it)?i:-1).filter(i=>i>=0).pop();
+  el.innerHTML=items.map((it,i)=>{const p=items[i-1],q=items[i+1];
+    const lc=p&&lit(p)&&lit(it)?(it.st==='show'?p.c:it.c):'',rc=q&&lit(q)&&lit(it)?(q.st==='show'?it.c:q.c):'';
+    return `<button class="stop ${it.st} ${i===lastVis?'lastv':''}" data-k="${it.k}" style="--c:${it.c};${lc?`--lc:${lc};`:''}${rc?`--rc:${rc};`:''}" ${it.st==='done'?`title="Go back to ${esc(it.nm)}"`:''}>
+      <span class="tier">${it.tier}${it.l!=null?`<em>level ${it.l}</em>`:''}</span><span class="nd">${CHK}</span><span class="nm">${esc(it.nm)}</span></button>`}).join('');
+  const deeper=items.filter(it=>it.st==='fut').map(it=>it.tier==='First layer'?'first-layer topics':it.tier.toLowerCase()+'s');
+  el.insertAdjacentHTML('beforeend',deeper.length?`<div class="rmore" style="display:none">Deeper: ${deeper.join(' → ')}</div>`:'');
+  const rm=el.querySelector('.rmore');if(rm&&innerWidth<=760)rm.style.display='block';
+  $$('#rail .stop.done').forEach(b=>b.onclick=()=>go(+b.dataset.k));
+  $('#rsub').innerHTML=L==null?'Older 2021-2024 topics that the 2025 tree no longer covers, placed inside the part of the tree where their new ROOTS-Grow branches attach. Click a step to go back.'
+    :v.type==='root'?'You are at the <b>top</b> of the tree. The chart splits all papers into its <b>5 groups</b>. Click any area to go one step deeper.'
+    :`You are at a <b>${TIER[L].toLowerCase()}</b> (level ${L} of 12). The chart shows its <b>${TIER[show].toLowerCase()}s</b> (level ${show}). Click a step above to go back.`;
+  const bc=colOf(v);$('#badge').style.setProperty('--c',bc);
+  $('#badge').innerHTML=`<i></i>${v.type==='node'?TIER[L]+' · level '+L:v.type==='root'?'Whole conference · level 12':'Older topics'}`;
+}
+const isOld=b=>!!(b&&(b.nw||b.old||b.key==='lost'));
+function mixC(h,t,f){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=p(h),B=p(t);return'#'+A.map((v,i)=>Math.round(v*(1-f)+B[i]*f).toString(16).padStart(2,'0')).join('')}
+function upTo(v,L){while(v>=0&&NODE[v]&&NODE[v].l<L)v=NODE[v].p;return v}
+const inSub=(v,i)=>upTo(v,NODE[i].l)===i;
+function ancAt(v,T){const u=upTo(v,T);return u>=0&&NODE[u]&&NODE[u].l===T?u:-1}
+let OLDI=null;
+function oldIdx(){if(!OLDI){OLDI=[];for(let j=0;j<NPAP;j++)if(PP.l[j]<0&&PP.o[j]>=0)OLDI.push(j)}return OLDI}
+// older papers inside view node i, split by the child at level T they fall under (-1 = attached above T)
+function oldSplit(i,T){const m=new Map();oldIdx().forEach(j=>{const a=PP.o[j];if(!inSub(a,i))return;const c=ancAt(a,T);if(!m.has(c))m.set(c,[0,0,0,0,0]);m.get(c)[PP.y[j]]++});return m}
+function oldSet(o){return oldIdx().filter(j=>{const a=PP.o[j];return inSub(a,o.i)&&ancAt(a,o.T)===o.c})}
+function bandsFor(v){
+  let out=[];const n=ny();
+  if(v.type==='root'||v.type==='node'){
+    const i=v.type==='root'?D.root:v.i,T=v.type==='root'?10:targetLv(NODE[v.i].l);
+    let home=desc(i,T).map(nodeBand).filter(b=>b.c.slice(0,n).some(x=>x>0));
+    home.forEach(b=>{b.g=slope(b.c,n);b.tot=b.c.slice(0,n).reduce((a,x)=>a+x,0)});
+    // 2025-tree topics first (sorted), new ROOTS-Grow nodes after them
+    const old=home.filter(b=>b.nw),cur=home.filter(b=>!b.nw);
+    cur.sort(ord==='g'?(a,b)=>a.g-b.g:(a,b)=>b.tot-a.tot);old.sort((a,b)=>b.tot-a.tot);
+    cur.forEach((b,k)=>b.color=PAL[k%PAL.length]);
+    old.forEach((b,k)=>{const c=PAL[(k+3)%PAL.length];b.color=mixC(c,'#0b0f15',.45);b.hatch=c});
+    out=old.concat(cur);
+  }else if(v.type==='old'&&!v.misc&&v.c>=0&&NODE[v.c].l>1&&(()=>{const T2=targetLv(NODE[v.c].l),m=oldSplit(v.c,T2);return[...m.keys()].filter(k=>k>=0).length>=2})()){
+    // follow the tree: split the older papers of this topic by its next named level
+    const i=v.c,T2=targetLv(NODE[i].l),m=oldSplit(i,T2);const L=[...m.entries()].map(([ch,c])=>({ch,c,t:c.reduce((a,x)=>a+x,0)})).sort((a,b)=>b.t-a.t);
+    L.forEach((o,k)=>{if(o.ch<0){out.push({key:'od'+i,old:1,name:'Attached directly to '+NODE[i].n,c:o.c,t:'faded',s:`Older branches that join the 2025 tree directly at “${NODE[i].n}” rather than inside one of its ${(TIER[T2]||'topic').toLowerCase()}s.`,pf:{old:{i,T:T2,c:-1}},drill:{type:'old',i,T:T2,c:-1,name:'Older topics attached directly to '+NODE[i].n}});return}
+      const nd=NODE[o.ch];out.push({key:'oc'+o.ch,old:1,name:'Older topics in '+nd.n,c:o.c,t:'faded',lvl:nd.l,s:`NeurIPS 2021-2024 papers whose ROOTS-Grow branch joins the 2025 tree inside the ${(TIER[nd.l]||'topic').toLowerCase()} “${nd.n}”.`,pf:{old:{i,T:T2,c:o.ch}},drill:{type:'old',i,T:T2,c:o.ch,name:'Older topics in '+nd.n}})});
+  }else if(v.type==='old'){
+    const J=v.misc?oldIdx().filter(j=>{const a=PP.o[j];if(!inSub(a,v.i))return false;const c=ancAt(a,v.T);return !v.misc.includes(c)}):oldSet(v);
+    const m=new Map();J.forEach(j=>{const b=PP.b[j];if(!m.has(b))m.set(b,[0,0,0,0,0]);m.get(b)[PP.y[j]]++});
+    const L=[...m.entries()].map(([id,c])=>({id,c,t:c.reduce((a,x)=>a+x,0)})).sort((a,b)=>b.t-a.t);
+    L.slice(0,12).forEach((o,k)=>{const br=D.br[o.id]||[o.id,'',0];out.push({key:'b'+o.id,old:1,name:br[0],c:o.c,t:'faded',
+      s:(br[1]?br[1]+' ':'')+`This branch was built by ROOTS-Grow and joins the 2025 tree at level ${br[2]}.`,pf:{oldv:v,br:o.id},drill:null})});
+    const rest=L.slice(12);if(rest.length){const c=[0,0,0,0,0];rest.forEach(o=>o.c.forEach((x,k)=>c[k]+=x));out.push({key:'other',old:1,name:`${rest.length} smaller branches`,c,t:'faded',s:'All the smaller older-topic branches in this group.',pf:{oldv:v,not:L.slice(0,12).map(o=>o.id)},drill:null})}
+  }
+  out=out.filter(b=>b.c.slice(0,n).some(x=>x>0));
+  out.forEach(b=>{b.g=slope(b.c,n);b.tot=b.c.slice(0,n).reduce((a,x)=>a+x,0);b.a=100*b.c[0]/TOT[0];b.z=100*b.c[n-1]/TOT[n-1]});
+  if(v.type==='old'){let ci=0;out.forEach(b=>{if(!b.color)b.color=PAL[ci++%PAL.length]})}
+  return out;
+}
+function title(v){
+  if(v.type==='root')return'All of NeurIPS, 2021 → 2025';
+  if(v.type==='node')return NODE[v.i].n;
+  if(v.type==='old')return v.name;
+  return areaName(v.a==='far'?'far':+v.a)+': faded topics';
+}
+function kpis(v){
+  const R=v.type==='old'?bandsNow.slice():bandsNow.filter(b=>!isOld(b)),n=ny(),el=$('#kpis');if(!R.length){el.innerHTML='';return}
+  const up=R.slice().sort((a,b)=>(b.z-b.a)-(a.z-a.a))[0],dn=R.slice().sort((a,b)=>(a.z-a.a)-(b.z-b.a))[0];
+  const tot=q=>bandsNow.reduce((s,b)=>s+b.c[q],0),a0=tot(0),a1=tot(n-1);
+  const kind=v.type==='node'?(TIER[targetLv(NODE[v.i].l)]||'topic').toLowerCase()+'s':v.type==='root'?'groups':(bandsNow.some(b=>b.drill)?'older-topic groups':'older branches');
+  const lv=v.type==='node'?'level '+targetLv(NODE[v.i].l):v.type==='root'?'level 10':'2021-2024 only';
+  let h=`<div class="kpi" style="--kc:#7c6cf2"><div class="k">Shown in the chart</div><div class="v">${R.length} ${kind}</div><div class="s">${lv} of the tree${R.length<bandsNow.length?' + older topics (hatched)':''}</div></div>`;
+  h+=`<div class="kpi" style="--kc:#1f77b4"><div class="k">Papers here</div><div class="v">${a0.toLocaleString()} → ${a1.toLocaleString()}</div><div class="s">${v.type==='root'?`accepted papers, ${Y[0]} → ${Y[n-1]}`:`${Y[0]} → ${Y[n-1]}, ${pct(100*a0/TOT[0])} → ${pct(100*a1/TOT[n-1])} of NeurIPS`}</div></div>`;
+  const card=(b,c,k,lab)=>`<div class="kpi btnk" style="--kc:${c}" data-k="${bandsNow.indexOf(b)}"><div class="k">${lab}</div><div class="v" style="font-size:15px">${esc(b.name)}</div><div class="s"><span style="color:${c};font-weight:700">${pct(b.a)} → ${pct(b.z)}</span> of all papers</div></div>`;
+  h+=up&&up.z>up.a?card(up,'#2ca02c',0,'Grew the most'):'<div class="kpi" style="--kc:#2ca02c"><div class="k">Grew the most</div><div class="v">none</div></div>';
+  h+=dn&&dn.z<dn.a&&dn!==up?card(dn,'#d62728',0,'Shrank the most'):'<div class="kpi" style="--kc:#d62728"><div class="k">Shrank the most</div><div class="v">none</div></div>';
+  el.innerHTML=h;$$('#kpis .btnk').forEach(c=>c.onclick=()=>details(+c.dataset.k));
+}
+function lead(v){
+  const R=v.type==='old'?bandsNow.slice():bandsNow.filter(b=>!isOld(b));if(!R.length)return'';
+  const up=R.slice().sort((a,b)=>(b.z-b.a)-(a.z-a.a))[0],dn=R.slice().sort((a,b)=>(a.z-a.a)-(b.z-b.a))[0];
+  let s='';
+  if(v.type==='node'){const nd=NODE[v.i],tl=targetLv(nd.l);s=`Inside it are ${bandsNow.length} ${(TIER[tl]||'topic').toLowerCase()}s (level ${tl}). `}
+  else if(v.type==='root')s='The five big groups of the 2025 tree. Older 2021-2024 topics are included inside them as new ROOTS-Grow nodes. ';
+  else if(v.type==='old')s=bandsNow.some(b=>b.drill)?'Older 2021-2024 topics, split by the part of the tree where their ROOTS-Grow branches attach (2025 is left out, since its papers define the tree). ':'Older 2021-2024 topics, split into the branches that ROOTS-Grow built for them (2025 is left out, since its papers define the tree). ';
+  else s='The largest new branches of old topics that rejoin the tree here. ';
+  return s+(page==='grow'?'Click a bar to open that area, or the cards below for details.':'Click any coloured area to open it, or the cards below for details.');
+  const g=up&&up.z>up.a;
+  if(g)s+=`<b>${esc(up.name)}</b> grew the most, <span class="up">${pct(up.a)} → ${pct(up.z)}</span> of all papers`;
+  if(dn&&dn.z<dn.a&&dn!==up)s+=`${g?', while ':''}<b>${esc(dn.name)}</b> shrank the most, <span class="dn">${pct(dn.a)} → ${pct(dn.z)}</span>`;
+  return s+'.';
+}
+
+const S=72;
+function fc(v){const n=v.length,d=[],m=[];for(let k=0;k<n-1;k++)d.push(v[k+1]-v[k]);m.push(d[0]);for(let k=1;k<n-1;k++)m.push(d[k-1]*d[k]<=0?0:(d[k-1]+d[k])/2);m.push(d[n-2]);
+  for(let k=0;k<n-1;k++){if(d[k]===0){m[k]=0;m[k+1]=0;continue}const a=m[k]/d[k],b=m[k+1]/d[k],h=a*a+b*b;if(h>9){const t=3/Math.sqrt(h);m[k]=t*a*d[k];m[k+1]=t*b*d[k]}}
+  return u=>{const k=Math.min(n-2,Math.max(0,Math.floor(u))),t=u-k,t2=t*t,t3=t2*t;return Math.max(0,(2*t3-3*t2+1)*v[k]+(t3-2*t2+t)*m[k]+(-2*t3+3*t2)*v[k+1]+(t3-t2)*m[k+1])}}
+function geo(bands,box){
+  const n=ny(),x=u=>box.l+box.w*u/(n-1),sums=Y.slice(0,n).map((_,k)=>bands.reduce((s,b)=>s+b.c[k],0));
+  const val=(b,k)=>mode==='cnt'?b.c[k]:mode==='abs'?100*b.c[k]/TOT[k]:(sums[k]?100*b.c[k]/sums[k]:0);
+  const us=[...Array(S)].map((_,j)=>(n-1)*j/(S-1));
+  const th=bands.map(b=>us.map(fc(Y.slice(0,n).map((_,k)=>val(b,k)))));
+  if(mode==='rel')us.forEach((u,j)=>{const t=th.reduce((s,a)=>s+a[j],0);if(t>0)th.forEach(a=>a[j]*=100/t)});
+  const totals=us.map((_,j)=>th.reduce((s,a)=>s+a[j],0)),top=Math.max(...totals)||1;
+  const ymax=style==='stream'?top*1.04:(mode==='rel'?100:top*1.1),y=v=>box.t+box.h*(1-v/ymax);
+  const base=us.map((_,j)=>style==='stream'?(ymax-totals[j])/2:0);
+  const G=bands.map((b,k)=>{const y0=[],y1=[];us.forEach((_,j)=>{y0.push(y(base[j]));base[j]+=th[k][j];y1.push(y(base[j]))});return{key:b.key,y0,y1}});
+  return{G,y,ymax,xs:us.map(x),yx:Y.slice(0,n).map((_,k)=>x(k)),at:k=>Math.round(k*(S-1)/(n-1)),n};
+}
+const rs=(a,n)=>{if(a.y0.length===n)return a;const f=v=>[...Array(n)].map((_,j)=>{const u=j*(v.length-1)/(n-1),k=Math.min(v.length-2,Math.floor(u)),t=u-k;return v[k]*(1-t)+v[k+1]*t});return{y0:f(a.y0),y1:f(a.y1)}};
+const pathOf=(xs,y0,y1)=>{let p=`M${xs[0].toFixed(1)},${y1[0].toFixed(1)}`;for(let j=1;j<xs.length;j++)p+=`L${xs[j].toFixed(1)},${y1[j].toFixed(1)}`;for(let j=xs.length-1;j>=0;j--)p+=`L${xs[j].toFixed(1)},${y0[j].toFixed(1)}`;return p+'Z'};
+const wrap=(s,max)=>{const w=String(s).split(/\s+/),L=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>max&&c){L.push(c);c=x}else c=(c+' '+x).trim()});if(c)L.push(c);return L};
+
+let anim=null;
+function render(from){
+  const v=stack[stack.length-1];bandsNow=bandsFor(v);
+  $('#vt').textContent=title(v);$('#lead').innerHTML=lead(v);kpis(v);
+  const n=ny(),few=Y.slice(0,n).filter((_,k)=>bandsNow.reduce((s,b)=>s+b.c[k],0)<15);
+  $('#note').textContent=few.length?`Fewer than 15 papers here in ${few.join(', ')}, so shares in those years can jump a lot.`:'';
+  const dl=depth==='tier'?'next step':depth+' level'+(depth>1?'s':'');$('#menuSum').textContent='View';$('#menuBtn').title='Current view: '+(page==='grow'?dl:`${style==='flow'?'Stacked':'Stream'} · ${({rel:'share inside',abs:'% of all',cnt:'papers'})[mode]} · ${dl}`);
+  rail();
+  if(page==='flow'){drawFlow(from);legend()}
+  if(page==='grow')drawChange();
+  try{history.replaceState(null,'',v.type==='node'?'#node='+NODE[v.i].id:v.type==='root'?location.pathname+location.search:'#node='+NODE[v.i].id)}catch(e){}
+  $('#treeLink').href='index.html'+(v.type==='node'&&!NODE[v.i].nw?'#node='+NODE[v.i].id:'');
+}
+function drawFlow(from){
+  const svg=$('#svg'),W=svg.clientWidth||900,phone=W<560,gut=phone?0:Math.min(290,Math.max(190,W*0.28));
+  const H=Math.round(phone?Math.max(300,W*0.95):Math.max(380,Math.min(560,W*0.5)));
+  const box={l:phone?34:48,t:8,w:W-(phone?34:48)-gut-(phone?6:18),h:H-8-30};
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+  const g=geo(bandsNow,box);geoNow=g;const n=g.n;
+  let ax='<g class="ax">';
+  if(style==='flow')for(let k=0;k<=4;k++){const val=g.ymax*k/4,yy=g.y(val);ax+=`<line x1="${box.l}" x2="${box.l+box.w}" y1="${yy}" y2="${yy}" stroke-dasharray="2 5"/><text x="${box.l-6}" y="${yy+4}" text-anchor="end">${mode==='cnt'?Math.round(val):(val<10&&mode!=='rel'?val.toFixed(1):val.toFixed(0))+'%'}</text>`}
+  Y.slice(0,n).forEach((yr,k)=>ax+=`<text x="${g.yx[k]}" y="${H-8}" text-anchor="${k===0?'start':k===n-1?'end':'middle'}" font-weight="700" fill="#c9d3de">${yr}</text>`);
+  lastBox={box,H,g};svg.innerHTML=ax+`</g><defs><clipPath id="pclip"><rect id="pcr" x="0" y="0" width="${W}" height="${H}"/></clipPath></defs><text class="yearbig" id="ybig" x="${box.l+16}" y="${box.t+70}"></text><g id="bandsG" clip-path="url(#pclip)">`+bandsNow.map((b,k)=>b.hatch?`<pattern id="hp${k}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="${b.color}"/><rect width="3.2" height="9" fill="${b.hatch}" fill-opacity=".55"/></pattern>`:'').join('')+scoreDefs(bandsNow,box,g,'sg')+bandsNow.map((b,k)=>`<path class="band" data-k="${k}" fill="${bandFill(b,k,'sg')}" style="${bandStroke(b)}"></path>`).join('')+'<g id="pvIn"></g><g id="dotsG"></g>'+'</g><g id="labs"></g>'+
+    `<line id="guide" y1="${box.t}" y2="${box.t+box.h}" stroke="#fff" stroke-opacity=".55" stroke-dasharray="3 3" style="display:none;pointer-events:none"/>`;
+  const P=$$('#svg .band');
+  const start=g.G.map(G=>(from&&from.byKey&&from.byKey[G.key])?rs(from.byKey[G.key],S):{y0:G.y0.map(()=>box.t+box.h),y1:G.y0.map(()=>box.t+box.h)});
+  if(from&&from.span){const sp=rs(from.span,S);let acc=sp.y0.slice();const tot=g.xs.map((_,j)=>g.G.reduce((s,G)=>s+(G.y0[j]-G.y1[j]),0)||1);
+    g.G.forEach((G,k)=>{const y0=acc.slice(),y1=acc.map((a,j)=>a-(sp.y0[j]-sp.y1[j])*(G.y0[j]-G.y1[j])/tot[j]);start[k]={y0,y1};acc=y1})}
+  const t0=performance.now(),dur=700,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;cancelAnimationFrame(anim);
+  (function step(now){const t=Math.min(1,(now-t0)/dur),e=ease(t);
+    g.G.forEach((G,k)=>{const a=start[k];P[k].setAttribute('d',pathOf(g.xs,G.y0.map((v,j)=>a.y0[j]+(v-a.y0[j])*e),G.y1.map((v,j)=>a.y1[j]+(v-a.y1[j])*e)))});
+    if(t<1)anim=requestAnimationFrame(step);else{if(!phone)labels(g,box,gut);drawDots(g);markPaper(g,box)}
+  })(t0);
+  P.forEach((p,k)=>{p.onmousemove=e=>tipOn(e,k);p.onmouseleave=()=>{tipOff();setHover(null)};p.onclick=()=>open(k);
+    p.addEventListener('touchstart',e=>{e.preventDefault();if(hover===k){open(k);return}tipOn(e.touches[0],k)},{passive:false})});
+  svg.onmouseleave=()=>{tipOff();setHover(null)};
+  prev={byKey:Object.fromEntries(g.G.map(G=>[G.key,{y0:G.y0,y1:G.y1}]))};
+}
+function drawDots(g){const L=$('#dotsG');if(!L)return;if(colorBy!=='score'||scoreSty!=='dots'){L.innerHTML='';return}let h='';
+  g.G.forEach((G,k)=>{const b=bandsNow[k],z=bandScore(b).z;for(let q=0;q<g.n;q++){if(z[q]==null)continue;const j=g.at(q),th=G.y0[j]-G.y1[j];if(th<9)continue;const r=Math.max(4,Math.min(9,th/3.2));
+    h+=`<circle cx="${g.yx[q]+(q===0?r+3:q===g.n-1?-r-3:0)}" cy="${(G.y0[j]+G.y1[j])/2}" r="${r}" fill="${scoreCol(z[q])}" stroke="#0b0f15" stroke-width="1.6" pointer-events="none"/>`}});L.innerHTML=h}
+function markPaper(g,box){const svg=$('#svg');svg.querySelectorAll('.pmark').forEach(e=>e.remove());$$('#svg .band').forEach(p=>p.classList.remove('hl'));
+  const pin=$('#pin');if(hlP<0){pin.classList.remove('on');return}const j=hlP,n=g.n,k=bandsNow.findIndex(b=>bandHas(b,j));
+  const yr=PP.y[j],here=k>=0&&yr<n;let h=`<div class="pt">📄 <b>${esc(PP.t[j])}</b><br><small>NeurIPS ${Y[yr]}${PP.r[j]!=null?` · mean rating ${PP.r[j].toFixed(2)}`:''} · ${here?`in <b>${esc(bandsNow[k].name)}</b>`:'not inside this view'}</small></div>`;
+  if(here&&bandsNow[k].drill)h+=`<button class="btn sm pri" id="pinOpen">Open its topic ▸</button>`;
+  h+=`<button class="btn sm" id="pinPath">Show its full path</button><a class="btn sm" href="https://openreview.net/forum?id=${encodeURIComponent(PP.i[j])}" target="_blank" rel="noopener">OpenReview ↗</a><button class="btn sm" id="pinX" title="Clear">✕</button>`;
+  pin.innerHTML=h;pin.classList.add('on');
+  $('#pinX').onclick=()=>{hlP=-1;markPaper(g,box)};$('#pinPath').onclick=()=>{if(PP.l[j]>=0)jump(PP.l[j]);else if(PP.o[j]>=0)jump(PP.o[j])};if($('#pinOpen'))$('#pinOpen').onclick=()=>open(k);
+  if(!here)return;const P=$$('#svg .band')[k];P.classList.add('hl');const G=g.G[k],x=g.yx[yr];let jj=0,dm=1e9;g.xs.forEach((xx,q)=>{const d=Math.abs(xx-x);if(d<dm){dm=d;jj=q}});
+  const y=(G.y0[jj]+G.y1[jj])/2;const m=document.createElementNS('http://www.w3.org/2000/svg','g');m.setAttribute('class','pmark');
+  m.innerHTML=`<circle class="r" cx="${x}" cy="${y}" r="9" fill="none" stroke="#fff" stroke-width="2"/><circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="${x}" cy="${y}" r="2.8" fill="#7c6cf2"/>`;svg.appendChild(m)}
+function labels(g,box,gut){
+  const L=$('#labs');if(!L)return;const n=g.n,last=g.at(n-1),xe=box.l+box.w,maxc=Math.floor((gut-52)/6.9),lh=15;
+  const sub=box.h>300;let it=g.G.map((G,k)=>({k,c:(G.y0[last]+G.y1[last])/2,th:G.y0[last]-G.y1[last],lines:wrap(bandsNow[k].name,maxc)}));
+  let need=it.reduce((a,x)=>a+x.lines.length*lh+(sub?13:0)+7,0);it.sort((a,b)=>b.th-a.th);
+  while(need>box.h+14&&it.length>1){const r=it.pop();need-=r.lines.length*lh+(sub?13:0)+7}
+  it.sort((a,b)=>a.c-b.c);it.forEach(x=>{x.h=x.lines.length*lh+(sub?13:0);x.y=x.c-x.h/2});
+  const gap=7,top=box.t-4,bot=box.t+box.h+4;
+  for(let a=0;a<it.length;a++){const lo=a?it[a-1].y+it[a-1].h+gap:top;if(it[a].y<lo)it[a].y=lo}
+  for(let a=it.length-1;a>=0;a--){const hi=a<it.length-1?it[a+1].y-gap-it[a].h:bot-it[a].h;if(it[a].y>hi)it[a].y=hi}
+  for(let a=0;a<it.length;a++){const lo=a?it[a-1].y+it[a-1].h+gap:top;if(it[a].y<lo)it[a].y=lo}
+  let s='';it.forEach(x=>{const b=bandsNow[x.k],ly=x.y+x.h/2,x2=xe+18;
+    s+=`<g class="glab" data-k="${x.k}"><path d="M${xe},${x.c}C${xe+10},${x.c} ${xe+8},${ly} ${x2},${ly}" fill="none" stroke="${b.color}" stroke-width="1.7"/><rect x="${x2+2}" y="${ly-5}" width="10" height="10" rx="2.5" fill="${b.color}" stroke="#000"/>`+
+    x.lines.map((ln,j)=>`<text x="${x2+18}" y="${x.y+lh*j+11.5}" font-weight="600">${esc(ln)}${j===x.lines.length-1?` <tspan fill="#a99cff" class="ib">ⓘ</tspan>`:''}</text>`).join('')+(sub?`<text x="${x2+18}" y="${x.y+lh*x.lines.length+10}" font-size="11" fill="#93a1b1">${pct(b.a)} → <tspan fill="${b.z>=b.a?'#4cc26b':'#ef5a5a'}" font-weight="700">${pct(b.z)}</tspan> of all</text>`:'')+'</g>'});
+  L.innerHTML=s;
+  $$('#labs .glab').forEach(el=>{const k=+el.dataset.k;el.onmouseenter=()=>setHover(k);el.onmouseleave=()=>setHover(null);el.onclick=e=>{if(e.target.classList.contains('ib'))details(k);else open(k)}});
+  setHover(hover);
+}
+function legend(){
+  $('#legend').innerHTML=bandsNow.map((b,k)=>({b,k})).reverse().map(({b,k})=>`<div class="lg" data-k="${k}"><span class="sw" style="background:${b.color}"></span><span class="t">${esc(b.name)}<small>${pct(b.a)} → ${pct(b.z)} of all papers</small></span>${b.t?`<span class="chip ${b.t}">${b.t}</span>`:'<span></span>'}<span class="go">›</span></div>`).join('');
+  $$('#legend .lg').forEach(r=>r.onclick=()=>details(+r.dataset.k));
+}
+function drawChange(){
+  const svg=$('#svg2'),n=ny(),W=svg.clientWidth||900,phone=W<560;
+  const rows=bandsNow.map((b,k)=>({k,b,d:b.z-b.a})).filter(r=>!isOld(r.b)).sort((p,q)=>q.d-p.d);
+  const lostNote=bandsNow.some(isOld);let s,H;
+  if(phone){
+    const maxc=Math.floor((W-10)/7.2);rows.forEach(r=>{r.lines=wrap(r.b.name,maxc);r.h=r.lines.length*16+42});
+    H=rows.reduce((a,r)=>a+r.h,0)+(lostNote?64:30);const M=Math.max(...rows.map(r=>Math.abs(r.d)),.01),zx=W/2,sx=v=>zx+v/M*(W/2-58);
+    s=`<g class="ax"><line x1="${zx}" x2="${zx}" y1="20" y2="${H-(lostNote?40:4)}" stroke="#93a1b1"/><text x="0" y="12">◀ smaller in ${Y[n-1]}</text><text x="${W}" y="12" text-anchor="end">bigger ▶</text></g>`;let yy=26;
+    rows.forEach(r=>{const x1=Math.min(zx,sx(r.d)),w=Math.max(2,Math.abs(sx(r.d)-zx)),by=yy+r.lines.length*16+4;
+      s+=`<g class="crow" data-k="${r.k}"><rect x="0" y="${yy-4}" width="${W}" height="${r.h}" fill="transparent"/>`+r.lines.map((ln,j)=>`<text x="0" y="${yy+11+j*16}" fill="#e8edf3" font-size="13">${esc(ln)}</text>`).join('')+
+      `<rect x="${x1}" y="${by}" width="${w}" height="16" rx="4" fill="${r.d>=0?'#2ca02c':'#d62728'}" stroke="#000"/><text x="${r.d>=0?x1+w+5:x1-5}" y="${by+12}" text-anchor="${r.d>=0?'start':'end'}" font-size="11.5" font-weight="700" fill="${r.d>=0?'#4cc26b':'#ef5a5a'}">${r.d>=0?'+':''}${r.d.toFixed(Math.abs(r.d)<.1?2:1)} pts</text></g>`;yy+=r.h});
+    if(lostNote)s+=`<text x="0" y="${H-22}" font-size="11.5" fill="#93a1b1">New ROOTS-Grow nodes (hatched) are left out:</text><text x="0" y="${H-6}" font-size="11.5" fill="#93a1b1">by definition they have no 2025 papers.</text>`;
+  }else{
+    const nameW=Math.min(360,W*0.36),maxc=Math.floor((nameW-24)/6.9);rows.forEach(r=>{r.lines=wrap(r.b.name,maxc);r.h=Math.max(42,r.lines.length*16+18)});
+    const x0=nameW+12,rw=110,bw=W-x0-rw-70,M=Math.max(...rows.map(r=>Math.abs(r.d)),.01),zx=x0+35+bw/2,sx=v=>zx+v/M*bw/2;H=rows.reduce((a,r)=>a+r.h,0)+(lostNote?66:44);
+    s=`<g class="ax"><line x1="${zx}" x2="${zx}" y1="22" y2="${H-(lostNote?28:6)}" stroke="#93a1b1" stroke-width="1.5"/><text x="${zx}" y="13" text-anchor="middle" fill="#c9d3de">no change</text><text x="${x0}" y="13">◀ smaller share in ${Y[n-1]}</text><text x="${W-rw}" y="13" text-anchor="end">bigger share in ${Y[n-1]} ▶</text><text x="${W}" y="13" text-anchor="end">${Y[0]} → ${Y[n-1]}</text></g>`;let yy=28;
+    rows.forEach((r,q)=>{const cy=yy+r.h/2,x1=Math.min(zx,sx(r.d)),w=Math.max(2,Math.abs(sx(r.d)-zx));
+      s+=`<g class="crow" data-k="${r.k}"><rect x="0" y="${yy}" width="${W}" height="${r.h}" rx="8" fill="${q%2?'#ffffff06':'transparent'}"/><rect x="6" y="${cy-6}" width="10" height="12" rx="2" fill="${r.b.color}" stroke="#000"/>`+
+      r.lines.map((ln,j)=>`<text x="24" y="${cy-(r.lines.length-1)*8+j*16+4.5}" fill="#e8edf3" font-size="13">${esc(ln)}</text>`).join('')+
+      `<rect x="${x1}" y="${cy-10}" width="${w}" height="20" rx="5" fill="${r.d>=0?'#2ca02c':'#d62728'}" stroke="#000" stroke-width="1.3"/><text x="${r.d>=0?x1+w+7:x1-7}" y="${cy+4.5}" text-anchor="${r.d>=0?'start':'end'}" font-size="12.5" font-weight="700" fill="${r.d>=0?'#4cc26b':'#ef5a5a'}">${r.d>=0?'+':''}${r.d.toFixed(Math.abs(r.d)<.1?2:1)} pts</text>`+
+      `<text x="${W-4}" y="${cy+4.5}" text-anchor="end" font-size="12" fill="#93a1b1">${pct(r.b.a)} → ${pct(r.b.z)}</text></g>`;yy+=r.h});
+    if(lostNote)s+=`<text x="6" y="${H-6}" font-size="12" fill="#93a1b1">New ROOTS-Grow nodes (hatched) are left out here: by definition they have no 2025 papers.</text>`;
+  }
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);svg.innerHTML=s;
+  $$('#svg2 .crow').forEach(el=>{el.style.cursor='pointer';el.onclick=()=>details(+el.dataset.k)});
+}
+function previewIn(k){const L=$('#pvIn');if(!L)return;L.innerHTML='';if(k==null||page!=='flow'||!geoNow)return;const b=bandsNow[k];const K=kidsOf(b);if(!K||K.length<2)return;
+  const g=geoNow,G=g.G[k],n=g.n,us=[...Array(S)].map((_,j)=>(n-1)*j/(S-1));const sums=Y.slice(0,n).map((_,q)=>K.reduce((s,x)=>s+x.c[q],0));
+  const th=K.map(x=>us.map(fc(Y.slice(0,n).map((_,q)=>sums[q]?x.c[q]/sums[q]:0))));us.forEach((_,j)=>{const t=th.reduce((s,a)=>s+Math.max(0,a[j]),0)||1;th.forEach(a=>a[j]=Math.max(0,a[j])/t)});
+  const box=lastBox.box;let acc=us.map(()=>0),paths='',labs='';const defs=K.map((x,c)=>x.hatch?`<pattern id="pvh${c}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="${x.color}"/><rect width="3.2" height="9" fill="${x.hatch}" fill-opacity=".55"/></pattern>`:'').join('')+scoreDefs(K,box,g,'pvg');
+  K.forEach((x,c)=>{const lo=acc.slice(),hi=acc.map((a,j)=>a+th[c][j]);acc=hi;const H=G.y0.map((y0,j)=>y0-G.y1[j]);
+    const yb=G.y0.map((y0,j)=>y0-H[j]*lo[j]),yt=G.y0.map((y0,j)=>y0-H[j]*hi[j]);
+    paths+=`<path d="${pathOf(g.xs,yb,yt)}" fill="${bandFill(x,c,'pvg')}" stroke="#0b0f15" stroke-width="1" style="${colorBy==='score'&&scoreSty!=='dots'?`stroke:${x.hatch||x.color};stroke-width:1.6`:''}"/>`;
+    let bj=0,bt=0;yb.forEach((v,j)=>{const t=v-yt[j];if(j>yb.length*.12&&j<yb.length*.88&&t>bt){bt=t;bj=j}});
+    if(bt>=13){const fs=Math.min(12.5,bt*.62),tw=x.name.length*fs*.58,xx=Math.max(box.l+tw/2+6,Math.min(box.l+box.w-tw/2-6,g.xs[bj]));labs+=`<text x="${xx}" y="${(yb[bj]+yt[bj])/2+fs*.35}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="700" fill="#fff" stroke="#0b0f15" stroke-width="3" paint-order="stroke" pointer-events="none">${esc(x.name)}</text>`}});
+  L.innerHTML=`<defs>${defs}</defs><g pointer-events="none">${paths}<path d="${pathOf(g.xs,G.y0,G.y1)}" fill="none" stroke="#fff" stroke-width="2.5"/>${labs}</g>`}
+function setHover(k){if(k!==hover)previewIn(k);hover=k;$$('#svg .band').forEach((p,j)=>p.classList.toggle('dim',k!=null&&j!==k));$$('#labs .glab').forEach(el=>el.classList.toggle('dim',k!=null&&+el.dataset.k!==k))}
+// ---------- review-score colouring
+let YS=null;function yStats(){if(YS)return YS;YS=Y.map((_,k)=>{let s=0,q=0,c=0;for(let j=0;j<NPAP;j++)if(PP.y[j]===k&&PP.r[j]!=null){s+=PP.r[j];q+=PP.r[j]*PP.r[j];c++}const m=s/c;return{m,sd:Math.sqrt(Math.max(1e-9,q/c-m*m))}});return YS}
+const SC=new Map();
+function bandScore(b){const key=b.key+'|'+(b.pf?JSON.stringify(b.pf):'');if(SC.has(key))return SC.get(key);const ys=yStats(),J=b.pf?papersFor(b.pf):[],s=Y.map(()=>0),c=Y.map(()=>0),raw=Y.map(()=>0);
+  J.forEach(j=>{const r=PP.r[j];if(r==null)return;const k=PP.y[j];s[k]+=(r-ys[k].m)/ys[k].sd;raw[k]+=r;c[k]++});
+  const out={z:s.map((v,k)=>c[k]>=3?v/c[k]:null),raw:raw.map((v,k)=>c[k]?v/c[k]:null),n:c};SC.set(key,out);return out}
+function scoreCol(z){if(z==null)return'#33404f';const t=Math.max(-1,Math.min(1,z/.25)),S=[[33,102,172],[103,169,207],[244,239,230],[239,138,98],[178,24,43]];
+  const u=(t+1)/2*4,i=Math.min(3,Math.floor(u)),f=u-i,a=S[i],b=S[i+1];return'#'+a.map((v,q)=>Math.round(v+(b[q]-v)*f).toString(16).padStart(2,'0')).join('')}
+function avgZ(b){const sc=bandScore(b);let s=0,c=0;sc.z.forEach((z,k)=>{if(z!=null){s+=z*sc.n[k];c+=sc.n[k]}});return c?s/c:null}
+function scoreDefs(list,box,g,pre){if(colorBy!=='score'||scoreSty!=='year')return'';const n=g.n;return list.map((b,k)=>{const z=bandScore(b).z;return`<linearGradient id="${pre}${k}" gradientUnits="userSpaceOnUse" x1="${box.l}" x2="${box.l+box.w}" y1="0" y2="0">${Y.slice(0,n).map((_,q)=>`<stop offset="${((g.yx[q]-box.l)/box.w).toFixed(4)}" stop-color="${scoreCol(z[q])}"/>`).join('')}</linearGradient>`}).join('')}
+function bandFill(b,k,pre){if(colorBy==='score'&&scoreSty==='year')return`url(#${pre}${k})`;if(colorBy==='score'&&scoreSty==='avg')return scoreCol(avgZ(b));return b.hatch?`url(#${pre==='sg'?'hp':'pvh'}${k})`:b.color}
+function bandStroke(b){return colorBy==='score'&&scoreSty!=='dots'?`stroke:${b.hatch||b.color};stroke-width:${isOld(b)?2:2.6};${isOld(b)?'stroke-dasharray:6 4;':''}`:''}
+function bandHas(b,j){if(!b.pf)return false;if(b.pf.node!=null)return PP.l[j]>=0&&inSub(PP.l[j],b.pf.node);const key='h|'+JSON.stringify(b.pf);if(!SC.has(key))SC.set(key,new Set(papersFor(b.pf)));return SC.get(key).has(j)}
+const PVC=new Map();
+function kidsOf(b){if(!b.drill)return null;const key=b.key+'|'+depth+'|'+ord;if(!PVC.has(key)){try{PVC.set(key,bandsFor(Object.assign({},b.drill)))}catch(e){PVC.set(key,null)}}return PVC.get(key)}
+function miniStack(K,w,h,n){const sums=Y.slice(0,n).map((_,q)=>K.reduce((s,b)=>s+b.c[q],0)),X=q=>w*q/(n-1);let acc=Y.slice(0,n).map(()=>0),out='';
+  K.forEach(b=>{const lo=acc.slice(),hi=acc.map((a,q)=>a+(sums[q]?b.c[q]/sums[q]:0));acc=hi;
+    const P=hi.map((v,q)=>`${X(q).toFixed(1)},${(h*(1-v)).toFixed(1)}`).join(' ')+' '+lo.map((v,q)=>`${X(q).toFixed(1)},${(h*(1-v)).toFixed(1)}`).reverse().join(' ');
+    out+=`<polygon points="${P}" fill="${b.color}" stroke="#0b0f15" stroke-width=".8"/>`});
+  return`<svg width="${w}" height="${h+14}" viewBox="0 0 ${w} ${h+14}" style="display:block;overflow:visible">${out}<text x="0" y="${h+12}" font-size="10" fill="#93a1b1">${Y[0]}</text><text x="${w}" y="${h+12}" font-size="10" fill="#93a1b1" text-anchor="end">${Y[n-1]}</text></svg>`}
+function previewHTML(b,w){const K=kidsOf(b);if(!K||K.length<1)return'';const n=b.drill.type==='old'?4:ny(),tl=b.drill.type==='node'?targetLv(NODE[b.drill.i].l):null;
+  const H=K.filter(x=>!isOld(x)),sums=K.reduce((a,x)=>a+x.c[n-1],0);
+  const lab=b.drill.type==='old'?`${K.length} older branch${K.length>1?'es':''}`:`${H.length} ${(TIER[tl]||'topic').toLowerCase()}${H.length>1?'s':''} · level ${tl}`;
+  const top=(b.drill.type==='old'?K:H).slice().sort((p,q)=>q.c[n-1]-p.c[n-1]||q.tot-p.tot);
+  return`<div class="pv"><div class="pvh">Inside: ${lab}</div>${miniStack(K,w,54,n)}<ul class="${top.length>9?"many":""}">${top.map(x=>`<li><i style="background:${x.color}"></i><span>${esc(x.name)}</span><em>${b.drill.type==='old'?x.tot+' papers':pct(sums?100*x.c[n-1]/sums:0)}</em></li>`).join('')}</ul>${K.length>H.length&&b.drill.type!=='old'?`<div class="pvm">Older topics inside it are shown hatched · click to open</div>`:'<div class="pvm">Click to open</div>'}</div>`}
+function tipOn(e,k){
+  setHover(k);const tip=$('#tip'),b=bandsNow[k],g=geoNow,svg=$('#svg'),box=svg.getBoundingClientRect(),wb=$('#flowCard').getBoundingClientRect();
+  const sx=(e.clientX-box.left)*(svg.viewBox.baseVal.width/box.width);let j=0,dm=1e9;g.yx.forEach((x,i)=>{const d=Math.abs(x-sx);if(d<dm){dm=d;j=i}});
+  const gd=$('#guide');gd.setAttribute('x1',g.yx[j]);gd.setAttribute('x2',g.yx[j]);gd.style.display='';
+  const n=ny(),sums=Y.slice(0,n).map((_,q)=>bandsNow.reduce((s,x)=>s+x.c[q],0));
+  const coarse=matchMedia('(hover:none)').matches;
+  tip.innerHTML=`<b>${esc(b.name)}</b>${b.t?`<span class="chip ${b.t}">${b.t}</span>`:''}${(()=>{const K=kidsOf(b);if(!K||K.length<2)return'';const tl=b.drill&&b.drill.type==='node'?targetLv(NODE[b.drill.i].l):null;const nn=K.filter(x=>x.nw).length;return`<div style="margin-top:6px;color:#c3ccd6;font-size:12px">Inside, shown in the area: <b style="color:#fff">${K.length-nn} ${(TIER[tl]||'topic').toLowerCase()}s</b>${nn?` + ${nn} new ROOTS-Grow node${nn>1?'s':''} (hatched)`:''}</div>`})()}${(()=>{const sc=bandScore(b);return`<table style="margin-top:6px"><tr style="color:#93a1b1;font-size:11px"><td>Year</td><td>Papers</td><td>Share</td><td title="Mean reviewer rating as a z-score within the year">Rating z</td></tr>${Y.slice(0,n).map((yr,i)=>`<tr style="color:${i===j?'#fff;font-weight:700':'#b9c4cf'}"><td>${yr}</td><td>${b.c[i]}</td><td>${pct(sums[i]?100*b.c[i]/sums[i]:0)}</td><td>${sc.z[i]==null?'-':`<i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${scoreCol(sc.z[i])};margin-right:5px;vertical-align:-1px;border:1px solid #000"></i>${(sc.z[i]>=0?'+':'')+sc.z[i].toFixed(2)}`}</td></tr>`).join('')}</table>`})()}<div class="h">${b.drill?(matchMedia('(hover:none)').matches?'Tap again to open it':'Click to open the topics inside'):'Deepest layer'}</div>`;
+  tip.style.display='block';const tw=tip.offsetWidth,th=tip.offsetHeight;
+  let lx=e.clientX-wb.left+16,ly=e.clientY-wb.top+16;if(lx+tw>wb.width-8)lx=e.clientX-wb.left-tw-16;if(lx<8)lx=8;if(ly+th>wb.height-8)ly=Math.max(8,e.clientY-wb.top-th-16);
+  // keep the box off the area so the preview inside it stays visible
+  if(!coarse&&$('#pvIn')&&$('#pvIn').childNodes.length){const G=g.G[k],sc=box.height/svg.viewBox.baseVal.height,jj=Math.max(0,Math.min(G.y0.length-1,Math.round((sx-g.xs[0])/(g.xs[g.xs.length-1]-g.xs[0])*(G.y0.length-1))));
+    const top=box.top-wb.top+G.y1[jj]*sc,bot=box.top-wb.top+G.y0[jj]*sc;if(top-th-12>8)ly=top-th-12;else if(bot+12+th<wb.height-8)ly=bot+12;else{ly=8;lx=box.left-wb.left+box.width-tw-8}}
+  tip.style.left=lx+'px';tip.style.top=ly+'px';
+}
+function tipOff(){$('#tip').style.display='none';const gd=$('#guide');if(gd)gd.style.display='none'}
+function open(k){const b=bandsNow[k];if(!b.drill){details(k);return}
+  tipOff();closeDrawer();const G=page==='flow'&&geoNow?geoNow.G[k]:null;stack.push(Object.assign({},b.drill,{color:b.color}));hover=null;render(G?{span:{y0:G.y0,y1:G.y1}}:null);toTop()}
+function go(k){stack=stack.slice(0,k+1);render(prev);toTop()}
+function toTop(){if(scrollY>160)scrollTo({top:0,behavior:'smooth'})}
+function colorPath(){for(let k=1;k<stack.length;k++){const v=stack[k];if(v.color||v.type!=='node')continue;let c=null;try{const bb=bandsFor(stack[k-1]);const f=bb.find(b=>b.i===v.i)||bb.find(b=>b.i!=null&&chain(v.i).includes(b.i));if(f)c=f.color}catch(e){}v.color=c||'#7c6cf2'}}
+const ARW='<svg class="arw" viewBox="0 0 22 12" width="22" height="12"><path d="M1 6h17M13 1.5L19 6l-6 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function spark(c,n,col,w=72,h=22){const v=c.slice(0,n).map((x,k)=>100*x/TOT[k]),mx=Math.max(...v)||1,P=v.map((x,k)=>[k*(w-6)/(n-1)+3,h-3-(x/mx)*(h-6)]);
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><polyline points="${P.map(p=>p.map(z=>z.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${P[n-1][0].toFixed(1)}" cy="${P[n-1][1].toFixed(1)}" r="3" fill="${col}" stroke="#000" stroke-width=".8"/></svg>`}
+function details(k){const b=bandsNow[k],n=ny();detailsBand(b,Y.slice(0,n).map((_,q)=>bandsNow.reduce((s,x)=>s+x.c[q],0)),()=>{if(page!=='flow')setPage('flow',true);open(k)})}
+function detailsBand(b,sums,onOpen){
+  const n=sums?sums.length:5;
+  $('#drawer').innerHTML=`<button class="btn sm x" id="dx">✕ Close</button><h2><span style="color:${b.color}">■</span> ${esc(b.name)}</h2>
+    <div class="row">${b.t?`<span class="chip ${b.t}">${b.t}</span>`:''}${b.lvl?`<span class="chip gr">${TIER[b.lvl]} · level ${b.lvl}</span>`:''}${b.r!=null?`<span class="chip gr">mean 2025 rating ${b.r.toFixed(2)}</span>`:''}<span class="chip gr">${b.tot.toLocaleString()} papers</span></div>
+    ${b.s?`<div class="sent">${esc(b.s)}</div>`:''}
+    <div class="row" style="color:var(--mute);font-size:12.5px">Share of all papers, ${Y[0]}-${Y[n-1]} ${spark(b.c,n,b.color,150,40)}</div>
+    <table class="yt"><tr><th>Year</th><th>Papers</th><th>% of all</th>${sums?'<th>% inside</th>':''}</tr>${Y.slice(0,n).map((yr,q)=>`<tr><td>${yr}</td><td>${b.c[q]}</td><td>${pct(100*b.c[q]/TOT[q])}</td>${sums?`<td>${pct(sums[q]?100*b.c[q]/sums[q]:0)}</td>`:''}</tr>`).join('')}</table>
+    ${b.drill?previewHTML(b,Math.min(360,innerWidth-80)):''}
+    <div class="acts">${b.drill?`<button class="btn pri" id="dOpen">Open the topics inside ▸</button>`:''}${b.id!=null&&!b.nw?`<a class="btn" href="index.html#node=${b.id}">🌳 Show in tree explorer</a>`:''}</div>
+    ${b.pf?'<section class="pp" id="pp"></section>':''}`;
+  $('#dx').onclick=closeDrawer;if($('#dOpen'))$('#dOpen').onclick=onOpen;if(b.pf)paperList(b.pf);
+  $('#drawer').classList.add('on');$('#scrim').classList.add('on');$('#drawer').scrollTop=0;
+}
+const PP=D.papers,NPAP=PP.i.length;
+function papersFor(pf){const out=[];
+  if(pf.old||pf.oldv||pf.oldmisc){let J;if(pf.old)J=oldSet(pf.old);else if(pf.oldmisc)J=oldIdx().filter(j=>{const a=PP.o[j];return inSub(a,pf.oldmisc.i)&&!pf.oldmisc.keep.includes(ancAt(a,pf.oldmisc.T))});else{const v=pf.oldv;J=v.misc?oldIdx().filter(j=>{const a=PP.o[j];return inSub(a,v.i)&&!v.misc.includes(ancAt(a,v.T))}):oldSet(v)}
+    return J.filter(j=>(!pf.br||PP.b[j]===pf.br)&&(!pf.not||!pf.not.includes(PP.b[j])))}
+  if(pf.node!=null){const L=NODE[pf.node].l;for(let j=0;j<NPAP;j++){let v=PP.l[j];if(v<0)continue;while(v>=0&&NODE[v]&&NODE[v].l<L)v=NODE[v].p;if(v===pf.node)out.push(j)}}
+  else for(let j=0;j<NPAP;j++){if(PP.l[j]>=0)continue;if(pf.lost){out.push(j);continue}
+    if(PP.a[j]!==String(pf.area))continue;if(pf.br&&PP.b[j]!==pf.br)continue;if(pf.not&&pf.not.includes(PP.b[j]))continue;out.push(j)}
+  return out}
+function paperList(pf){
+  const all=papersFor(pf),box=$('#pp');let yr=-1,q='',sort='r',lim=25;
+  const cnt=Y.map((_,k)=>all.filter(j=>PP.y[j]===k).length);
+  function draw(){
+    let L=all.filter(j=>(yr<0||PP.y[j]===yr)&&(!q||PP.t[j].toLowerCase().includes(q)));
+    L.sort(sort==='r'?(a,b)=>(PP.y[b]-PP.y[a])||((PP.r[b]??-9)-(PP.r[a]??-9)):sort==='o'?(a,b)=>(PP.y[a]-PP.y[b])||((PP.r[b]??-9)-(PP.r[a]??-9)):(a,b)=>PP.t[a].localeCompare(PP.t[b]));
+    box.querySelector('.pl').innerHTML=L.slice(0,lim).map(j=>`<li><a href="https://openreview.net/forum?id=${encodeURIComponent(PP.i[j])}" target="_blank" rel="noopener">${esc(PP.t[j])}</a><div class="m"><b>NeurIPS ${Y[PP.y[j]]}</b>${PP.r[j]!=null?` · mean reviewer rating ${PP.r[j].toFixed(2)}`:''}</div></li>`).join('')||'<li class="m">No papers match.</li>';
+    box.querySelector('.more').style.display=L.length>lim?'':'none';box.querySelector('.more').textContent=`Show more (${(L.length-lim).toLocaleString()} left)`;
+    box.querySelector('.pc').textContent=`${L.length.toLocaleString()} paper${L.length===1?'':'s'}`;
+    box.querySelectorAll('.chips button').forEach(c=>c.classList.toggle('on',+c.dataset.y===yr));
+  }
+  box.innerHTML=`<h3>Papers in this topic <span class="pc" style="color:var(--mute);font-weight:500;font-size:13px"></span></h3>
+    <p class="pnote">Accepted NeurIPS papers placed here, with links to OpenReview. Rating scales differ between years, so compare ratings within one year.</p>
+    <div class="chips"><button data-y="-1">All ${all.length.toLocaleString()}</button>${Y.map((y,k)=>cnt[k]?`<button data-y="${k}">${y} · ${cnt[k]}</button>`:'').join('')}</div>
+    <div class="pbar"><input placeholder="Search titles" aria-label="Search paper titles"><select aria-label="Sort papers"><option value="r">Newest first, best rated</option><option value="o">Oldest first, best rated</option><option value="t">Title A-Z</option></select></div>
+    <ul class="pl"></ul><button class="btn sm more" style="margin-top:10px">Show more</button>`;
+  box.querySelectorAll('.chips button').forEach(c=>c.onclick=()=>{yr=+c.dataset.y;lim=25;draw()});
+  box.querySelector('input').oninput=e=>{q=e.target.value.trim().toLowerCase();lim=25;draw()};
+  box.querySelector('select').onchange=e=>{sort=e.target.value;draw()};
+  box.querySelector('.more').onclick=()=>{lim+=25;draw()};
+  draw();
+}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1900)}
+function closeDrawer(){$('#drawer').classList.remove('on');$('#scrim').classList.remove('on')}
+$('#scrim').onclick=closeDrawer;
+
+const navKids=i=>{const nx=NAVLV.find(l=>l<NODE[i].l);return nx?desc(i,nx):[]};
+const openSet=new Set();
+const tnHTML=(n,car)=>`<div class="tn" data-i="${n.i}">${car}<span class="nm">${esc(n.n)}<small>level ${n.l} · ${n.c.reduce((a,b)=>a+b,0).toLocaleString()} papers</small></span>${spark(n.c,5,TCOL[n.t]||'#7c6cf2')}${n.t?`<span class="chip ${n.t}">${n.t}</span>`:'<span></span>'}</div>`;
+function navRow(i){const n=NODE[i],kids=n.l>1?navKids(i):[],isOpen=openSet.has(i);
+  let h=tnHTML(n,`<span class="car ${isOpen?'open':''}" data-t="${i}">${kids.length?'▶':''}</span>`);
+  if(isOpen&&kids.length)h+=`<div class="sub">${kids.map(navRow).join('')}</div>`;return h}
+function renderBrowse(){
+  const q=$('#q').value.trim().toLowerCase(),L=$('#treeList');
+  if(q.length>=2){const hits=D.nodes.filter(n=>n.n.toLowerCase().includes(q)).sort((a,b)=>b.l-a.l).slice(0,60);
+    L.innerHTML=hits.length?hits.map(n=>tnHTML(n,'<span></span>')).join(''):'<p style="color:var(--mute);padding:10px">No topic matches.</p>'}
+  else L.innerHTML=desc(D.root,10).map(navRow).join('');
+  $$('#treeList .car[data-t]').forEach(el=>el.onclick=e=>{e.stopPropagation();const i=+el.dataset.t;openSet.has(i)?openSet.delete(i):openSet.add(i);renderBrowse()});
+  $$('#treeList .tn[data-i]').forEach(el=>el.onclick=()=>jump(+el.dataset.i));
+
+}
+function jump(i){
+  const n=NODE[i];let target=i;
+  if(n.l===1){target=n.p;depth=1;segSync()}
+  stack=[{type:'root'}].concat(chain(target).filter(v=>v!==D.root&&(NAVLV.includes(NODE[v].l)||v===target)).map(v=>({type:'node',i:v,name:NODE[v].n})));
+  chain(target).forEach(v=>openSet.add(v));
+  setPage('flow');
+  if(n.l===1){const k=bandsNow.findIndex(b=>b.i===i);if(k>=0)setTimeout(()=>details(k),600)}
+}
+$('#q').oninput=renderBrowse;
+
+const MINI=(cols,ys)=>{const w=300,h=110;let base=[0,0,0,0,0],s='';cols.forEach((c,q)=>{const top=base.map((b,k)=>b+ys[q][k]);s+=`<polygon points="${top.map((v,k)=>`${k*w/4},${(h-v*h).toFixed(1)}`).join(' ')} ${[4,3,2,1,0].map(k=>`${k*w/4},${(h-base[k]*h).toFixed(1)}`).join(' ')}" fill="${c}" stroke="#000"/>`;base=top});return `<svg viewBox="0 0 ${w} ${h}">${s}</svg>`};
+const BAR=`<svg viewBox="0 0 300 96"><line x1="150" x2="150" y1="0" y2="96" stroke="#93a1b1"/><rect x="150" y="10" width="110" height="18" rx="4" fill="#2ca02c" stroke="#000"/><rect x="150" y="39" width="46" height="18" rx="4" fill="#2ca02c" stroke="#000"/><rect x="88" y="68" width="62" height="18" rx="4" fill="#d62728" stroke="#000"/></svg>`;
+$('#guideCards').innerHTML=[
+ ['Height is share','Each coloured area is a group of topics. Its height in a year is the share of that year\'s accepted papers that went to it. A widening area means the topic grew.',MINI(['#1f77b4','#ff7f0e','#9467bd'],[[.5,.45,.42,.38,.33],[.4,.4,.38,.36,.34],[.1,.15,.2,.26,.33]])],
+ ['Click to open','Clicking an area opens the topics inside it, like zooming into a branch of the tree. The path at the top shows where you are; tap any step of it to go back.',MINI(['#2ca02c','#17becf','#e377c2','#bcbd22'],[[.3,.28,.26,.24,.22],[.25,.25,.24,.24,.24],[.25,.25,.26,.26,.27],[.2,.22,.24,.26,.27]])],
+ ['Who grew','The second tab ranks every topic of the current view by how much its share of all papers changed from 2021 to 2025. Green grew, red shrank.',BAR],
+ ['New nodes for older topics','2021-2024 papers that fit no 2025 topic get new nodes built layer by layer by ROOTS-Grow. Each new node sits in the tree at its own level, next to the 2025 topics, and is drawn hatched.',MINI(['#8c564b','#1f77b4','#ff7f0e'],[[.2,.17,.15,.12,0],[.4,.42,.43,.44,.5],[.4,.41,.42,.44,.5]])],
+ ['Change the view','⚙ switches between Stacked and Stream, shows % of all papers or raw counts, and sets what opens when you click: "Next step" goes to the next named level (Group → Research area → Sub-field → Topic), or pick 1, 2 or 3 levels down.',''],
+ ['Review scores and papers','Switch “Colour shows” to Review score to colour each area by the mean reviewer rating of its papers, year by year. Type a paper title in “Find a paper” to highlight the topic it belongs to at every level.',''],
+ ['Toolbar','⟲ Reset returns to the whole conference with default settings, ▶ Play replays the years, 🔗 Link copies a link to the current view, and ⤓ Export downloads the chart or its numbers. Keys: R reset, P play, Esc one level up.',''],
+ ['Trend labels','rising, new, stable and declining come from a bootstrap test of each topic\'s 2021-2025 slope. Very small topics can move a lot from year to year.','']
+].map(([t,p,f],i)=>`<div class="card gc"><div class="n">${i+1}</div><h3>${t}</h3><p>${p}</p>${f}</div>`).join('');
+
+
+// ---------------- hype map
+function ranks(a){const o=a.map((v,i)=>[v,i]).sort((p,q)=>p[0]-q[0]),r=Array(a.length);let i=0;while(i<o.length){let j=i;while(j+1<o.length&&o[j+1][0]===o[i][0])j++;for(let k=i;k<=j;k++)r[o[k][1]]=(i+j)/2;i=j+1}return r}
+function spearman(a,b){const x=ranks(a),y=ranks(b),n=a.length,mx=x.reduce((s,v)=>s+v)/n,my=y.reduce((s,v)=>s+v)/n;let c=0,sx=0,sy=0;for(let i=0;i<n;i++){c+=(x[i]-mx)*(y[i]-my);sx+=(x[i]-mx)**2;sy+=(y[i]-my)**2}return c/Math.sqrt(sx*sy)}
+const med=a=>{const s=a.slice().sort((p,q)=>p-q);return s[Math.floor(s.length/2)]};
+function drawHype(){
+  const pts=nodesAt(hyLv).filter(n=>n.sl!=null&&n.r!=null),svg=$('#svg3'),W=svg.clientWidth||800,phone=W<560;
+  const H=Math.round(phone?Math.max(360,W*1.05):Math.min(580,Math.max(420,W*0.62))),m={l:phone?52:62,r:phone?8:14,t:phone?30:14,b:phone?66:56};
+  const X=pts.map(p=>p.sl),Yv=pts.map(p=>p.r),rho=spearman(X,Yv),mx=med(X),my=med(Yv);
+  const pad=(lo,hi)=>{const d=(hi-lo)||1;return[lo-d*.08,hi+d*.08]};
+  const [x0,x1]=pad(Math.min(...X),Math.max(...X)),[y0,y1]=pad(Math.min(...Yv),Math.max(...Yv));
+  const sx=v=>m.l+(W-m.l-m.r)*(v-x0)/(x1-x0),sy=v=>m.t+(H-m.t-m.b)*(1-(v-y0)/(y1-y0));
+  const n=pts.length,ax=X.reduce((s,v)=>s+v)/n,ay=Yv.reduce((s,v)=>s+v)/n;let bxy=0,bxx=0;X.forEach((v,i)=>{bxy+=(v-ax)*(Yv[i]-ay);bxx+=(v-ax)**2});const bt=bxy/bxx,al=ay-bt*ax;
+  let s='<g class="ax">';
+  for(let k=0;k<=4;k++){const xv=x0+(x1-x0)*k/4,yv=y0+(y1-y0)*k/4;s+=`<line x1="${sx(xv)}" x2="${sx(xv)}" y1="${m.t}" y2="${H-m.b}" stroke-dasharray="2 5"/><text x="${sx(xv)}" y="${H-m.b+16}" text-anchor="middle">${xv.toFixed(2)}</text><line x1="${m.l}" x2="${W-m.r}" y1="${sy(yv)}" y2="${sy(yv)}" stroke-dasharray="2 5"/><text x="${m.l-6}" y="${sy(yv)+4}" text-anchor="end">${yv.toFixed(2)}</text>`}
+  s+=`<text x="${(m.l+W-m.r)/2}" y="${H-8}" text-anchor="middle" fill="#c9d3de" font-weight="600">${phone?'Growth 2021 → 2025 →':'Growth 2021 → 2025 (change of log₂ share per year) →'}</text><text transform="translate(${phone?11:14},${(m.t+H-m.b)/2}) rotate(-90)" text-anchor="middle" fill="#c9d3de" font-weight="600">Mean rating of 2025 papers →</text></g>`;
+  s+=`<line x1="${sx(mx)}" x2="${sx(mx)}" y1="${m.t}" y2="${H-m.b}" stroke="#7c6cf2" stroke-opacity=".6" stroke-dasharray="6 4"/><line x1="${m.l}" x2="${W-m.r}" y1="${sy(my)}" y2="${sy(my)}" stroke="#7c6cf2" stroke-opacity=".6" stroke-dasharray="6 4"/>`;
+  const q=(x,y,t,an)=>`<text x="${x}" y="${y}" text-anchor="${an}" font-size="${phone?10.5:12}" font-weight="700" fill="#c3ccd6" opacity=".9">${t}</text>`;
+  if(phone){s+=q(W-m.r,m.t-10,'↗ growing, well rated','end')+q(m.l,m.t-10,'↖ shrinking, well rated','start')+q(W-m.r,H-m.b+30,'↘ growing, weaker','end')+q(m.l,H-m.b+30,'↙ shrinking, weaker','start')}
+  else s+=q(W-m.r-6,m.t+14,'Growing, well reviewed','end')+q(W-m.r-6,H-m.b-8,'Growing, weaker reviews','end')+q(m.l+6,m.t+14,'Shrinking, well reviewed','start')+q(m.l+6,H-m.b-8,'Shrinking, weaker reviews','start');
+  s+=`<line x1="${sx(x0)}" y1="${sy(al+bt*x0)}" x2="${sx(x1)}" y2="${sy(al+bt*x1)}" stroke="#ef5a5a" stroke-width="2.5"/>`;
+  const big=Math.max(...pts.map(p=>p.c[4]))||1;
+  pts.slice().sort((p,q)=>q.c[4]-p.c[4]).forEach(p=>{const r=(phone?2:3.2)+(phone?6.5:13)*Math.sqrt(p.c[4]/big);s+=`<circle class="hd" data-i="${p.i}" cx="${sx(p.sl).toFixed(1)}" cy="${sy(p.r).toFixed(1)}" r="${r.toFixed(1)}" fill="${TCOL[p.t]||'#7c6cf2'}" fill-opacity=".85" stroke="#000" stroke-width="1.2" style="cursor:pointer"/>`});
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);svg.innerHTML=s;
+  const tip=$('#tip3'),wb=$('#hyCard');
+  $$('#svg3 .hd').forEach(c=>{const p=NODE[+c.dataset.i];
+    const show=e=>{const r=wb.getBoundingClientRect();tip.innerHTML=`<b style="display:block;margin-bottom:4px">${esc(p.n)}</b>${p.t?`<span class="chip ${p.t}">${p.t}</span> `:''}<div style="margin-top:4px;color:#c3ccd6">Growth ${p.sl.toFixed(3)} · rating ${p.r.toFixed(2)}<br>${p.c[4]} papers in 2025 (${pct(100*p.c[0]/TOT[0])} → ${pct(100*p.c[4]/TOT[4])} of all)</div>`;tip.style.display='block';
+      let lx=e.clientX-r.left+14,ly=e.clientY-r.top+14;if(lx+tip.offsetWidth>r.width-8)lx=e.clientX-r.left-tip.offsetWidth-14;if(ly+tip.offsetHeight>r.height-8)ly=e.clientY-r.top-tip.offsetHeight-14;tip.style.left=Math.max(6,lx)+'px';tip.style.top=Math.max(6,ly)+'px';c.setAttribute('stroke','#fff')};
+    c.onmousemove=show;c.onmouseleave=()=>{tip.style.display='none';c.setAttribute('stroke','#000')};
+    c.onclick=()=>{tip.style.display='none';const b=nodeBand(p.i);b.tot=b.c.reduce((x,y)=>x+y,0);b.color=TCOL[p.t]||'#7c6cf2';detailsBand(b,null,()=>{closeDrawer();jump(p.i)})}});
+  const nm=({8:'research areas',5:'sub-fields',3:'topics'})[hyLv];
+  $('#hypeLead').innerHTML=`Each dot is one of the ${n} ${nm}. ${nm[0].toUpperCase()+nm.slice(1)} that grew faster from ${Y[0]} to ${Y[4]} received <b>${rho<0?'lower':'higher'} mean reviewer ratings</b> in ${Y[4]} (Spearman ρ = <b style="color:${rho<0?'#ef5a5a':'#4cc26b'}">${rho.toFixed(2)}</b>; red line: least-squares fit). We refer to this pattern as the <b>hype penalty</b>. It is a correlation across topics, not evidence that growth causes lower ratings. Dashed lines mark the median growth and the median rating.`;
+  const up=pts.filter(p=>p.sl>mx&&p.r>=my).sort((a,b)=>b.sl-a.sl).slice(0,6),hot=pts.filter(p=>p.sl>mx&&p.r<my).sort((a,b)=>b.sl-a.sl).slice(0,6);
+  const li=a=>a.map(p=>`<div class="it" data-i="${p.i}">${esc(p.n)}<small>growth ${p.sl.toFixed(2)} · rating ${p.r.toFixed(2)} · ${p.c[4]} papers in 2025</small></div>`).join('')||'<p class="empty" style="color:var(--mute)">None at this level.</p>';
+  $('#picks').innerHTML=`<h3 style="color:#4cc26b">Growing and well reviewed</h3>${li(up)}<h3 style="color:#ef5a5a;margin-top:16px">Growing fast, weaker reviews</h3>${li(hot)}<p style="color:var(--mute);font-size:12px;margin:12px 2px 0">Click a name to see its numbers and open it in the flow chart.</p>`;
+  $$('#picks .it').forEach(el=>el.onclick=()=>{const p=NODE[+el.dataset.i],b=nodeBand(p.i);b.tot=b.c.reduce((x,y)=>x+y,0);b.color=TCOL[p.t]||'#7c6cf2';detailsBand(b,null,()=>{closeDrawer();jump(p.i)})});
+}
+$$('#sHyLv button').forEach(b=>b.onclick=()=>{$$('#sHyLv button').forEach(x=>x.classList.toggle('on',x===b));hyLv=+b.dataset.v;drawHype()});
+
+// ---------------- guide extras: levels, researcher help, checks
+(function(){
+  const ex=l=>{const a=nodesAt(l).sort((p,q)=>q.c.reduce((x,y)=>x+y)-p.c.reduce((x,y)=>x+y));return a.length?a[0].n:''};
+  const rows=[[12,'All of NeurIPS','the whole conference'],[10,'Group','5 very broad groups'],[9,'Large area','10 pairs of research areas'],[8,'Research area','20 areas, a good first stop'],[6,'Theme','82 themes (levels 6-7)'],[5,'Sub-field','165 sub-fields, the size a research group works in'],[3,'Topic','660 topics (levels 3-4)'],[2,'Narrow topic','1,321 narrow topics'],[1,'First-layer topic','2,643 topics of about two 2025 papers each'],[0,'Paper','5,286 NeurIPS 2025 papers (the leaves)']];
+  $('#lvTable').innerHTML='<tr><th>Name used here</th><th>Level</th><th>Nodes</th><th>What it is</th><th>Largest example</th></tr>'+rows.map(([l,n,w])=>`<tr><td><b>${n}</b></td><td>${l}</td><td>${l===0?'5,286':nodesAt(l).length.toLocaleString()}</td><td>${w}</td><td style="color:var(--mute)">${l&&l<12?esc(ex(l)):''}</td></tr>`).join('');
+  $('#helpCards').innerHTML=[
+   ['Choose a direction','Open Flow and walk from a Group to its Research areas and Sub-fields to see which parts of NeurIPS are growing and which are shrinking.'],
+   ['Check your own topic','Search for it in Browse topics. You get its share of papers for each year, its trend label and the topics next to it.'],
+   ['Weigh growth against reviews','The Hype map relates the growth of each sub-field to the mean rating of its 2025 papers, and lists growing sub-fields whose papers are still rated above the median.'],
+   ['See what faded','The hatched new nodes show research lines from 2021-2024 that the 2025 tree no longer covers, at their own level inside the area they belong to.'],
+   ['Read the evidence','Every number links back to the tree explorer, where you can read the papers, reviews and advice for any topic.'],
+   ['Reuse the figures','Every view can be exported as a PNG or SVG figure and as a CSV table, and shared as a link that opens the same view, for a related-work section, a talk or a course.']
+  ].map(([t,p],i)=>`<div class="card gc"><div class="n">${i+1}</div><h3>${t}</h3><p>${p}</p></div>`).join('');
+  $('#checks').innerHTML=[
+   ['69.6%','of 2025 papers return to their own first-layer pair when placed with themselves left out (chance 0.04%)'],
+   ['84.3% · 88.9%','return to their own Sub-field and Research area'],
+   ['0.74-0.98','agreement (Spearman) of topic trends when a second encoder, SPECTER, is used instead of MPNet'],
+   ['0.35 vs 0.08','LLM entailment judge score of the chosen topic vs a random topic for the same paper'],
+   ['17,842','accepted papers 2021-2025, plus 919 public rejected papers and 75,246 reviews'],
+   ['5% rule','a paper with no topic above the 5th percentile of 2025 scores (0.628) counts as having no 2025 home']
+  ].map(([b,t])=>`<div class="card"><b>${b}</b><span>${t}</span></div>`).join('');
+})();
+
+function setPage(p,quiet){page=p;$$('.tab,.bnav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));
+  $('#viewHead').style.display=(p==='flow'||p==='grow')?'':'none';$('#playBtn').style.display=p==='flow'?'':'none';$('#menu').classList.remove('on');
+  $$('#menu .mg').forEach(el=>el.style.display=(p==='grow'&&el.dataset.g==='flow')?'none':'');
+  if(p==='flow'||p==='grow')render(null);if(p==='browse')renderBrowse();if(p==='hype')drawHype();if(!quiet)closeDrawer();scrollTo({top:0})}
+$$('.tab,.bnav button').forEach(b=>b.onclick=()=>setPage(b.dataset.p));
+$('#menuBtn').onclick=e=>{e.stopPropagation();$('#menu').classList.toggle('on');$('#xmenu').classList.remove('on')};
+document.addEventListener('click',e=>{if(!$('#menuWrap').contains(e.target))$('#menu').classList.remove('on')});
+let lastBox=null,playing=0;
+function play(){cineOpen()}
+function resetAll(){playing++;hlP=-1;colorBy='topic';$$('#sCol button').forEach(x=>x.classList.toggle('on',x.dataset.v==='topic'));scoreSty='year';syncScore();$('#pq').value='';stack=[{type:'root'}];depth='tier';mode='rel';style='flow';ord='g';segSync();closeDrawer();$('#menu').classList.remove('on');$('#xmenu').classList.remove('on');
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}setPage('flow',true);toTop();toast('View reset to the whole conference')}
+$('#resetBtn').onclick=resetAll;$('#playBtn').onclick=play;
+$('#shareBtn').onclick=async()=>{const u=location.href;try{await navigator.clipboard.writeText(u);toast('Link to this view copied')}catch(e){prompt('Copy this link:',u)}};
+$('#expBtn').onclick=e=>{e.stopPropagation();$('#xmenu').classList.toggle('on');$('#menu').classList.remove('on')};
+document.addEventListener('click',e=>{if(!e.target.closest('#xmenu,#expBtn'))$('#xmenu').classList.remove('on')});
+function slug(){return(title(stack[stack.length-1])||'view').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,60)}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function chartSVG(){
+  const src=page==='grow'?$('#svg2'):$('#svg'),vb=src.getAttribute('viewBox').split(' ').map(Number),W=vb[2],H=vb[3],top=64,bot=34;
+  const v=stack[stack.length-1],sub=page==='grow'?`Change in share of all accepted papers, ${Y[0]} → ${Y[ny()-1]}`:`${({rel:'Share of papers inside this area',abs:'Share of all accepted papers',cnt:'Number of papers'})[mode]}, NeurIPS ${Y[0]}-${Y[ny()-1]}`;
+  const css=`text{font-family:Inter,Segoe UI,Arial,sans-serif}.ax text{fill:#93a1b1;font-size:12px}.ax line{stroke:#263040}.band{stroke:#0b0f15;stroke-width:1.1}.glab{font-size:12.5px;fill:#e8edf3}.ib{display:none}.yearbig{display:none}`;
+  const inner=src.innerHTML.replace(/clip-path="url\(#pclip\)"/,'');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W+40}" height="${H+top+bot}" viewBox="0 0 ${W+40} ${H+top+bot}"><style>${css}</style><rect width="100%" height="100%" fill="#0b0f15"/>
+<text x="20" y="30" font-size="19" font-weight="700" fill="#ffffff">${esc(title(v))}</text><text x="20" y="51" font-size="13" fill="#93a1b1">${esc(sub)}</text>
+<g transform="translate(20,${top})">${inner}</g><text x="20" y="${H+top+bot-10}" font-size="11" fill="#93a1b1">ROOTS-Shift · NeurIPS papers placed on the NeurIPS 2025 ROOTS topic tree · github.com/waqi786/ROOTS-Shift</text></svg>`}
+$('#xSvg').onclick=()=>{dl(new Blob([chartSVG()],{type:'image/svg+xml'}),`ROOTS_Shift_${slug()}.svg`);$('#xmenu').classList.remove('on');toast('SVG downloaded')};
+$('#xPng').onclick=()=>{const sv=chartSVG(),img=new Image(),sc=3;img.onload=()=>{const c=document.createElement('canvas');c.width=img.width*sc;c.height=img.height*sc;const x=c.getContext('2d');x.scale(sc,sc);x.drawImage(img,0,0);c.toBlob(b=>{dl(b,`ROOTS_Shift_${slug()}.png`);toast('PNG downloaded')},'image/png')};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv);$('#xmenu').classList.remove('on')};
+$('#xCsv').onclick=()=>{const n=ny(),q=x=>'"'+String(x).replace(/"/g,'""')+'"';
+  const sums=Y.slice(0,n).map((_,k)=>bandsNow.reduce((s,b)=>s+b.c[k],0));
+  let rows=[['topic','tree_level','tree_node_id','trend'].concat(Y.slice(0,n).map(y=>'papers_'+y),Y.slice(0,n).map(y=>'pct_of_all_'+y),Y.slice(0,n).map(y=>'pct_inside_'+y)).join(',')];
+  bandsNow.forEach(b=>rows.push([q(b.name),b.lvl??'',b.id??'',b.t||''].concat(b.c.slice(0,n),b.c.slice(0,n).map((c,k)=>(100*c/TOT[k]).toFixed(3)),b.c.slice(0,n).map((c,k)=>sums[k]?(100*c/sums[k]).toFixed(3):'')).join(',')));
+  dl(new Blob([rows.join('\n')],{type:'text/csv'}),`ROOTS_Shift_${slug()}.csv`);$('#xmenu').classList.remove('on');toast('CSV downloaded')};
+// ================= cinematic player =================
+const CI={on:false};
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), seg=(p,a,b)=>clamp((p-a)/(b-a));
+const smooth=u=>u*u*(3-2*u);
+function cineData(){
+  const v=stack[stack.length-1],n=ny(),YY=Y.slice(0,n);
+  const B=bandsFor(v).filter(b=>b.c.slice(0,n).some(x=>x>0));
+  const sums=YY.map((_,k)=>B.reduce((s,b)=>s+b.c[k],0));
+  const sh=B.map(b=>YY.map((_,k)=>sums[k]?b.c[k]/sums[k]:0));
+  const R=B.map((b,i)=>({b,i})).filter(o=>!isOld(o.b));
+  const dz=o=>o.b.z-o.b.a;
+  const up=R.slice().sort((p,q)=>dz(q)-dz(p))[0],dn=R.slice().sort((p,q)=>dz(p)-dz(q))[0];
+  const lost=-1;
+  let kids=null;
+  if(up&&up.b.drill&&up.b.drill.type==='node'){const C=bandsFor(Object.assign({},up.b.drill)).filter(b=>b.c.slice(0,n).some(x=>x>0));
+    const cs=YY.map((_,k)=>C.reduce((s,b)=>s+b.c[k],0));kids={C,sh:C.map(b=>YY.map((_,k)=>cs[k]?b.c[k]/cs[k]:0))};
+    const R2=C.filter(b=>!isOld(b));kids.up=R2.slice().sort((p,q)=>(q.z-q.a)-(p.z-p.a))[0]}
+  const hy=nodesAt(5).filter(x=>x.sl!=null&&x.r!=null);
+  return{v,n,YY,B,sums,sh,up,dn,lost,kids,hy,name:title(v)};
+}
+function scenes(d){
+  const S=[],n=d.n,Y0=d.YY[0],Y1=d.YY[n-1],root=d.v.type==='root';
+  const unit=root?'research group':d.v.type==='node'?(TIER[targetLv(NODE[d.v.i].l)]||'topic').toLowerCase():'group';
+  const q=t=>t.replace(/&/g,'and');
+  const add=(name,text,draw,min)=>{const w=text.split(/\s+/).length;S.push({name,dur:Math.max((min||4500)*.85,w*330+900),caps:[[0,text]],draw})};
+  add('What it shows',`This chart shows how ${root?'NeurIPS research topics':q(d.name)} changed from ${Y0} to ${Y1}, using ${d.sums.reduce((a,b)=>a+b,0).toLocaleString()} accepted papers.`,sIntro,5000);
+  add('How to read',`Each colour is one ${unit}. Its height is its share of that year's papers, so a wider band means the topic grew.`,sYears,7000);
+  const up=d.up&&d.up.b.z>d.up.b.a?d.up:null,dn=d.dn&&d.dn.b.z<d.dn.b.a&&d.dn!==d.up?d.dn:null;
+  if(up){const r=up.b.a>0?up.b.z/up.b.a:0;add('Rising topic',`Proof one: ${q(up.b.name)} grew from ${pct(up.b.a)} to ${pct(up.b.z)} of all papers${r>=1.5?`, about ${r.toFixed(1)} times larger`:''}.`,p=>sFocus(p,up.i,'#4cc26b','grew'))}
+  if(dn)add('Shrinking topic',`Proof two: ${q(dn.b.name)} fell from ${pct(dn.b.a)} to ${pct(dn.b.z)} of all papers.`,p=>sFocus(p,dn.i,'#ef5a5a','shrank'));
+  if(up&&d.kids&&d.kids.C.length>1){const ku=d.kids.up&&d.kids.up.z>d.kids.up.a?d.kids.up:null;
+    add('Look inside',`Click any colour to open the topics inside it. Inside ${q(up.b.name)}, ${ku?`${q(ku.name)} grew the fastest`:`there are ${d.kids.C.length} smaller topics`}.`,sZoom,7000)}
+  if(d.hy.length>10){const X=d.hy.map(x=>x.sl),Yv=d.hy.map(x=>x.r),rho=spearman(X,Yv);
+    add('Growth and reviews',`It also links growth to reviews. Sub-fields that grew faster got ${rho<0?'lower':'higher'} mean ratings in ${Y1}, with a correlation of ${rho.toFixed(2)}.`,sHype,7500)}
+  add('How it helps','So a researcher can see which topics are rising, which are fading, and how they are reviewed, and then read the papers behind each one.',sOutro,6000);
+  S.at(-1).end=true;
+  let t=0;S.forEach(s=>{s.t0=t;t+=s.dur});return{S,T:t};
+}
+// ---------- geometry helpers
+function geoC(sh,box,revealX){ // returns per band dense top/bottom (y px) and xs
+  const n=sh[0].length,P=36,xs=[],tops=sh.map(()=>[]),bots=sh.map(()=>[]);
+  const yx=k=>box.l+box.w*(n===1?0:k/(n-1));
+  for(let k=0;k<n-1;k++)for(let j=0;j<P;j++){const u=j/P,uu=smooth(u);xs.push(yx(k)+(yx(k+1)-yx(k))*u);
+    let acc=0;sh.forEach((s,i)=>{const v=s[k]+(s[k+1]-s[k])*uu;bots[i].push(acc);acc+=v;tops[i].push(acc)})}
+  xs.push(yx(n-1));let acc=0;sh.forEach((s,i)=>{bots[i].push(acc);acc+=s[n-1];tops[i].push(acc)});
+  const Yp=v=>box.t+box.h*(1-v);
+  return{xs,top:tops.map(a=>a.map(Yp)),bot:bots.map(a=>a.map(Yp)),yx,Yp};
+}
+function areaPath(xs,top,bot,xmax){let a='',b='';const m=xs.length;let last=m-1;for(let j=0;j<m;j++)if(xs[j]>xmax){last=j;break}
+  const X=j=>Math.min(xs[j],xmax);
+  for(let j=0;j<=last;j++)a+=(j?'L':'M')+X(j).toFixed(1)+','+top[j].toFixed(1);
+  for(let j=last;j>=0;j--)b+='L'+X(j).toFixed(1)+','+bot[j].toFixed(1);return a+b+'Z'}
+function axes(box,g,n,op=1){let s=`<g opacity="${op}">`;[0,.25,.5,.75,1].forEach(v=>{const y=g.Yp(v);s+=`<line x1="${box.l}" x2="${box.l+box.w}" y1="${y}" y2="${y}" stroke="#2a3444" stroke-dasharray="3 6"/><text x="${box.l-10}" y="${y+5}" text-anchor="end" fill="#93a1b1" font-size="${CI.fs*.8}">${v*100}%</text>`});
+  for(let k=0;k<n;k++)s+=`<text x="${g.yx(k)}" y="${box.t+box.h+CI.fs*1.6}" text-anchor="${k===0?'start':k===n-1?'end':'middle'}" fill="#c9d3de" font-weight="700" font-size="${CI.fs*.9}">${CI.d.YY[k]}</text>`;
+  return s+'</g>'}
+function chartBox(){const W=CI.W,H=CI.H,port=W<H*1.05,lab=!port&&W>=760;
+  const l=port?CI.fs*3.2:CI.fs*4,r=lab?Math.min(380,W*.27):CI.fs*1.2,t=port?H*.13:H*.15,b=port?H*.3:H*.2;return{l,t,w:W-l-r,h:H-t-b,lab}}
+function bandsSVG(sh,cols,box,xmax,opa,stroke){const g=geoC(sh,box);let s='';
+  sh.forEach((_,i)=>{s+=`<path d="${areaPath(g.xs,g.top[i],g.bot[i],xmax)}" fill="${cols[i]}" fill-opacity="${opa?opa[i]:1}" stroke="${stroke&&stroke[i]?'#fff':'#0b0f15'}" stroke-width="${stroke&&stroke[i]?3:1.2}"/>`});return{s,g}}
+function rlabels(names,cols,sh,box,g,op,only){ // right side labels at last year
+  if(!box.lab||op<=0)return'';const n=sh[0].length,mid=sh.map((_,i)=>(g.top[i].at(-1)+g.bot[i].at(-1))/2);
+  let it=names.map((nm,i)=>({i,c:mid[i],th:g.bot[i].at(-1)-g.top[i].at(-1),L:wrap(nm,30)})).filter(x=>!only||only.includes(x.i));
+  const lh=CI.fs*1.05;it.sort((a,b)=>b.th-a.th);let need=it.reduce((a,x)=>a+x.L.length*lh+CI.fs*1.3,0);while(need>box.h+20&&it.length>1){const r=it.pop();need-=r.L.length*lh+CI.fs*1.3}
+  it.sort((a,b)=>b.c-a.c);it.forEach(x=>{x.h=x.L.length*lh+CI.fs*.9;x.y=x.c-x.h/2});
+  for(let a=1;a<it.length;a++)if(it[a].y>it[a-1].y-it[a].h-6)it[a].y=it[a-1].y-it[a].h-6;
+  const bot=box.t+box.h;if(it.length&&it[0].y+it[0].h>bot){const sh2=it[0].y+it[0].h-bot;it.forEach(x=>x.y-=sh2)}
+  for(let a=it.length-1;a>=0;a--){const hi=a<it.length-1?it[a+1].y+it[a+1].h+6:box.t;if(it[a].y<hi)it[a].y=hi}
+  const xe=box.l+box.w;let s=`<g opacity="${op}">`;
+  it.forEach(x=>{const ly=x.y+x.h/2;s+=`<path d="M${xe},${x.c}C${xe+12},${x.c} ${xe+10},${ly} ${xe+22},${ly}" stroke="${cols[x.i]}" stroke-width="2" fill="none"/><rect x="${xe+26}" y="${ly-6}" width="12" height="12" rx="3" fill="${cols[x.i]}" stroke="#000"/>`+
+    x.L.map((t,j)=>`<text x="${xe+46}" y="${x.y+lh*(j+.8)}" fill="#e8edf3" font-weight="600" font-size="${CI.fs*.85}">${esc(t)}</text>`).join('')+
+    `<text x="${xe+46}" y="${x.y+lh*x.L.length+CI.fs*.75}" fill="#93a1b1" font-size="${CI.fs*.72}">${pct(100*sh[x.i][0])} → <tspan fill="#fff" font-weight="700">${pct(100*sh[x.i][n-1])}</tspan> of this view</text>`});
+  return s+'</g>'}
+function head(txt,sub,op=1){return`<g opacity="${op}"><text x="${CI.fs*1.4}" y="${CI.H*.075}" fill="#fff" font-weight="800" font-size="${CI.fs*1.5}">${esc(txt)}</text>${sub?`<text x="${CI.fs*1.4}" y="${CI.H*.075+CI.fs*1.45}" fill="#93a1b1" font-size="${CI.fs*.85}">${esc(sub)}</text>`:''}</g>`}
+const cols=()=>CI.d.B.map(b=>b.color);const names=()=>CI.d.B.map(b=>b.name);
+// ---------- scenes
+function sIntro(p){const d=CI.d,W=CI.W,H=CI.H,box={l:0,t:H*.12,w:W,h:H*.88};const {s}=bandsSVG(d.sh,cols(),box,W*ease(seg(p,0,.8)),d.B.map(()=>.22));
+  const a=ease(seg(p,.05,.35)),b=ease(seg(p,.3,.6)),c=ease(seg(p,.55,.85));const fs=CI.fs,cx=W/2;
+  const tot0=Math.round(d.sums[0]*b),tot1=Math.round(d.sums[d.n-1]*b);
+  return s+`<rect width="${W}" height="${H}" fill="url(#vig)"/>
+  <text x="${cx}" y="${H*.36-(1-a)*20}" opacity="${a}" text-anchor="middle" fill="#a99cff" font-weight="700" letter-spacing="3" font-size="${fs*.9}">ROOTS-SHIFT · TOPIC FLOW</text>
+  <text x="${cx}" y="${H*.36+fs*2.6-(1-a)*20}" opacity="${a}" text-anchor="middle" fill="#fff" font-weight="800" font-size="${Math.min(fs*2.6,W/(d.name.length*.55+4))}">${esc(d.v.type==='root'?'NeurIPS '+d.YY[0]+' → '+d.YY[d.n-1]:d.name)}</text>
+  <g opacity="${b}"><text x="${cx-fs*7}" y="${H*.36+fs*6.2}" text-anchor="middle" fill="#fff" font-weight="800" font-size="${fs*2.2}">${tot0.toLocaleString()}</text><text x="${cx-fs*7}" y="${H*.36+fs*7.6}" text-anchor="middle" fill="#93a1b1" font-size="${fs*.8}">papers in ${d.YY[0]}</text>
+  <text x="${cx}" y="${H*.36+fs*6}" text-anchor="middle" fill="#a99cff" font-size="${fs*1.8}">→</text>
+  <text x="${cx+fs*7}" y="${H*.36+fs*6.2}" text-anchor="middle" fill="#fff" font-weight="800" font-size="${fs*2.2}">${tot1.toLocaleString()}</text><text x="${cx+fs*7}" y="${H*.36+fs*7.6}" text-anchor="middle" fill="#93a1b1" font-size="${fs*.8}">papers in ${d.YY[d.n-1]}</text></g>
+  <text x="${cx}" y="${H*.36+fs*10}" opacity="${c}" text-anchor="middle" fill="#c3ccd6" font-size="${fs*.9}">${d.sums.reduce((a,b)=>a+b,0).toLocaleString()} accepted papers · ${d.n} years · one shared topic tree</text>`}
+function sRead(p){const d=CI.d,box=chartBox();const g0=geoC(d.sh,box);const k=Math.min(d.B.length-1,Math.max(0,d.B.findIndex(b=>!isOld(b))));
+  const a=ease(seg(p,0,.25)),b=ease(seg(p,.2,.55)),c=ease(seg(p,.55,.85));
+  const op=d.B.map((_,i)=>i===k?1:.12+.88*c);const {s,g}=bandsSVG(d.sh,cols(),box,box.l+box.w*Math.max(b,.0001),op);
+  let x=g.yx(Math.min(2,d.n-1)),i0=Math.round((x-box.l)/box.w*(g.xs.length-1)),yt=g.top[k][i0],yb=g.bot[k][i0];
+  const br=b>.9?`<g opacity="${ease(seg(p,.4,.55))*(1-c*.6)}"><line x1="${x}" x2="${x}" y1="${yt}" y2="${yb}" stroke="#fff" stroke-width="3"/><line x1="${x-8}" x2="${x+8}" y1="${yt}" y2="${yt}" stroke="#fff" stroke-width="3"/><line x1="${x-8}" x2="${x+8}" y1="${yb}" y2="${yb}" stroke="#fff" stroke-width="3"/>
+  <rect x="${x+14}" y="${(yt+yb)/2-CI.fs*1.1}" width="${CI.fs*11}" height="${CI.fs*2.2}" rx="10" fill="#0b0f15" stroke="#fff" stroke-opacity=".5"/><text x="${x+14+CI.fs*.7}" y="${(yt+yb)/2+CI.fs*.35}" fill="#fff" font-size="${CI.fs*.85}" font-weight="700">height = ${pct(100*d.sh[k][Math.min(2,d.n-1)])} in ${d.YY[Math.min(2,d.n-1)]}</text></g>`:'';
+  return head('How to read the chart','Share of each year’s papers in this view',a)+axes(box,g0,d.n,a)+s+br+rlabels(names(),cols(),d.sh,box,g,c)}
+function sYears(p){const d=CI.d,box=chartBox(),n=d.n;const g0=geoC(d.sh,box);const x=box.l+box.w*clamp(p*1.6);
+  const {s,g}=bandsSVG(d.sh,cols(),box,x);let k=0;for(let j=0;j<n;j++)if(x>=g.yx(j)-1)k=j;
+  return head('How to read the chart',`${d.name} · share of each year's papers`)+axes(box,g0,n)+s+
+   `<line x1="${x}" x2="${x}" y1="${box.t-6}" y2="${box.t+box.h}" stroke="#fff" stroke-width="2" stroke-opacity="${p<.93?.8:0}"/>`+
+   `<text x="${box.l+CI.fs}" y="${box.t+CI.fs*3.4}" fill="#fff" opacity=".9" font-weight="800" font-size="${CI.fs*3.2}" style="paint-order:stroke" stroke="#0b0f15" stroke-width="6">${d.YY[k]}</text>`+
+   `<text x="${box.l+CI.fs*1.1}" y="${box.t+CI.fs*4.8}" fill="#fff" font-size="${CI.fs*.9}" style="paint-order:stroke" stroke="#0b0f15" stroke-width="5">${d.sums[k].toLocaleString()} papers</text>`+bracket(p,g,box)+rlabels(names(),cols(),d.sh,box,g,ease(seg(p,.65,.8)))}
+function bracket(p,g,box){const d=CI.d,a=ease(seg(p,.66,.78));if(a<=0)return'';const yi=Math.min(2,d.n-1),x=g.yx(yi),i0=Math.round((x-box.l)/box.w*(g.xs.length-1));
+  let k=0,best=-1;d.sh.forEach((s,i)=>{if(!isOld(d.B[i])&&s[yi]>best){best=s[yi];k=i}});const yt=g.top[k][i0],yb=g.bot[k][i0],fs=CI.fs;
+  return`<g opacity="${a}"><line x1="${x}" x2="${x}" y1="${yt}" y2="${yb}" stroke="#fff" stroke-width="3"/><line x1="${x-9}" x2="${x+9}" y1="${yt}" y2="${yt}" stroke="#fff" stroke-width="3"/><line x1="${x-9}" x2="${x+9}" y1="${yb}" y2="${yb}" stroke="#fff" stroke-width="3"/>
+  <rect x="${x+14}" y="${(yt+yb)/2-fs*1.1}" width="${fs*10.5}" height="${fs*2.2}" rx="10" fill="#0b0f15" stroke="#fff" stroke-opacity=".6"/><text x="${x+14+fs*.7}" y="${(yt+yb)/2+fs*.35}" fill="#fff" font-size="${fs*.85}" font-weight="700">height = ${pct(100*d.sh[k][yi])} in ${d.YY[yi]}</text></g>`}
+function sFocus(p,i,acc,word){const d=CI.d,box=chartBox(),n=d.n;const g0=geoC(d.sh,box);const a=ease(seg(p,0,.3));
+  const op=d.B.map((_,j)=>j===i?1:1-.82*a);const {s,g}=bandsSVG(d.sh,cols(),box,1e9,op,d.B.map((_,j)=>j===i&&a>.5));
+  const b=d.B[i],m=g.xs.length-1,y0=(g.top[i][0]+g.bot[i][0])/2,y1=(g.top[i][m]+g.bot[i][m])/2,c=ease(seg(p,.3,.6));
+  const cy=y=>clamp(y,box.t+CI.fs*1.7,box.t+box.h-CI.fs*1.7);const bub=(x,y0,t1,t2,al)=>{const y=cy(y0);return`<g opacity="${c}"><rect x="${al==='l'?x+12:x-12-CI.fs*8.6}" y="${y-CI.fs*1.5}" width="${CI.fs*8.6}" height="${CI.fs*3}" rx="12" fill="#0b0f15" stroke="${acc}" stroke-width="2"/><text x="${al==='l'?x+12+CI.fs*.7:x-12-CI.fs*7.9}" y="${y-CI.fs*.2}" fill="#93a1b1" font-size="${CI.fs*.72}">${t1}</text><text x="${al==='l'?x+12+CI.fs*.7:x-12-CI.fs*7.9}" y="${y+CI.fs*1}" fill="#fff" font-weight="800" font-size="${CI.fs*1.05}">${t2}</text><circle cx="${x}" cy="${y}" r="6" fill="${acc}" stroke="#fff" stroke-width="2"/></g>`};
+  const ratio=b.a>0?b.z/b.a:null;
+  return head(word==='grew'?'Rising topic':word==='shrank'?'Shrinking topic':'Faded topics',b.name)+axes(box,g0,n)+s+
+   bub(g.yx(0),y0,`${d.YY[0]} · of all papers`,pct(b.a),'l')+bub(g.yx(n-1),y1,`${d.YY[n-1]} · of all papers`,pct(b.z),'r')+
+   (ratio&&word!=='faded'?`<text x="${box.l+box.w/2}" y="${box.t+box.h*.55}" text-anchor="middle" opacity="${ease(seg(p,.55,.8))}" fill="${acc}" font-weight="800" font-size="${CI.fs*2.4}" style="paint-order:stroke" stroke="#0b0f15" stroke-width="6">${ratio>=1?'×'+ratio.toFixed(1):'−'+Math.round(100*(1-ratio))+'%'}</text>`:'')+rlabels(names(),cols(),d.sh,box,g,a,[i])}
+function sZoom(p){const d=CI.d,K=d.kids,box=chartBox(),n=d.n,w=d.up.i;const g=geoC(d.sh,box);const m=g.xs.length;
+  const a=ease(seg(p,0,.15)),e=ease(seg(p,.12,.55)),lab=ease(seg(p,.55,.75));
+  // parent bands fade out
+  let s='';d.sh.forEach((_,i)=>{if(i===w)return;s+=`<path d="${areaPath(g.xs,g.top[i],g.bot[i],1e9)}" fill="${d.B[i].color}" fill-opacity="${(1-a*.8)*(1-e)}" stroke="#0b0f15"/>`});
+  // children: from inside winner band to full chart
+  const gk=geoC(K.sh,box);
+  K.sh.forEach((_,c)=>{const T=[],Bt=[];for(let j=0;j<m;j++){const wt=g.top[w][j],wb=g.bot[w][j],H0=wb-wt;
+      const ft=(gk.top[c][j]-box.t)/box.h,fb=(gk.bot[c][j]-box.t)/box.h; // within 0..1 (top-based)
+      const t0=wt+H0*ft,b0=wt+H0*fb;T.push(t0+(gk.top[c][j]-t0)*e);Bt.push(b0+(gk.bot[c][j]-b0)*e)}
+    const hiK=K.up&&K.up.z>K.up.a?K.C.indexOf(K.up):-1,dimc=hiK<0||c===hiK?1:1-.7*ease(seg(p,.7,.85));
+    s+=`<path d="${areaPath(g.xs,T,Bt,1e9)}" fill="${K.C[c].color}" fill-opacity="${dimc}" stroke="${c===hiK&&p>.75?'#fff':'#0b0f15'}" stroke-width="${c===hiK&&p>.75?3:1.2}"/>`});
+  const wb=d.up.b;
+  return head(e<.5?'Look inside':wb.name,e<.5?'Opening the fastest growing band':`Its ${K.C.length} ${(TIER[K.C[0].lvl]||'topic').toLowerCase()}s · share inside this band`)+axes(box,g,n)+s+rlabels(K.C.map(b=>b.name),K.C.map(b=>b.color),K.sh,box,gk,lab)}
+function sHype(p){const d=CI.d,W=CI.W,H=CI.H,port=W<H*1.05,P=d.hy,fs=CI.fs;
+  const box={l:fs*4.4,t:H*.16,w:W-fs*4.4-fs*(port?1.2:3),h:H*(port?.5:.62)};
+  const X=P.map(q=>q.sl),Yv=P.map(q=>q.r),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Yv),y1=Math.max(...Yv),px=(x1-x0)*.08,py=(y1-y0)*.08;
+  const sx=v=>box.l+box.w*(v-x0+px)/(x1-x0+2*px),sy=v=>box.t+box.h*(1-(v-y0+py)/(y1-y0+2*py));
+  const rho=spearman(X,Yv),n=P.length,ax=X.reduce((a,b)=>a+b)/n,ay=Yv.reduce((a,b)=>a+b)/n;let bxy=0,bxx=0;X.forEach((v,i)=>{bxy+=(v-ax)*(Yv[i]-ay);bxx+=(v-ax)**2});const bt=bxy/bxx,al=ay-bt*ax;
+  const a=ease(seg(p,0,.15)),ln=ease(seg(p,.45,.65)),rr=ease(seg(p,.6,.8));
+  let s=head('Growth and reviews','165 sub-fields · growth 2021-2025 vs mean 2025 rating',a)+`<g opacity="${a}"><rect x="${box.l}" y="${box.t}" width="${box.w}" height="${box.h}" fill="none" stroke="#2a3444"/>
+   <text x="${box.l+box.w/2}" y="${box.t+box.h+fs*1.8}" text-anchor="middle" fill="#c9d3de" font-weight="600" font-size="${fs*.85}">faster growth →</text>
+   <text transform="translate(${box.l-fs*1.2},${box.t+box.h/2}) rotate(-90)" text-anchor="middle" fill="#c9d3de" font-weight="600" font-size="${fs*.85}">higher mean rating →</text></g>`;
+  const big=Math.max(...P.map(q=>q.c[4]));
+  P.forEach((q,i)=>{const t=ease(seg(p,.08+.35*i/n,.18+.35*i/n));if(t<=0)return;const r=(3+9*Math.sqrt(q.c[4]/big))*(W<700?.7:1);
+    s+=`<circle cx="${sx(q.sl)}" cy="${sy(q.r)}" r="${r*t}" fill="${TCOL[q.t]||'#7c6cf2'}" fill-opacity=".85" stroke="#000" stroke-width="1"/>`});
+  const xa=x0-px,xb=x0-px+(x1-x0+2*px)*ln;
+  if(ln>0)s+=`<line x1="${sx(xa)}" y1="${sy(al+bt*xa)}" x2="${sx(xb)}" y2="${sy(al+bt*xb)}" stroke="#ef5a5a" stroke-width="4" stroke-linecap="round"/>`;
+  s+=`<g opacity="${rr}"><rect x="${box.l+box.w-fs*9.6}" y="${box.t+fs*.6}" width="${fs*9}" height="${fs*3.3}" rx="12" fill="#0b0f15" stroke="#ef5a5a" stroke-width="2"/><text x="${box.l+box.w-fs*5.1}" y="${box.t+fs*1.9}" text-anchor="middle" fill="#93a1b1" font-size="${fs*.72}">Spearman correlation</text><text x="${box.l+box.w-fs*5.1}" y="${box.t+fs*3.3}" text-anchor="middle" fill="#ef5a5a" font-weight="800" font-size="${fs*1.5}">ρ = ${rho.toFixed(2)}</text></g>`;
+  return s}
+function sOutro(p){const d=CI.d,W=CI.W,H=CI.H,fs=CI.fs,box={l:0,t:H*.1,w:W,h:H*.9};const {s}=bandsSVG(d.sh,cols(),box,1e9,d.B.map(()=>.16));const a=ease(seg(p,0,.3));
+  return s+`<rect width="${W}" height="${H}" fill="url(#vig)"/><g opacity="${a}"><text x="${W/2}" y="${H*.36}" text-anchor="middle" fill="#fff" font-weight="800" font-size="${fs*2.1}">How it helps researchers</text>
+   ${(W<700?['See which topics are rising','See which topics are fading','See how they are reviewed','Read the papers behind each one']:['See which topics are rising · which are fading','See how they are reviewed · read the papers behind each one']).map((t,i)=>`<text x="${W/2}" y="${H*.38+fs*(2+i*1.4)}" text-anchor="middle" fill="#c3ccd6" font-size="${fs*.95}">${t}</text>`).join('')}</g>`}
+// ---------- player
+function cineOpen(){
+  closeDrawer();$('#menu').classList.remove('on');$('#xmenu').classList.remove('on');
+  CI.d=cineData();const sc=scenes(CI.d);CI.S=sc.S;CI.T=sc.T;CI.t=0;CI.speed=1;CI.paused=false;CI.on=true;CI.capK=-1;CI.talking=false;if(CI.voice==null)CI.voice='speechSynthesis' in window;
+  const el=$('#cine');el.classList.add('on');document.body.style.overflow='hidden';
+  $('#cTrack').innerHTML=CI.S.map((s,i)=>`<div class="cseg" data-i="${i}" style="flex:${s.dur}" title="${esc(s.name)}"><i></i></div>`).join('');
+  $$('#cTrack .cseg').forEach(sg=>sg.onclick=e=>{const s=CI.S[+sg.dataset.i],r=sg.getBoundingClientRect();CI.t=s.t0+s.dur*clamp((e.clientX-r.left)/r.width);if(CI.voice)CI.t=s.t0;CI.paused=false;restartBeat();cineUI()});
+  $('#cChaps').innerHTML=CI.S.map((s,i)=>`<button data-i="${i}">${i+1}. ${esc(s.name)}</button>`).join('');
+  $$('#cChaps button').forEach(b=>b.onclick=()=>{CI.t=CI.S[+b.dataset.i].t0+1;CI.paused=false;restartBeat();cineUI()});
+  try{if(innerWidth>760&&el.requestFullscreen)el.requestFullscreen().catch(()=>{})}catch(e){}
+  CI.last=performance.now();cineUI();cancelAnimationFrame(CI.raf);CI.raf=requestAnimationFrame(cineLoop);
+}
+function cineClose(){CI.on=false;CI.talking=false;cancelAnimationFrame(CI.raf);$('#cine').classList.remove('on');document.body.style.overflow='';try{speechSynthesis.cancel()}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+function cineUI(){$('#cPlay').innerHTML=CI.paused?'▶':'❚❚';$('#cPlay').title=CI.paused?'Play (Space)':'Pause (Space)';$('#cSpd').textContent=CI.speed+'×';$('#cVoice').classList.toggle('on',!!CI.voice)}
+const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function speak(text){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=Math.min(1.5,.95*CI.speed);u.lang='en-US';
+  const vs=speechSynthesis.getVoices().filter(v=>/^en(-|_)/.test(v.lang));const pick=vs.find(v=>/Google US English|Samantha|Aria|Jenny|Natural/i.test(v.name))||vs[0];if(pick)u.voice=pick;
+  CI.talking=true;CI.spT=performance.now();CI.spMax=text.split(/\s+/).length*650/u.rate+2500;u.onend=u.onerror=()=>{if(CI.utt===u)CI.talking=false};CI.utt=u;speechSynthesis.speak(u)}catch(e){CI.talking=false}}
+function cineLoop(now){if(!CI.on)return;const dt=Math.min(100,now-CI.last);CI.last=now;if(CI.paused&&CI.talking)CI.spT+=dt;if(CI.talking&&now-CI.spT>CI.spMax)CI.talking=false;
+  let k=CI.S.findIndex(s=>CI.t<s.t0+s.dur);if(k<0)k=CI.S.length-1;
+  if(!CI.paused){const S0=CI.S[k],end=S0.t0+S0.dur;let nt=CI.t+dt*CI.speed;
+    if(CI.voice&&CI.talking&&nt>=end-1)nt=end-1; // wait for the voice to finish this sentence
+    CI.t=nt}
+  if(CI.t>=CI.T-1){if(CI.t>=CI.T){CI.t=CI.T-1}if(!CI.talking){CI.paused=true;cineUI()}$('#cEnd').classList.add('on')}else $('#cEnd').classList.remove('on');
+  const svg=$('#cSvg'),W=svg.clientWidth||1200,H=svg.clientHeight||700;CI.W=W;CI.H=H;CI.fs=Math.max(12,Math.min(22,Math.min(W/56,H/30)));
+  k=CI.S.findIndex(s=>CI.t<s.t0+s.dur);if(k<0)k=CI.S.length-1;const S=CI.S[k],p=clamp((CI.t-S.t0)/S.dur);
+  const fade=Math.min(1,seg(p,0,.05)+(k===0?1:0));
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=`<defs><radialGradient id="vig" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#0b0f15" stop-opacity=".55"/><stop offset="1" stop-color="#0b0f15" stop-opacity=".95"/></radialGradient></defs><g opacity="${fade}">${S.draw(p)}</g>`;
+  const cap=S.caps[0][1];
+  if(k!==CI.capK){CI.capK=k;const c=$('#cCap');c.classList.remove('in');void c.offsetWidth;c.textContent=cap;c.classList.add('in');
+    if(CI.voice&&!CI.paused)speak(cap);else{CI.talking=false}}
+  $('#cChap').textContent=`${k+1} / ${CI.S.length} · ${S.name}`;
+  $$('#cTrack .cseg').forEach((sg,i)=>{const s=CI.S[i];sg.firstChild.style.width=(100*clamp((CI.t-s.t0)/s.dur))+'%';sg.classList.toggle('cur',i===k)});
+  $$('#cChaps button').forEach((b,i)=>b.classList.toggle('cur',i===k));if(k!==CI.lastK){CI.lastK=k;const cb=$$('#cChaps button')[k],cc=$('#cChaps');if(cb&&cc.scrollWidth>cc.clientWidth)cc.scrollTo({left:cb.offsetLeft-cc.clientWidth/2+cb.offsetWidth/2,behavior:'smooth'})}
+  $('#cTime').textContent=fmt(CI.t)+' / '+fmt(CI.T);
+  CI.raf=requestAnimationFrame(cineLoop)}
+function restartBeat(){CI.capK=-1;try{speechSynthesis.cancel()}catch(e){}CI.talking=false}
+function cineJump(dk){let k=CI.S.findIndex(s=>CI.t<s.t0+s.dur);if(k<0)k=CI.S.length-1;const p=(CI.t-CI.S[k].t0)/CI.S[k].dur;
+  if(dk<0&&p>.15)k++;k=clamp(k+dk,0,CI.S.length-1);CI.t=CI.S[k].t0+1;CI.paused=false;restartBeat();cineUI()}
+$('#cClose').onclick=cineClose;$('#cPlay').onclick=()=>{if(CI.t>=CI.T-2){CI.t=0;restartBeat()}CI.paused=!CI.paused;try{CI.paused?speechSynthesis.pause():speechSynthesis.resume()}catch(e){}cineUI()};
+$('#cPrev').onclick=()=>cineJump(-1);$('#cNext').onclick=()=>cineJump(1);
+$('#cSpd').onclick=()=>{const L=[1,1.5,2,.75];CI.speed=L[(L.indexOf(CI.speed)+1)%L.length];if(CI.voice){const k=Math.max(0,CI.S.findIndex(s=>CI.t<s.t0+s.dur));CI.t=CI.S[k].t0;restartBeat()}cineUI()};
+$('#cVoice').onclick=()=>{CI.voice=!CI.voice;if(CI.voice){const k=Math.max(0,CI.S.findIndex(s=>CI.t<s.t0+s.dur));CI.t=CI.S[k].t0;CI.paused=false}restartBeat();cineUI()};
+$('#cFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():$('#cine').requestFullscreen()}catch(e){}};
+$('#cReplay').onclick=()=>{CI.t=0;CI.paused=false;restartBeat();cineUI()};$('#cExplore').onclick=cineClose;
+$('#cSvg').onclick=()=>$('#cPlay').click();
+if(!('speechSynthesis' in window))$('#cVoice').style.display='none';
+document.addEventListener('keydown',e=>{if(!CI.on)return;e.stopImmediatePropagation();
+  if(e.key==='Escape')cineClose();else if(e.key===' '){e.preventDefault();$('#cPlay').click()}else if(e.key==='ArrowRight')cineJump(1);else if(e.key==='ArrowLeft')cineJump(-1);else if(e.key==='f'||e.key==='F')$('#cFull').click()},true);
+
+const CBT={year:'Area colour = mean reviewer rating of its papers in each year, as a z-score within that year (rating scales changed between years). Edge colour = topic.',avg:'Area colour = mean reviewer rating of all its papers 2021-2025, each rating first turned into a z-score within its year. Edge colour = topic.',dots:'Area colour = topic. Each dot = mean reviewer rating of that topic in that year, as a z-score within the year.'};
+function syncScore(){$('#sSty').classList.toggle('on',colorBy==='score');$$('#sSty button').forEach(x=>x.classList.toggle('on',x.dataset.v===scoreSty));$('#cbar').classList.toggle('on',colorBy==='score');const em=$('#cbar em');if(em)em.textContent=CBT[scoreSty]+(scoreSty!=='dots'?' Dark slate = fewer than 3 rated papers that year.':'')}
+$$('#sCol button').forEach(b=>b.onclick=()=>{colorBy=b.dataset.v;$$('#sCol button').forEach(x=>x.classList.toggle('on',x===b));syncScore();render(prev)});
+$$('#sSty button').forEach(b=>b.onclick=()=>{scoreSty=b.dataset.v;syncScore();render(prev)});
+(function(){const q=$('#pq'),R=$('#pres');let low=null,hits=[],act=-1;
+  const show=()=>{R.innerHTML=hits.map((j,i)=>`<button data-j="${j}" class="${i===act?'act':''}">${esc(PP.t[j])}<small>NeurIPS ${Y[PP.y[j]]}${PP.l[j]>=0&&NODE[PP.l[j]].nw?' · in a new ROOTS-Grow node':''}</small></button>`).join('')||'<div style="padding:10px 12px;color:var(--mute);font-size:13px">No paper matches.</div>';R.classList.add('on');
+    R.querySelectorAll('button').forEach(b=>b.onmousedown=e=>{e.preventDefault();pick(+b.dataset.j)})};
+  function pick(j){hlP=j;R.classList.remove('on');q.value=PP.t[j];q.blur();if(page!=='flow')setPage('flow',true);
+    const k=bandsNow.findIndex(b=>bandHas(b,j));if(k<0){stack=[{type:'root'}];}render(prev);toast('Paper highlighted in the chart')}
+  q.oninput=()=>{const t=q.value.trim().toLowerCase();if(t.length<3){R.classList.remove('on');return}if(!low)low=PP.t.map(x=>x.toLowerCase());
+    hits=[];const w=t.split(/\s+/);for(let j=0;j<NPAP&&hits.length<30;j++){const L=low[j];if(w.every(x=>L.includes(x)))hits.push(j)}
+    hits.sort((a,b)=>(low[a].startsWith(t)?0:1)-(low[b].startsWith(t)?0:1)||PP.y[b]-PP.y[a]);hits=hits.slice(0,10);act=-1;show()};
+  q.onkeydown=e=>{if(!R.classList.contains('on'))return;if(e.key==='ArrowDown'){act=Math.min(hits.length-1,act+1);show();e.preventDefault()}else if(e.key==='ArrowUp'){act=Math.max(0,act-1);show();e.preventDefault()}else if(e.key==='Enter'&&hits.length){pick(hits[Math.max(0,act)]);e.preventDefault()}else if(e.key==='Escape')R.classList.remove('on')};
+  q.onblur=()=>setTimeout(()=>R.classList.remove('on'),150);q.onfocus=()=>{if(q.value.trim().length>=3)q.oninput()};
+})();
+function segSync(){[['sStyle',style],['sMode',mode],['sDepth',String(depth)],['sOrd',ord]].forEach(([id,v])=>$$('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)))}
+[['sStyle',v=>style=v],['sMode',v=>mode=v],['sDepth',v=>depth=v==='tier'?'tier':+v],['sOrd',v=>ord=v]].forEach(([id,f])=>$$('#'+id+' button').forEach(b=>b.onclick=()=>{f(b.dataset.v);segSync();render(prev)}));
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if((e.key==='r'||e.key==='R')&&!e.ctrlKey&&!e.metaKey){resetAll();return}if((e.key==='p'||e.key==='P')&&!e.ctrlKey&&!e.metaKey&&page==='flow'){play();return}if(e.key==='Escape'){if($('#drawer').classList.contains('on'))return closeDrawer();if(stack.length>1)go(stack.length-2)}});
+let rt,lw=innerWidth;addEventListener('resize',()=>{if(innerWidth===lw)return;lw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>{if(page==='flow'||page==='grow')render(prev);if(page==='hype')drawHype()},150)});
+
+const STEPS=[
+ {el:'#flowCard',t:'Read the flow',p:'Each coloured area is a group of topics. Its height in a year is its share of that year\'s NeurIPS papers. Point at an area to see its numbers.'},
+ {el:'#flowCard',t:'Click to go deeper',p:'Click an area to open the topics inside it, like zooming into a branch of the tree. The path at the top shows each step and takes you back.'},
+ {el:'#kpis',t:'The short story',p:'These cards always tell you how many papers are in this area, and which topic grew or shrank the most. Click a card for its details.'},
+ {el:'#menuBtn',t:'Change the view',p:'Switch between Stacked and Stream, show % of all papers or counts, and choose what opens on a click (next named level, or 1-3 levels down).'},
+ {el:'#railCard',t:'Where you are in the tree',p:'This path shows every level of the tree. The filled dot is where you are, the white ring is the level the chart shows, and coloured dots are the areas you opened on the way. Click one of them to go back up.'},
+ {el:'.tabs,.bnav',t:'More pages',p:'"Who grew" ranks topics by change, "Hype map" shows whether growing topics get better reviews, "Browse topics" lists the whole tree with search, and "Guide & method" explains the levels and the method.'}];
+let ts=0;
+function tour(i){ts=i;const tw=$('#tour');tw.style.display='block';const st=STEPS[i];const el=st.el.split(',').map(s=>$(s)).find(x=>x&&getComputedStyle(x).display!=='none');
+  if(el.getBoundingClientRect().top<0||el.getBoundingClientRect().bottom>innerHeight)el.scrollIntoView({block:'center'});
+  setTimeout(()=>{const r=el.getBoundingClientRect(),sp=tw.querySelector('.spot'),pop=tw.querySelector('.pop');
+    sp.style.left=(r.left-6)+'px';sp.style.top=(r.top-6)+'px';sp.style.width=(r.width+12)+'px';sp.style.height=(r.height+12)+'px';
+    pop.querySelector('.st').textContent=`Step ${i+1} of ${STEPS.length}`;pop.querySelector('h4').textContent=st.t;pop.querySelector('p').textContent=st.p;
+    $('#tBack').style.visibility=i?'visible':'hidden';$('#tNext').textContent=i===STEPS.length-1?'Start exploring':'Next';
+    const pw=Math.min(320,innerWidth-24),ph=pop.offsetHeight||190;let px,py;
+    if(r.height>innerHeight*0.45){px=Math.max(12,Math.min(innerWidth-pw-12,r.left+r.width/2-pw/2));py=Math.max(12,Math.min(innerHeight-ph-12,r.top+r.height/2-ph/2))}
+    else{px=Math.max(12,Math.min(innerWidth-pw-12,r.left));py=r.bottom+14;if(py+ph>innerHeight-12)py=Math.max(12,r.top-ph-14)}
+    pop.style.left=px+'px';pop.style.top=py+'px'},260);
+}
+function endTour(){$('#tour').style.display='none';try{localStorage.setItem('rs_flow_tour4','1')}catch(e){}}
+$('#tNext').onclick=()=>ts<STEPS.length-1?tour(ts+1):endTour();$('#tBack').onclick=()=>ts&&tour(ts-1);$('#tSkip').onclick=endTour;
+$('#tourBtn').onclick=()=>{setPage('flow');setTimeout(()=>tour(0),300)};
+
+const m=location.hash.match(/node=([A-Za-z0-9_]+)/);
+if(m&&(BYID[m[1]]!=null||BYID[+m[1]]!=null))jump(BYID[m[1]]??BYID[+m[1]]);
+else{render(null)}
+let seen=false;try{seen=!!localStorage.getItem('rs_flow_tour4')}catch(e){}
+if(!seen&&!/[?&]notour/.test(location.search))setTimeout(()=>tour(0),1000);
+})();
+</script>
+</body>
+</html>
