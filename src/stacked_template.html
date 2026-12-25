@@ -403,7 +403,7 @@ svg.ch{display:block;width:100%;user-select:none;overflow:visible}
       <p class="lead" style="margin-top:14px"><b>Limits.</b> The map is the 2025 tree, so a topic that existed only before 2025 has no node of its own; ROOTS-Grow builds new branches for those papers. First-layer topics hold about two 2025 papers each, so their numbers are noisy; higher levels are steadier. Ratings are compared within 2025 only, because review scales changed over the years.</p></div>
   </section>
 </main>
-<div class="foot"><b>Method.</b> Each accepted paper is assigned to the first-layer topic with the highest leaf-aware ROOTS score (α = 0.5) and inherits all of that topic's ancestors in the NeurIPS 2025 tree. Papers from 2021-2024 whose best score is below 0.628 (the 5th percentile of the 2025 papers' leave-one-out scores) are older topics: ROOTS-Grow groups them into new nodes layer by layer (1,662 new nodes, levels 1-6) and grafts each new branch onto the 2025 tree; the new nodes are drawn hatched at their own level, and every count above them includes their papers. Trend labels come from a bootstrap test on the 2021-2025 slope of each topic's share. Code and data: <a href="https://github.com/waqi786/ROOTS-Shift" target="_blank" rel="noopener">github.com/waqi786/ROOTS-Shift</a></div>
+<div class="foot"><b>Method.</b> Each accepted paper is assigned to the first-layer topic with the highest leaf-aware ROOTS score (α = 0.5) and inherits all of that topic's ancestors in the NeurIPS 2025 tree. Papers from 2021-2024 whose best score is below 0.628 (the 5th percentile of the 2025 papers' leave-one-out scores) are grouped by ROOTS-Grow into new nodes, layer by layer, and each new branch is attached to an existing node of the 2025 tree, so every paper has a place in the tree. Trend labels come from a bootstrap test on the 2021-2025 slope of each topic's share. Code and data: <a href="https://github.com/waqi786/ROOTS-Shift" target="_blank" rel="noopener">github.com/waqi786/ROOTS-Shift</a></div>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer"></aside>
@@ -450,7 +450,7 @@ const targetLv=l=>depth==='tier'?(NAVLV.find(x=>x<l)??1):Math.max(1,l-depth);
 const nodesAt=l=>D.nodes.filter(n=>n.l===l);
 const chain=i=>{const o=[];let v=i;while(v!=null&&NODE[v]){o.unshift(v);v=NODE[v].p>=0?NODE[v].p:null}return o};
 
-function nodeBand(i){const n=NODE[i];return{key:'n'+i,i,nw:n.nw,pf:{node:i},name:n.n||('Topic '+i),c:n.c,s:n.nw?'A new node built by ROOTS-Grow from older 2021-2024 papers that fit no first-layer topic of the 2025 tree. '+n.s:n.s,t:n.t,lvl:n.l,id:n.id,r:n.r,sl:n.sl,drill:n.l>1?{type:'node',i,name:n.n}:null}}
+function nodeBand(i){const n=NODE[i];return{key:'n'+i,i,nw:n.nw,pf:{node:i},name:n.n||('Topic '+i),c:n.c,s:n.s,t:n.t,lvl:n.l,id:n.id,r:n.r,sl:n.sl,drill:n.l>1?{type:'node',i,name:n.n}:null}}
 const CHK='<svg viewBox="0 0 16 16" width="13" height="13"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function rail(){
   colorPath();
@@ -483,7 +483,7 @@ function rail(){
   const bc=colOf(v);$('#badge').style.setProperty('--c',bc);
   $('#badge').innerHTML=`<i></i>${v.type==='node'?TIER[L]+' · level '+L:v.type==='root'?'Whole conference · level 12':'Older topics'}`;
 }
-const isOld=b=>!!(b&&(b.nw||b.old||b.key==='lost'));
+const isOld=b=>!!(b&&(b.old||b.key==='lost'));
 function mixC(h,t,f){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=p(h),B=p(t);return'#'+A.map((v,i)=>Math.round(v*(1-f)+B[i]*f).toString(16).padStart(2,'0')).join('')}
 function upTo(v,L){while(v>=0&&NODE[v]&&NODE[v].l<L)v=NODE[v].p;return v}
 const inSub=(v,i)=>upTo(v,NODE[i].l)===i;
@@ -499,12 +499,10 @@ function bandsFor(v){
     const i=v.type==='root'?D.root:v.i,T=v.type==='root'?10:targetLv(NODE[v.i].l);
     let home=desc(i,T).map(nodeBand).filter(b=>b.c.slice(0,n).some(x=>x>0));
     home.forEach(b=>{b.g=slope(b.c,n);b.tot=b.c.slice(0,n).reduce((a,x)=>a+x,0)});
-    // 2025-tree topics first (sorted), new ROOTS-Grow nodes after them
-    const old=home.filter(b=>b.nw),cur=home.filter(b=>!b.nw);
-    cur.sort(ord==='g'?(a,b)=>a.g-b.g:(a,b)=>b.tot-a.tot);old.sort((a,b)=>b.tot-a.tot);
-    cur.forEach((b,k)=>b.color=PAL[k%PAL.length]);
-    old.forEach((b,k)=>{const c=PAL[(k+3)%PAL.length];b.color=mixC(c,'#0b0f15',.45);b.hatch=c});
-    out=old.concat(cur);
+    // children made by ROOTS-Grow are treated exactly like the other children
+    home.sort(ord==='g'?(a,b)=>a.g-b.g:(a,b)=>b.tot-a.tot);
+    home.forEach((b,k)=>b.color=PAL[k%PAL.length]);
+    out=home;
   }else if(v.type==='old'&&!v.misc&&v.c>=0&&NODE[v.c].l>1&&(()=>{const T2=targetLv(NODE[v.c].l),m=oldSplit(v.c,T2);return[...m.keys()].filter(k=>k>=0).length>=2})()){
     // follow the tree: split the older papers of this topic by its next named level
     const i=v.c,T2=targetLv(NODE[i].l),m=oldSplit(i,T2);const L=[...m.entries()].map(([ch,c])=>({ch,c,t:c.reduce((a,x)=>a+x,0)})).sort((a,b)=>b.t-a.t);
@@ -547,7 +545,7 @@ function lead(v){
   const up=R.slice().sort((a,b)=>(b.z-b.a)-(a.z-a.a))[0],dn=R.slice().sort((a,b)=>(a.z-a.a)-(b.z-b.a))[0];
   let s='';
   if(v.type==='node'){const nd=NODE[v.i],tl=targetLv(nd.l);s=`Inside it are ${bandsNow.length} ${(TIER[tl]||'topic').toLowerCase()}s (level ${tl}). `}
-  else if(v.type==='root')s='The five big groups of the 2025 tree. Older 2021-2024 topics are included inside them as new ROOTS-Grow nodes. ';
+  else if(v.type==='root')s='The five big groups of the 2025 tree. Older 2021-2024 papers are included inside them. ';
   else if(v.type==='old')s=bandsNow.some(b=>b.drill)?'Older 2021-2024 topics, split by the part of the tree where their ROOTS-Grow branches attach (2025 is left out, since its papers define the tree). ':'Older 2021-2024 topics, split into the branches that ROOTS-Grow built for them (2025 is left out, since its papers define the tree). ';
   else s='The largest new branches of old topics that rejoin the tree here. ';
   return s+(page==='grow'?'Click a bar to open that area, or the cards below for details.':'Click any coloured area to open it, or the cards below for details.');
@@ -717,7 +715,7 @@ function tipOn(e,k){
   const gd=$('#guide');gd.setAttribute('x1',g.yx[j]);gd.setAttribute('x2',g.yx[j]);gd.style.display='';
   const n=ny(),sums=Y.slice(0,n).map((_,q)=>bandsNow.reduce((s,x)=>s+x.c[q],0));
   const coarse=matchMedia('(hover:none)').matches;
-  tip.innerHTML=`<b>${esc(b.name)}</b>${b.t?`<span class="chip ${b.t}">${b.t}</span>`:''}${(()=>{const K=kidsOf(b);if(!K||K.length<2)return'';const tl=b.drill&&b.drill.type==='node'?targetLv(NODE[b.drill.i].l):null;const nn=K.filter(x=>x.nw).length;return`<div style="margin-top:6px;color:#c3ccd6;font-size:12px">Inside, shown in the area: <b style="color:#fff">${K.length-nn} ${(TIER[tl]||'topic').toLowerCase()}s</b>${nn?` + ${nn} new ROOTS-Grow node${nn>1?'s':''} (hatched)`:''}</div>`})()}${(()=>{const sc=bandScore(b);return`<table style="margin-top:6px"><tr style="color:#93a1b1;font-size:11px"><td>Year</td><td>Papers</td><td>Share</td><td title="Mean reviewer rating as a z-score within the year">Rating z</td></tr>${Y.slice(0,n).map((yr,i)=>`<tr style="color:${i===j?'#fff;font-weight:700':'#b9c4cf'}"><td>${yr}</td><td>${b.c[i]}</td><td>${pct(sums[i]?100*b.c[i]/sums[i]:0)}</td><td>${sc.z[i]==null?'-':`<i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${scoreCol(sc.z[i])};margin-right:5px;vertical-align:-1px;border:1px solid #000"></i>${(sc.z[i]>=0?'+':'')+sc.z[i].toFixed(2)}`}</td></tr>`).join('')}</table>`})()}<div class="h">${b.drill?(matchMedia('(hover:none)').matches?'Tap again to open it':'Click to open the topics inside'):'Deepest layer'}</div>`;
+  tip.innerHTML=`<b>${esc(b.name)}</b>${b.t?`<span class="chip ${b.t}">${b.t}</span>`:''}${(()=>{const K=kidsOf(b);if(!K||K.length<2)return'';const tl=b.drill&&b.drill.type==='node'?targetLv(NODE[b.drill.i].l):null;return`<div style="margin-top:6px;color:#c3ccd6;font-size:12px">Inside, shown in the area: <b style="color:#fff">${K.length} ${(TIER[tl]||'topic').toLowerCase()}s</b></div>`})()}${(()=>{const sc=bandScore(b);return`<table style="margin-top:6px"><tr style="color:#93a1b1;font-size:11px"><td>Year</td><td>Papers</td><td>Share</td><td title="Mean reviewer rating as a z-score within the year">Rating z</td></tr>${Y.slice(0,n).map((yr,i)=>`<tr style="color:${i===j?'#fff;font-weight:700':'#b9c4cf'}"><td>${yr}</td><td>${b.c[i]}</td><td>${pct(sums[i]?100*b.c[i]/sums[i]:0)}</td><td>${sc.z[i]==null?'-':`<i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${scoreCol(sc.z[i])};margin-right:5px;vertical-align:-1px;border:1px solid #000"></i>${(sc.z[i]>=0?'+':'')+sc.z[i].toFixed(2)}`}</td></tr>`).join('')}</table>`})()}<div class="h">${b.drill?(matchMedia('(hover:none)').matches?'Tap again to open it':'Click to open the topics inside'):'Deepest layer'}</div>`;
   tip.style.display='block';const tw=tip.offsetWidth,th=tip.offsetHeight;
   let lx=e.clientX-wb.left+16,ly=e.clientY-wb.top+16;if(lx+tw>wb.width-8)lx=e.clientX-wb.left-tw-16;if(lx<8)lx=8;if(ly+th>wb.height-8)ly=Math.max(8,e.clientY-wb.top-th-16);
   // keep the box off the area so the preview inside it stays visible
@@ -814,7 +812,7 @@ $('#guideCards').innerHTML=[
  ['Height is share','Each coloured area is a group of topics. Its height in a year is the share of that year\'s accepted papers that went to it. A widening area means the topic grew.',MINI(['#1f77b4','#ff7f0e','#9467bd'],[[.5,.45,.42,.38,.33],[.4,.4,.38,.36,.34],[.1,.15,.2,.26,.33]])],
  ['Click to open','Clicking an area opens the topics inside it, like zooming into a branch of the tree. The path at the top shows where you are; tap any step of it to go back.',MINI(['#2ca02c','#17becf','#e377c2','#bcbd22'],[[.3,.28,.26,.24,.22],[.25,.25,.24,.24,.24],[.25,.25,.26,.26,.27],[.2,.22,.24,.26,.27]])],
  ['Who grew','The second tab ranks every topic of the current view by how much its share of all papers changed from 2021 to 2025. Green grew, red shrank.',BAR],
- ['New nodes for older topics','2021-2024 papers that fit no 2025 topic get new nodes built layer by layer by ROOTS-Grow. Each new node sits in the tree at its own level, next to the 2025 topics, and is drawn hatched.',MINI(['#8c564b','#1f77b4','#ff7f0e'],[[.2,.17,.15,.12,0],[.4,.42,.43,.44,.5],[.4,.41,.42,.44,.5]])],
+ ['Older papers','2021-2024 papers that fit no 2025 topic are grouped by ROOTS-Grow into new nodes, layer by layer, and each new branch is attached to an existing node. These nodes are shown like any other topic.',MINI(['#8c564b','#1f77b4','#ff7f0e'],[[.2,.17,.15,.12,0],[.4,.42,.43,.44,.5],[.4,.41,.42,.44,.5]])],
  ['Change the view','⚙ switches between Stacked and Stream, shows % of all papers or raw counts, and sets what opens when you click: "Next step" goes to the next named level (Group → Research area → Sub-field → Topic), or pick 1, 2 or 3 levels down.',''],
  ['Review scores and papers','Switch “Colour shows” to Review score to colour each area by the mean reviewer rating of its papers, year by year. Type a paper title in “Find a paper” to highlight the topic it belongs to at every level.',''],
  ['Toolbar','⟲ Reset returns to the whole conference with default settings, ▶ Play replays the years, 🔗 Link copies a link to the current view, and ⤓ Export downloads the chart or its numbers. Keys: R reset, P play, Esc one level up.',''],
@@ -869,7 +867,7 @@ $$('#sHyLv button').forEach(b=>b.onclick=()=>{$$('#sHyLv button').forEach(x=>x.c
    ['Choose a direction','Open Flow and walk from a Group to its Research areas and Sub-fields to see which parts of NeurIPS are growing and which are shrinking.'],
    ['Check your own topic','Search for it in Browse topics. You get its share of papers for each year, its trend label and the topics next to it.'],
    ['Weigh growth against reviews','The Hype map relates the growth of each sub-field to the mean rating of its 2025 papers, and lists growing sub-fields whose papers are still rated above the median.'],
-   ['See what faded','The hatched new nodes show research lines from 2021-2024 that the 2025 tree no longer covers, at their own level inside the area they belong to.'],
+   ['See what faded','Topics whose share falls to zero by 2025 show research lines from 2021-2024 that the field has moved away from, inside the area they belong to.'],
    ['Read the evidence','Every number links back to the tree explorer, where you can read the papers, reviews and advice for any topic.'],
    ['Reuse the figures','Every view can be exported as a PNG or SVG figure and as a CSV table, and shared as a link that opens the same view, for a related-work section, a talk or a course.']
   ].map(([t,p],i)=>`<div class="card gc"><div class="n">${i+1}</div><h3>${t}</h3><p>${p}</p></div>`).join('');
@@ -1114,7 +1112,7 @@ function syncScore(){$('#sSty').classList.toggle('on',colorBy==='score');$$('#sS
 $$('#sCol button').forEach(b=>b.onclick=()=>{colorBy=b.dataset.v;$$('#sCol button').forEach(x=>x.classList.toggle('on',x===b));syncScore();render(prev)});
 $$('#sSty button').forEach(b=>b.onclick=()=>{scoreSty=b.dataset.v;syncScore();render(prev)});
 (function(){const q=$('#pq'),R=$('#pres');let low=null,hits=[],act=-1;
-  const show=()=>{R.innerHTML=hits.map((j,i)=>`<button data-j="${j}" class="${i===act?'act':''}">${esc(PP.t[j])}<small>NeurIPS ${Y[PP.y[j]]}${PP.l[j]>=0&&NODE[PP.l[j]].nw?' · in a new ROOTS-Grow node':''}</small></button>`).join('')||'<div style="padding:10px 12px;color:var(--mute);font-size:13px">No paper matches.</div>';R.classList.add('on');
+  const show=()=>{R.innerHTML=hits.map((j,i)=>`<button data-j="${j}" class="${i===act?'act':''}">${esc(PP.t[j])}<small>NeurIPS ${Y[PP.y[j]]}</small></button>`).join('')||'<div style="padding:10px 12px;color:var(--mute);font-size:13px">No paper matches.</div>';R.classList.add('on');
     R.querySelectorAll('button').forEach(b=>b.onmousedown=e=>{e.preventDefault();pick(+b.dataset.j)})};
   function pick(j){hlP=j;R.classList.remove('on');q.value=PP.t[j];q.blur();if(page!=='flow')setPage('flow',true);
     const k=bandsNow.findIndex(b=>bandHas(b,j));if(k<0){stack=[{type:'root'}];}render(prev);toast('Paper highlighted in the chart')}

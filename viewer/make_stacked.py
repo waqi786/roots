@@ -122,11 +122,6 @@ rep("""<b>Limits.</b> The map is the 2025 tree, so a topic that existed only bef
     """<b>Limits.</b> The map is the 2025 tree, so a topic that existed only before 2025 has no node of its own and its papers go to the closest 2025 topic. First-layer topics hold about two 2025 submissions each, so their numbers are noisy; higher levels are steadier. Ratings in the hype map are 2025 ratings only.""")
 t = re.sub(r'<div class="foot"><b>Method\.</b>.*?</div>',
     '<div class="foot"><b>Method.</b> Each accepted or rejected paper is assigned to the first-layer topic with the highest ROOTS-Shift score (0.5 x topic sentence + 0.5 x mean of the topic\'s 2025 papers) and inherits all of that topic\'s ancestors in the ICLR 2025 level-aware ROOTS tree. No new nodes are added. Trend labels come from a bootstrap test on the 2021-2025 slope of each topic\'s share. Code and data: <a href="https://github.com/waqi786/roots" target="_blank" rel="noopener">github.com/waqi786/roots</a></div>', t, count=1, flags=re.S)
-rep("else if(v.type==='root')s='The five big groups of the 2025 tree. Older 2021-2024 topics are included inside them as new ROOTS-Grow nodes. ';",
-    "else if(v.type==='root')s='The five big groups of the 2025 tree. ';")
-rep(""" ['New nodes for older topics','2021-2024 papers that fit no 2025 topic get new nodes built layer by layer by ROOTS-Grow. Each new node sits in the tree at its own level, next to the 2025 topics, and is drawn hatched.',MINI(['#8c564b','#1f77b4','#ff7f0e'],[[.2,.17,.15,.12,0],[.4,.42,.43,.44,.5],[.4,.41,.42,.44,.5]])],\n""", "")
-rep("""   ['See what faded','The hatched new nodes show research lines from 2021-2024 that the 2025 tree no longer covers, at their own level inside the area they belong to.'],\n""",
-    """   ['See what faded','Topics whose share fell year after year are marked declining, and the Who grew tab puts them at the bottom.'],\n""")
 rep("""   ['69.6%','of 2025 papers return to their own first-layer pair when placed with themselves left out (chance 0.04%)'],
    ['84.3% · 88.9%','return to their own Sub-field and Research area'],
    ['0.74-0.98','agreement (Spearman) of topic trends when a second encoder, SPECTER, is used instead of MPNet'],
