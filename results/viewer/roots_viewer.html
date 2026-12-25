@@ -2497,7 +2497,8 @@ window.TopicCompass = { select: (id, o) => select(idIndex.get(String(id)), o || 
   });
   document.addEventListener("input", e => { if (e.target && e.target.id === "hyq") hySearch(e.target.value); });
   document.addEventListener("keydown", e => { if (e.target && e.target.id === "hyq" && e.key === "Enter") { const f = document.querySelector("#hyhits .hyhit[data-hyk],#hyhits .hyhit[data-hyp]"); if (f) f.click(); } });
-  /* deep link: ?paper=<openreview id> opens the Hype Trend tab on that paper's topic; ?hype or #hype opens the tab */
+  /* deep links: ?paper=<openreview id> selects that paper on the tree (its details, five-year topic trend and subfield scores);
+     ?paper=<id>&hype opens the Hype Trend tab on its topic; ?hype or #hype opens the tab; an unknown id shows a note */
   (function () {
     const u = new URLSearchParams(location.search), pid = (u.get("paper") || "").trim();
     if (!pid && !u.has("hype") && location.hash !== "#hype") return;
@@ -2507,6 +2508,7 @@ window.TopicCompass = { select: (id, o) => select(idIndex.get(String(id)), o || 
         const i = pid ? (window.CMP.ids || []).indexOf(pid) : -1;
         if (i >= 0) { HS.focus = paperCol(i); HS.paper = i; }
         HS.missing = pid && i < 0 ? pid : null;
+        if (i >= 0 && !u.has("hype") && window.ROOTS_SELECT) { window.ROOTS_SELECT(i); return; }   // email link: open the author's paper on the tree
         open("conf", "hype"); const tb = document.querySelector("#dtabs .on"); if (tb) tb.scrollIntoView({inline: "center", block: "nearest"});
       } else if (++n > 600) clearInterval(t);
     }, 100);
