@@ -322,14 +322,14 @@
     return `<div class="dcard hyfocus" id="hyfocus" style="--tc:${TCOLOR[t]}">`
       + (paper ? `<div class="hypaper">Your paper: <b>${esc(paper)}</b></div>` : "")
       + `<h4>${esc(L.label[k])} ${trendPill(t)}</h4>`
-      + `<div class="hyrow"><div class="hystat"><div class="k">Hype score</div><div class="v" style="color:${TCOLOR[t]}">${pct(L.slope[k])} <small>per year</small></div><div class="s">95% CI ${pct(L.lo[k])} to ${pct(L.hi[k])}</div></div>`
+      + `<div class="hyrow"><div class="hystat"><div class="k">Growth score</div><div class="v" style="color:${TCOLOR[t]}">${pct(L.slope[k])} <small>per year</small></div><div class="s">95% CI ${pct(L.lo[k])} to ${pct(L.hi[k])}</div></div>`
       + `<div class="hystat"><div class="k">Share of ICLR</div><div class="v">${sp(L.sh[k][0])}% <small>to</small> ${sp(L.sh[k][y.length - 1])}%</div><div class="s">${y[0]} to ${y[y.length - 1]}</div></div>`
       + `<div class="hystat"><div class="k">ICLR 2027 rating</div><div class="v">${rtxt}</div><div class="s">mean review score vs all ICLR 2027 papers</div></div></div>`
       + `<div class="hychart">${shareChart(L, k, y)}</div>`
       + `<div class="hyact"><button type="button" class="rb" data-hyopen="${L.node[k]}">Open this topic on the tree</button></div></div>`;
   }
   function hyRows(L, idx) {
-    return `<table class="dt hyt"><tr><th>Topic</th><th>2023 to 2027</th><th class="n">Hype score</th></tr>` + idx.map(k =>
+    return `<table class="dt hyt"><tr><th>Topic</th><th>2023 to 2027</th><th class="n">Growth score</th></tr>` + idx.map(k =>
       `<tr data-hyk="${k}" class="${HS.focus === k ? "on" : ""}"><td class="l">${esc(L.label[k])}<div class="hysub">${trendPill(L.trend[k])} ${L.n[k][4].toLocaleString()} papers in 2027</div></td><td>${spark(L.sh[k], TCOLOR[L.trend[k]])}</td><td class="n" style="color:${TCOLOR[L.trend[k]]};font-weight:800">${pct(L.slope[k])}</td></tr>`).join("") + `</table>`;
   }
   function hyScatter(h, L) {
@@ -338,7 +338,7 @@
     const xv = HS.sx === "g" ? L.g : L.slope, xs = ks.map(k => xv[k]), ys = ks.map(k => L.rz[k]);   // x on a log2 scale, labelled in %
     const [xl, xh] = nice(Math.min(...xs), Math.max(...xs), 0.08), [yl, yh] = nice(Math.min(...ys), Math.max(...ys), 0.1);
     const X = v => x0 + (v - xl) / (xh - xl) * (x1 - x0), Y = v => y1 - (v - yl) / (yh - yl) * (y1 - y0);
-    let s = axis(x0, x1, y0, y1, yl, yh, 5, null, HS.sx === "g" ? "Growth in share from ICLR 2026 to 2027 (log scale)" : "Hype score: growth in share per year, 2023 to 2027 (log scale)", "ICLR 2027 rating (z)", v => v.toFixed(2));
+    let s = axis(x0, x1, y0, y1, yl, yh, 5, null, HS.sx === "g" ? "Growth in share from ICLR 2026 to 2027 (log scale)" : "Growth score: growth in share per year, 2023 to 2027 (log scale)", "ICLR 2027 rating (z)", v => v.toFixed(2));
     for (let j = 0; j <= 5; j++) { const v = xl + (xh - xl) * j / 5; s += `<text x="${X(v)}" y="${y1 + 17}" font-size="11" text-anchor="middle" fill="var(--muted)">${pct(v)}</text>`; }
     if (xl < 0 && xh > 0) s += `<line x1="${X(0)}" x2="${X(0)}" y1="${y0}" y2="${y1}" stroke="var(--text)" stroke-dasharray="4 3" stroke-width="1.2"/>`;
     if (yl < 0 && yh > 0) s += `<line x1="${x0}" x2="${x1}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--text)" stroke-dasharray="4 3" stroke-width="1.2"/>`;
@@ -346,8 +346,8 @@
     const b = xs.reduce((a, v, i) => a + (v - mx) * (ys[i] - my), 0) / xs.reduce((a, v) => a + (v - mx) ** 2, 0);
     s += `<line x1="${X(xl)}" x2="${X(xh)}" y1="${Y(my + b * (xl - mx))}" y2="${Y(my + b * (xh - mx))}" stroke="${PURPLE}" stroke-width="2.4"/>`;
     ks.forEach((k, j) => { const on = HS.focus === k;
-      s += `<circle cx="${X(xs[j])}" cy="${Y(ys[j])}" r="${on ? 8 : 5}" fill="${TCOLOR[L.trend[k]]}" stroke="#000" stroke-width="${on ? 2.2 : 1.1}" data-hyk="${k}" style="cursor:pointer" data-tip="<b>${esc(L.label[k])}</b><br>hype score <b>${pct(L.slope[k])}</b> per year<br>2026 to 2027 <b>${pct(L.g[k])}</b><br>2027 rating z <b>${ys[j].toFixed(2)}</b><br>${TNAME[L.trend[k]]}"/>`; });
-    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Hype score against rating">${s}</svg>`
+      s += `<circle cx="${X(xs[j])}" cy="${Y(ys[j])}" r="${on ? 8 : 5}" fill="${TCOLOR[L.trend[k]]}" stroke="#000" stroke-width="${on ? 2.2 : 1.1}" data-hyk="${k}" style="cursor:pointer" data-tip="<b>${esc(L.label[k])}</b><br>growth score <b>${pct(L.slope[k])}</b> per year<br>2026 to 2027 <b>${pct(L.g[k])}</b><br>2027 rating z <b>${ys[j].toFixed(2)}</b><br>${TNAME[L.trend[k]]}"/>`; });
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Growth score against rating">${s}</svg>`
       + `<div class="dleg">${Object.keys(TCOLOR).map(t => `<span><i style="background:${TCOLOR[t]}"></i>${TNAME[t]}</span>`).join("")}<span><i style="background:${PURPLE};height:3px;border-radius:0"></i>straight-line fit</span></div>`;
   }
   /* ---------------- trend curve for a selected topic (topic panel of the tree) ---------------- */
@@ -375,9 +375,9 @@
     [...ys, (ys[n - 1] + 1) + "*"].forEach((y, j) => { g += `<text x="${X(j)}" y="${hh - B + 18}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${j < n ? YC[j] : FCC}">${y}</text><text x="${X(j)}" y="${hh - B + 34}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${j < n ? "n=" + cnt[j].toLocaleString() : (f != null ? f.toFixed(2) + "%" : "")}</text>`; });
     g += `<text transform="translate(13,${(hh - B + Tp) / 2}) rotate(-90)" text-anchor="middle" font-size="11" font-weight="600" fill="var(--muted)">% of the year's papers</text></svg>`;
     const sl = Nd.sl[k];
-    const chips = (t ? `<span class="tpill" style="--tc:${col}">${TNAME[t]}</span>` : "") + (sl != null ? ` <span class="tchip">hype score <b style="color:${col}">${pct(sl)}</b> per year</span>` : "");
+    const chips = (t ? `<span class="tpill" style="--tc:${col}">${TNAME[t]}</span>` : "") + (sl != null ? ` <span class="tchip">growth score <b style="color:${col}">${pct(sl)}</b> per year</span>` : "");
     const few = cnt[n - 1] < 20 ? `<div class="pt-hint" style="color:var(--down)">Few papers here, so this curve is noisy. A topic higher up the path gives a steadier trend.</div>` : "";
-    return `<div class="sec n" id="trendSec">Five years at ICLR${isP ? " (this paper's topic)" : ""}</div><div class="trendbox">${isP ? `<div class="pt-hint" style="margin-bottom:6px">Topic: <b class="crumb" data-i="${v}" style="cursor:pointer;text-decoration:underline">${esc(DATA.label[v].split(":")[0])}</b></div>` : ""}${chips ? `<div class="tchips">${chips}</div>` : ""}${g}${few}`
+    return `<div class="sec n" id="trendSec">Five years at ICLR${isP ? " (this paper's topic)" : ""}</div><div class="trendbox">${DATA.id && DATA.id[v] != null ? `<a class="tflow" href="stacked.html#node=${DATA.id[v]}" target="_blank" rel="noopener">See it in the Topic Flow chart &#8599;</a>` : ""}${isP ? `<div class="pt-hint" style="margin-bottom:6px">Topic: <b class="crumb" data-i="${v}" style="cursor:pointer;text-decoration:underline">${esc(DATA.label[v].split(":")[0])}</b></div>` : ""}${chips ? `<div class="tchips">${chips}</div>` : ""}${g}${few}`
       + `<div class="pt-hint" style="margin-top:4px">Share of each year's accepted or rejected ICLR papers that fall in this ${isP ? "paper's topic" : "topic"}. n = papers placed here that year (ICLR 2023 to 2026 placed on this tree, same rule as ROOTS-Shift). Red point = rough damped-trend guess for ${ys[n - 1] + 1}.</div></div>`;
   };
 
@@ -428,7 +428,7 @@
       const fill = col === "trend" ? TCOLOR[tr] : fillOf(r);
       const pts = hi.map((y, j) => X(j) + "," + Y(y)).concat(lo.map((y, j) => X(j) + "," + Y(y)).reverse()).join(" ");
       const tip = `<b>${esc(shortName(node))}</b><br>` + ys.map((y, j) => `${y}: <b>${val(q, j).toFixed(1)}%</b> (${C[q][j].toLocaleString()} papers)`).join("<br>")
-        + `<br>${TNAME[tr]}${Nd.sl[node - Nd.offset] != null ? `, hype score ${pct(Nd.sl[node - Nd.offset])} per year` : ""}<br>${small ? "" : canOpen ? "tap to open it" : "tap to see it on the tree"}`;
+        + `<br>${TNAME[tr]}${Nd.sl[node - Nd.offset] != null ? `, growth score ${pct(Nd.sl[node - Nd.offset])} per year` : ""}<br>${small ? "" : canOpen ? "tap to open it" : "tap to see it on the tree"}`;
       s += `<polygon class="fband" points="${pts}" fill="${fill}" stroke="#000" stroke-width="1" ${small ? "" : canOpen ? `data-flopen="${node}"` : `data-hyopen="${node}"`} data-tip="${tip}" style="cursor:${small ? "default" : "pointer"}"/>`;
       ys.forEach((_, j) => { const th = (hi[j] - lo[j]) / top * 100; if (th >= (small ? 11 : sm ? 9 : 6.5)) { const xx = j === 0 ? X(j) + 18 : j === n - 1 ? X(j) - 18 : X(j);
         labs += `<text x="${xx}" y="${(Y(hi[j]) + Y(lo[j])) / 2 + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" stroke="#000" stroke-width="2.4" paint-order="stroke" pointer-events="none">${val(q, j).toFixed(mode === "rel" ? 0 : 1)}%</text>`; } });
@@ -477,26 +477,26 @@
     const up = ord.slice().sort((a, b) => L.slope[b] - L.slope[a]).slice(0, 10), dn = ord.slice().sort((a, b) => L.slope[a] - L.slope[b]).slice(0, 10);
     const cnt = t => L.trend.filter(x => x === t).length;
     const lvBtn = (l, name) => `<button type="button" data-hylv="${l}" class="${HS.lv === String(l) ? "on" : ""}">${name} <span>${h.levels[String(l)].node.length}</span></button>`;
-    let s = `<p class="dlead">Which ICLR topics are growing and which are fading? We placed every accepted or rejected paper of <b>ICLR 2023 to 2026</b> on the ICLR 2027 ROOTS tree (no new topics) and followed each topic's share of the conference over five years. <b>Hype score</b> = how fast a topic's share grows per year. Type a topic or your paper title to see its trend.</p>`;
+    let s = `<p class="dlead">Which ICLR topics are growing and which are fading? We placed every accepted or rejected paper of <b>ICLR 2023 to 2026</b> on the ICLR 2027 ROOTS tree (no new topics) and followed each topic's share of the conference over five years. <b>Growth score</b> = how fast a topic's share grows per year. Type a topic or your paper title to see its trend.</p>`;
     s += `<div class="hybar"><div class="hyseg">${lvBtn(10, "Broad areas")}${lvBtn(8, "Sub-fields")}${lvBtn(6, "Fine topics")}</div>`
       + `<div class="hysearch"><input id="hyq" type="search" placeholder="Search a topic or your paper title" value="${esc(HS.q)}" autocomplete="off"><div id="hyhits"></div></div></div>`;
     if (HS.missing) s += `<div class="note bad" style="margin-bottom:14px">The paper id ${esc(HS.missing)} is not one of the ICLR 2027 papers in ROOTS. Search for its title instead.</div>`;
     if (HS.focus != null) s += focusCard(h, L, HS.focus);
     const sig = (lo, hi) => (lo > 0 || hi < 0) ? "clear" : "not clear";
     s += `<div class="kpis hykpis">`
-      + kpi("Hype penalty, last year", sg(pen.rho_growth26_27_vs_rating || 0, 2), `growth 2026 to 2027 vs 2027 rating, ${pen.topics || 0} sub-fields. 95% CI ${fx(pen.ci_g_lo, 2)} to ${fx(pen.ci_g_hi, 2)}`, PURPLE)
-      + kpi("Hype penalty, 5 years", sg(pen.rho_slope_vs_rating || 0, 2), `hype score vs 2027 rating. 95% CI ${fx(pen.ci_lo, 2)} to ${fx(pen.ci_hi, 2)} (${sig(pen.ci_lo, pen.ci_hi)})`, BLUE)
+      + kpi("Growth vs rating, last year", sg(pen.rho_growth26_27_vs_rating || 0, 2), `growth 2026 to 2027 vs 2027 rating, ${pen.topics || 0} sub-fields. 95% CI ${fx(pen.ci_g_lo, 2)} to ${fx(pen.ci_g_hi, 2)}`, PURPLE)
+      + kpi("Growth vs rating, 5 years", sg(pen.rho_slope_vs_rating || 0, 2), `growth score vs 2027 rating. 95% CI ${fx(pen.ci_lo, 2)} to ${fx(pen.ci_hi, 2)} (${sig(pen.ci_lo, pen.ci_hi)})`, BLUE)
       + kpi("Noise baseline", `${fx(pen.noise_g_yearshuffle_lo, 2)} to ${fx(pen.noise_g_yearshuffle_hi, 2)}`, "rho when the years of the papers are shuffled (95% range)", BROWN)
       + kpi("Rising / declining", `${cnt("rising") + cnt("new")} / ${cnt("declining")}`, `of ${K} topics at this level (${cnt("new")} new)`, GREEN) + `</div>`;
     s += `<div class="dgrid">` + card("Growing the fastest", "Topics whose share of ICLR grew the most per year, 2023 to 2027. Tap a row for its full trend.", hyRows(L, up))
       + card("Declining the fastest", "Topics whose share of ICLR shrank the most per year.", hyRows(L, dn)) + `</div>`;
     s += flowCard();
     const rr = HS.sx === "g" ? pen.rho_growth26_27_vs_rating : pen.rho_slope_vs_rating;
-    s += `<div class="dgrid one" style="margin-top:14px">` + card(`Hype penalty: do faster-growing topics get lower ratings? (rho = ${sg(rr || 0, 2)} for the ${pen.topics || 0} sub-fields)`,
+    s += `<div class="dgrid one" style="margin-top:14px">` + card(`Do faster-growing topics get lower ratings? (rho = ${sg(rr || 0, 2)} for the ${pen.topics || 0} sub-fields)`,
       `Each dot is a topic at the chosen level. Right = growing faster. Up = higher mean review score at ICLR 2027 (z-scored within the year). Tap a dot to see its trend.`
-      + `<div class="hyseg hysx"><button type="button" data-hysx="g" class="${HS.sx === "g" ? "on" : ""}">Growth last year</button><button type="button" data-hysx="slope" class="${HS.sx === "slope" ? "on" : ""}">5-year hype score</button></div>`, hyScatter(h, L)) + `</div>`;
+      + `<div class="hyseg hysx"><button type="button" data-hysx="g" class="${HS.sx === "g" ? "on" : ""}">Growth last year</button><button type="button" data-hysx="slope" class="${HS.sx === "slope" ? "on" : ""}">5-year growth score</button></div>`, hyScatter(h, L)) + `</div>`;
     const w = (h.within || []).find(r => r.level === h.main_level) || {};
-    s += `<p class="note" style="margin-top:14px">How it works: each earlier paper goes to the level-1 topic with the highest score 0.5 &times; similarity to the topic sentence + 0.5 &times; similarity to the topic's own 2027 papers (all-mpnet-base-v2), then counts for every topic above it, the same rule as ROOTS-Shift for NeurIPS. Labels: <b>rising</b> or <b>declining</b> when the 95% bootstrap interval of the slope is above or below zero, <b>new</b> when the topic was under a quarter of its 2027 share in 2023-24. Ratings are z-scored within each year. Inside one sub-field over the years, its share and its mean rating do not move together (median rho ${fx(w.median_rho, 2)}, noise ${fx(w.noise_lo, 2)} to ${fx(w.noise_hi, 2)}), so the penalty is a difference between topics, not a change inside a topic.</p>`;
+    s += `<p class="note" style="margin-top:14px">How it works: each earlier paper goes to the level-1 topic with the highest score 0.5 &times; similarity to the topic sentence + 0.5 &times; similarity to the topic's own 2027 papers (all-mpnet-base-v2), then counts for every topic above it, the same rule as ROOTS-Shift for NeurIPS. ICLR 2027 papers are counted where they sit in the tree. Labels: <b>rising</b> or <b>declining</b> when the 95% bootstrap interval of the slope is above or below zero, <b>new</b> when the topic was under a quarter of its 2027 share in 2023-24. Ratings are z-scored within each year. Inside one sub-field over the years, its share and its mean rating do not move together (median rho ${fx(w.median_rho, 2)}, noise ${fx(w.noise_lo, 2)} to ${fx(w.noise_hi, 2)}), so the link is a difference between topics, not a change inside a topic.</p>`;
     return s;
   };
   function hySearch(v) {

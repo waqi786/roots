@@ -275,7 +275,7 @@ rep("review scores, withdrawals, rebuttal activity, description quality or any c
 rep("<h3>Suggestions</h3>", """<h3>Conference insights</h3>
       <ul>
         <li>Press <b>Conference insights</b> for the whole conference at once: what reviewers criticise and praise, which criticism costs rating points, which criticism the rebuttal can fix, where reviewers disagree, which areas and papers were accepted (and how well the pre-registered forecast did), how withdrawn papers differ, and a critique heatmap of the research areas. Click an area name there to open it on the tree.</li>
-        <li>Press <b>Hype Trend</b> to see which topics grew or shrank from ICLR 2023 to ICLR 2027, each topic's hype score, and whether fast-growing topics get lower review scores. Type a topic or a paper title to see its trend. A link ending in <b>?paper=</b> plus an OpenReview id opens the trend of that paper's topic.</li>
+        <li>Press <b>Hype Trend</b> to see which topics grew or shrank from ICLR 2023 to ICLR 2027, each topic's growth score, and whether fast-growing topics get lower review scores. Type a topic or a paper title to see its trend. A link ending in <b>?paper=</b> plus an OpenReview id opens the trend of that paper's topic.</li>
       </ul>
       <h3>Suggestions</h3>""")
 assert "__PAPER_URL__" not in t
@@ -387,7 +387,7 @@ table.dt.hyt{min-width:0;width:100%}
 .trendbox{margin:4px 0 6px}
 .tchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 6px}
 .tchip{font-size:12px;color:var(--muted);border:1px solid var(--line2);border-radius:99px;padding:2px 10px}
-.frail{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 10px}.fstop{border:1.5px solid #000;border-radius:999px;padding:3px 10px;font:600 12px inherit;background:var(--panel,#fff);color:inherit;cursor:pointer}.fstop.on{background:#2f6fdf;color:#fff}.fsep{opacity:.6}.fctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.flab{font-size:12px;opacity:.75}.fctl .hyseg{margin:0}.slegs{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px}
+.frail{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 10px}.fstop{border:1.5px solid #000;border-radius:999px;padding:3px 10px;font:600 12px inherit;background:var(--panel,#fff);color:inherit;cursor:pointer}.fstop.on{background:#2f6fdf;color:#fff}.fsep{opacity:.6}.fctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.flab{font-size:12px;opacity:.75}.fctl .hyseg{margin:0}.tflow{float:right;font-size:12px;font-weight:700;color:#2f6fdf;text-decoration:underline;margin:0 0 4px 8px}.slegs{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px}
 .sleg{display:inline-flex;align-items:center;gap:6px;cursor:pointer;line-height:1.3}
 .sleg:hover{text-decoration:underline}
 .sleg svg{flex:none;width:14px!important;height:14px!important;display:inline-block}

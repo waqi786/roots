@@ -7,6 +7,7 @@ so the older-topic parts of the page stay empty. Run after hype/hype.py:  python
 """
 import os, re, json, gzip, base64
 import numpy as np, pandas as pd
+fmt2 = lambda x: f"{x:+.2f}".replace('+', '') if x < 0 else f"{x:.2f}"
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 YEARS = [2023, 2024, 2025, 2026, 2027]
@@ -39,6 +40,11 @@ for l1, r in zip(P[(P.year == 2027) & P.rating.notna()].level1_node.values, P[(P
 def short(i):
     return str(lab[i]).split(":")[0].strip() or f"Topic {i}"
 
+a27 = np.zeros(N, int)
+for i in range(NP):
+    v = par[i]
+    while v >= 0:
+        a27[v] += 1; v = par[v]
 nodes = []
 for i in range(NP, N):
     k = i - off
@@ -46,7 +52,7 @@ for i in range(NP, N):
     nodes.append(dict(i=i, id=int(A["id"][i]) if str(A["id"][i]).lstrip("-").isdigit() else i, l=int(lev[i]), p=int(par[i]),
                       n=short(i), s=str(txt[i]).split("\n\nSubtopics:")[0][:600], c=[int(a[k]) for a in Nd["n"]],
                       t=TRC[Nd["tr"][k]] if Nd["tr"][k] else "", sl=None if sl is None else round(float(sl), 3),
-                      r=round(float(rs[i] / rn[i]), 3) if rn[i] else None))
+                      r=round(float(rs[i] / rn[i]), 3) if rn[i] else None, a27=int(a27[i])))
 root = int([i for i in range(NP, N) if par[i] < 0][0])
 PP = dict(y=[YEARS.index(int(y)) for y in P.year], i=P.id.astype(str).tolist(), t=P.title.str.strip().tolist(),
           r=[None if pd.isna(x) else round(float(x), 2) for x in P.rating], l=P.level1_node.astype(int).tolist(),
@@ -113,6 +119,39 @@ rep("'165 sub-fields · growth 2021-2025 vs mean 2025 rating'", "'159 sub-fields
 rep("function drawHype(){\n  const pts=nodesAt(hyLv).filter(n=>n.sl!=null&&n.r!=null)",
     "const HYP=L=>(D.hy[L]||[]).filter(h=>NODE[h.i]).map(h=>Object.assign({},NODE[h.i],{sl:h.sl,r:h.r}));\nfunction drawHype(){\n  const pts=HYP(hyLv)")
 rep("const hy=nodesAt(5).filter(x=>x.sl!=null&&x.r!=null);", "const hy=HYP(8);")
+# ---- Sir's notes (26 Dec): review score by default with green = good, names joined to their areas by a line,
+# 2027 counts that match the tree, tree links in a new tab
+rep("let colorBy='topic',", "let colorBy='score',")
+rep('<div class="seg" id="sCol"><button data-v="topic" class="on">Topic</button><button data-v="score">Review score</button></div>',
+    '<div class="seg" id="sCol"><button data-v="score" class="on">Review score</button><button data-v="topic">Topic</button></div>')
+rep("colorBy='topic';$$('#sCol button').forEach(x=>x.classList.toggle('on',x.dataset.v==='topic'));", "colorBy='score';$$('#sCol button').forEach(x=>x.classList.toggle('on',x.dataset.v==='score'));")
+rep("S=[[33,102,172],[103,169,207],[244,239,230],[239,138,98],[178,24,43]];", "S=[[215,48,39],[244,140,80],[247,226,128],[140,203,100],[26,152,80]];")
+rep("background:linear-gradient(90deg,#2166ac,#67a9cf,#f4efe6,#ef8a62,#b2182b)", "background:linear-gradient(90deg,#d73027,#f48c50,#f7e280,#8ccb64,#1a9850)")
+rep(" We refer to this pattern as the <b>hype penalty</b>.", "")
+t = t.replace(">Hype map", ">Growth vs rating").replace("The Hype map relates", "The Growth vs rating map relates").replace('"Hype map" shows', '"Growth vs rating" shows').replace("Hype map: does", "Growth vs rating: does")
+rep("$$('#sCol button').forEach(b=>b.onclick=", "syncScore();$$('#sCol button').forEach(b=>b.onclick=")
+# sub-topic names inside a hovered area: a dot on the sub-area, a line to its name, names kept apart
+rep("""    let bj=0,bt=0;yb.forEach((v,j)=>{const t=v-yt[j];if(j>yb.length*.12&&j<yb.length*.88&&t>bt){bt=t;bj=j}});
+    if(bt>=13){const fs=Math.min(12.5,bt*.62),tw=x.name.length*fs*.58,xx=Math.max(box.l+tw/2+6,Math.min(box.l+box.w-tw/2-6,g.xs[bj]));labs+=`<text x="${xx}" y="${(yb[bj]+yt[bj])/2+fs*.35}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="700" fill="#fff" stroke="#0b0f15" stroke-width="3" paint-order="stroke" pointer-events="none">${esc(x.name)}</text>`}});""",
+"""    let bj=0,bt=0;yb.forEach((v,j)=>{const t=v-yt[j];if(j>yb.length*.15&&j<yb.length*.6&&t>bt){bt=t;bj=j}});
+    if(bt>=3)ANC.push({c,name:x.name,col:x.hatch||x.color,ax:g.xs[bj],ay:(yb[bj]+yt[bj])/2,bt})});
+  {const fs=12.5,lh=fs+5,top=box.t+fs,bot=box.t+box.h-4;let A=ANC.sort((a,b)=>b.bt-a.bt).slice(0,9).sort((a,b)=>a.ay-b.ay);
+   const lx=Math.min(box.l+box.w*.62,Math.max(...A.map(a=>a.ax),box.l)+40);A.forEach(a=>a.ly=a.ay);
+   for(let q=0;q<A.length;q++){const lo=q?A[q-1].ly+lh:top;if(A[q].ly<lo)A[q].ly=lo}
+   for(let q=A.length-1;q>=0;q--){const hi=q<A.length-1?A[q+1].ly-lh:bot;if(A[q].ly>hi)A[q].ly=hi}
+   A.forEach(a=>{labs+=`<path d="M${a.ax},${a.ay}C${a.ax+24},${a.ay} ${lx-24},${a.ly} ${lx-6},${a.ly}" fill="none" stroke="#fff" stroke-width="3.2" opacity=".9"/><path d="M${a.ax},${a.ay}C${a.ax+24},${a.ay} ${lx-24},${a.ly} ${lx-6},${a.ly}" fill="none" stroke="${a.col}" stroke-width="1.8"/>`+
+     `<circle cx="${a.ax}" cy="${a.ay}" r="4.2" fill="${a.col}" stroke="#fff" stroke-width="1.8"/><rect x="${lx-5}" y="${a.ly-5}" width="10" height="10" rx="2.5" fill="${a.col}" stroke="#000"/>`+
+     `<text x="${lx+9}" y="${a.ly+4.3}" font-size="${fs}" font-weight="700" fill="#fff" stroke="#0b0f15" stroke-width="3.2" paint-order="stroke">${esc(a.name)}</text>`})}""")
+rep("let acc=us.map(()=>0),paths='',labs='';", "let acc=us.map(()=>0),paths='',labs='';const ANC=[];")
+# 2027 papers in the tree that are not counted (withdrawn or desk rejected), in the tooltip
+rep("""<div class="h">${b.drill?(matchMedia('(hover:none)').matches?'Tap again to open it':'Click to open the topics inside'):'Deepest layer'}</div>`""",
+    """${(()=>{const t=b.i!=null&&NODE[b.i]?NODE[b.i].a27:null,c=b.c[n-1];return t!=null&&t>c?`<div style="margin-top:6px;color:#c3ccd6;font-size:12px;max-width:300px;white-space:normal">The tree has ${t} ICLR ${Y[n-1]} paper${t>1?'s':''} here; ${t-c} withdrawn or desk-rejected ${t-c>1?'are':'is'} not counted, like in every year.</div>`:''})()}<div class="h">${b.drill?(matchMedia('(hover:none)').matches?'Tap again to open it':'Click to open the topics inside'):'Deepest layer'}</div>`""")
+# links to the tree open in a new tab
+rep('<a class="btn ml tl" href="index.html" id="treeLink">', '<a class="btn ml tl" href="index.html" id="treeLink" target="_blank" rel="noopener">')
+rep('<a class="btn" href="index.html">', '<a class="btn" href="index.html" target="_blank" rel="noopener">')
+rep('<a class="btn" href="index.html#node=${b.id}">', '<a class="btn" href="index.html#node=${b.id}" target="_blank" rel="noopener">')
+t = t.replace("ROOTS-SHIFT · TOPIC FLOW", "ROOTS · ICLR TOPIC FLOW")
+PEN = H['penalty']['8']
 # text that belongs to the NeurIPS data or to ROOTS-Grow
 rep("""Every accepted NeurIPS paper from 2021 to 2025 was placed on the NeurIPS 2025 ROOTS tree.""",
     """Every accepted or rejected ICLR paper from 2021 to 2025 was placed on the ICLR 2025 ROOTS tree.""")
@@ -131,7 +170,7 @@ rep("""   ['69.6%','of 2025 papers return to their own first-layer pair when pla
     """   ['68.1%','of 2025 submissions return to their own Sub-field when placed with themselves left out (chance 0.6%)'],
    ['58.4% · 47.9%','return to their own Topic (level 6) and Narrow topic (level 4), against 0.16% and 0.04% by chance'],
    ['64,739','accepted or rejected papers: 3,792 (2021), 5,690 (2022), 8,610 (2023), 13,696 (2024), 32,951 (2025)'],
-   ['-0.17','Spearman rho between a sub-field\\'s growth from 2024 to 2025 and its mean 2025 rating (95% CI -0.33 to -0.01): the hype penalty in the Hype Trend tab'],
+   ['__GR__','Spearman rho between a sub-field\\'s growth from 2024 to 2025 and its mean 2025 rating (95% CI __GLO__ to __GHI__), shown in the Hype Trend tab'],
    ['20,384','first-layer topics searched for every paper; each paper inherits all parents, so no new nodes are needed'],
    ['No new nodes','the ICLR 2025 tree stays as it is; older papers are only placed on it']""")
 rep("<p class=\"pnote\">Accepted NeurIPS papers placed here, with links to OpenReview.", "<p class=\"pnote\">Accepted and rejected ICLR papers placed here, with links to OpenReview.")
@@ -143,6 +182,8 @@ rep("ROOTS-Shift · Topic Flow 2021-2025", "ROOTS · ICLR Topic Flow 2021-2025")
 rep("<b>ROOTS-Shift · Topic Flow</b><small>NeurIPS 2021-2025 on the 2025 ROOTS tree</small>", "<b>ROOTS · ICLR Topic Flow</b><small>ICLR 2021-2025 on the 2025 ROOTS tree</small>")
 t = t.replace("accepted papers", "papers").replace("All accepted papers", "All papers")
 t = t.replace("NeurIPS", "ICLR").replace("ROOTS-Shift", "ROOTS")
+for k_, v_ in (('__GR__', 'rho_growth26_27_vs_rating'), ('__GLO__', 'ci_g_lo'), ('__GHI__', 'ci_g_hi')):
+    t = t.replace(k_, fmt2(PEN[v_]))
 # years: the template counts 2021-2025, ICLR counts 2023-2027 (one pass so years do not shift twice)
 t = re.sub(r"\b(2021|2022|2023|2024|2025)\b", lambda m: str(int(m.group(1)) + 2), t)
 assert "NeurIPS" not in t

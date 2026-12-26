@@ -28,13 +28,13 @@ def save(fig, name):
     fig.savefig(f"{FIG}/{name}.png", dpi=900, bbox_inches="tight"); fig.savefig(f"{FIG}/{name}.pdf", bbox_inches="tight"); plt.close(fig)
 
 
-# 1. hype penalty scatter: last-year growth and 5-year hype score (log2 axis, labelled in %)
+# 1. growth vs rating scatter: last-year growth and 5-year growth score (log2 axis, labelled in %)
 t = TR[(TR.level == L) & (TR.tree_size >= 4)].dropna(subset=["rating_z_2027"])
 p = PEN[PEN.level == L].iloc[0]
 fig, axs = plt.subplots(1, 2, figsize=(12.4, 5.2))
 for ax, col, xlab, rho, lo, hi, nlo, nhi in (
         (axs[0], "log2_growth_26_27", "Growth in share from ICLR 2026 to 2027", p.rho_growth26_27_vs_rating, p.ci_g_lo, p.ci_g_hi, p.noise_g_yearshuffle_lo, p.noise_g_yearshuffle_hi),
-        (axs[1], "slope", "Hype score: growth in share per year, 2023 to 2027", p.rho_slope_vs_rating, p.ci_lo, p.ci_hi, p.noise_yearshuffle_lo, p.noise_yearshuffle_hi)):
+        (axs[1], "slope", "Growth score: growth in share per year, 2023 to 2027", p.rho_slope_vs_rating, p.ci_lo, p.ci_hi, p.noise_yearshuffle_lo, p.noise_yearshuffle_hi)):
     x = t[col].values; y = t.rating_z_2027.values
     for lab in ["stable", "rising", "new", "declining"]:
         m = (t.trend == lab).values
@@ -48,9 +48,9 @@ for ax, col, xlab, rho, lo, hi, nlo, nhi in (
     ax.set_xlabel(xlab + " (log scale)", labelpad=8); ax.set_ylabel("Mean ICLR 2027 rating of the sub-field (z)", labelpad=8)
     ax.set_title(f"Spearman rho = {rho:.2f} (95% CI {lo:.2f} to {hi:.2f})\nnoise baseline, years shuffled: {nlo:.2f} to {nhi:.2f}", fontsize=10, pad=8)
 axs[0].legend(frameon=True, edgecolor="black", fontsize=8.5, loc="lower left")
-fig.suptitle(f"ICLR hype penalty over {int(p.topics)} sub-fields of the ROOTS tree (level {L})", fontweight="bold", y=1.02)
+fig.suptitle(f"ICLR topic growth vs rating over {int(p.topics)} sub-fields of the ROOTS tree (level {L})", fontweight="bold", y=1.02)
 fig.tight_layout()
-save(fig, "fig_hype_penalty_scatter")
+save(fig, "fig_growth_vs_rating_scatter")
 
 # 2. fastest rising and declining sub-fields (sparkline-style share lines)
 big = TR[(TR.level == L) & (TR.n_2027 >= 10)]

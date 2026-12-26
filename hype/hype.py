@@ -5,7 +5,8 @@ with the ROOTS-Shift rule, then compute topic trends and the hype penalty.
 Placement (same as ROOTS-Shift):
   score(paper, node) = 0.5 * cos(paper, node sentence) + 0.5 * cos(paper, mean of the node's own 2027 papers)
   all-mpnet-base-v2 on "title. abstract"; flat search over level-1 nodes; a paper inherits every ancestor;
-  2027 papers are placed the same way with leave-one-out (their own node's mean leaves them out).
+  2027 papers are counted at their real place in the tree, so every number matches the tree view.
+  (The leave-one-out placement of 2027 papers is still run, only as the placement check below.)
 Population in every year: accepted + rejected papers (withdrawn and desk-rejected left out).
 """
 import os, json, gzip, glob
@@ -127,7 +128,8 @@ print(san.to_string(index=False))
 
 # papers per year (accepted + rejected) as level-1 columns
 keep27 = np.isin(d27, ["accept", "reject"])
-A = {REF: P27[keep27]}
+assert (own >= 0).all(), 'a 2027 paper has no level-1 parent'
+A = {REF: own[keep27]}   # real tree position of every 2027 paper
 for y in YEARS[:-1]:
     A[y] = Pold[(old.year == y).values]
 score_rows = [dict(year=y, papers=len(A[y]), median_score=float(np.median(SC27[keep27] if y == REF else SCold[(old.year == y).values]))) for y in YEARS]
@@ -353,6 +355,6 @@ for f in ("hype_view.json", "hype_penalty_subfield.csv", "hype_penalty_within_to
     shutil.copy(f"{OUT}/{f}", f"{REL}/{f}")
 tr = pd.concat(TR.values()); tr[tr.level >= 5].to_csv(f"{REL}/topic_trends_levels5to13.csv.gz", index=False)
 pl = old[["year", "id", "decision", "rating"]].copy(); pl["level1_node"] = L1[Pold]; pl["score"] = np.round(SCold, 4)
-p27 = pd.DataFrame(dict(year=REF, id=ids27, decision=d27, rating=r27, level1_node=L1[P27], score=np.round(SC27, 4)))
+p27 = pd.DataFrame(dict(year=REF, id=ids27, decision=d27, rating=r27, level1_node=L1[own], loo_level1_node=L1[P27], loo_score=np.round(SC27, 4)))
 pd.concat([pl, p27]).to_csv(f"{REL}/placements_2023_2027.csv.gz", index=False)
 print("release files in", REL)
